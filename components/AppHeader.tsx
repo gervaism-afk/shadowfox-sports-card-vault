@@ -104,6 +104,7 @@ export default function AppHeader() {
                   <Link href="/sets" onClick={() => setAccountOpen(false)}><VaultIcon name="grid" size={16} /> Set completion</Link>
                   <Link href="/binders" onClick={() => setAccountOpen(false)}><VaultIcon name="binder" size={16} /> Binders</Link>
                   <Link href="/want-list" onClick={() => setAccountOpen(false)}><VaultIcon name="heart" size={16} /> Want list</Link>
+                  <Link href="/market" onClick={() => setAccountOpen(false)}><VaultIcon name="chart" size={16} /> Market pricing</Link>
                   <Link href="/transactions" onClick={() => setAccountOpen(false)}><VaultIcon name="chart" size={16} /> Purchases &amp; sales</Link>
                   <Link href="/backup" onClick={() => setAccountOpen(false)}><VaultIcon name="arrow" size={16} /> Collection backup</Link>
                   <Link href="/android" onClick={() => setAccountOpen(false)}><VaultIcon name="arrow" size={16} /> Android app</Link>
