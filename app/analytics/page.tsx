@@ -51,6 +51,11 @@ export default function AnalyticsPage() {
   const yearCounts = useMemo(() => sumBy(cards, (c) => c.year || "Unknown").slice(0, 12), [cards]);
   const topCards = useMemo(() => [...cards].sort((a, b) => recordTotal(b) - recordTotal(a)).slice(0, 8), [cards]);
 
+  const pricedQty = totalCards(cards.filter(c=>Number(c.estimatedValueCad)>0));
+  const coverage = totalQty ? pricedQty / totalQty * 100 : 0;
+  const gradedValue = totalValue(cards.filter(c=>!!c.gradingCompany));
+  const rawValue = totalValue(cards.filter(c=>!c.gradingCompany));
+  const topShare = total>0 ? topCards.slice(0,5).reduce((sum,c)=>sum+recordTotal(c),0)/total*100 : 0;
   return <AuthGate><PageShell>
     <section className="workflowPageHeader"><div><div className="vaultEyebrow">A closer look at your collection</div><h1 className="workflowTitle">{content.title}</h1><p className="workflowIntro">{content.subtitle}</p></div><Link className="btn ghost" href="/collection">View Collection</Link><Link className="btn ghost" href="/transactions">Purchases &amp; sales</Link></section>
     {error ? <section className="workflowNotice" role="alert">{error}</section> : null}
@@ -59,6 +64,7 @@ export default function AnalyticsPage() {
         <div className="analyticsValue"><span className="kpiLabel">Estimated collection value</span><strong>${total.toFixed(2)} <small>CAD</small></strong><p className="helperText">Based on the estimates saved in your vault.</p></div>
         <div className="analyticsSummaryStats"><div className="kpiCard"><div className="kpiLabel">Total cards</div><div className="kpiValue">{totalQty}</div></div><div className="kpiCard"><div className="kpiLabel">Unique cards</div><div className="kpiValue">{unique}</div></div><div className="kpiCard"><div className="kpiLabel">Average card · CAD</div><div className="kpiValue">${avgCard.toFixed(2)}</div></div></div>
       </section>
+      <section className="chartPanel" style={{marginTop:16}}><h2>Portfolio health</h2><p className="helperText">Saved estimates only, not live market quotes or realized profits.</p><div className="analyticsSummaryStats"><div className="kpiCard"><div className="kpiLabel">Pricing coverage</div><div className="kpiValue">{coverage.toFixed(1)}%</div></div><div className="kpiCard"><div className="kpiLabel">Unpriced copies</div><div className="kpiValue">{totalQty-pricedQty}</div></div><div className="kpiCard"><div className="kpiLabel">Top five entries share</div><div className="kpiValue">{topShare.toFixed(1)}%</div></div></div><h3>Raw vs graded estimated value</h3><BarList items={[["Raw",rawValue],["Graded",gradedValue]]} currency/><div className="buttonRow"><Link className="btn ghost" href="/market">Research prices</Link><Link className="btn ghost" href="/transactions">Review actual purchases and sales</Link></div></section>
       <section className="analyticsHighlights" aria-label="Card attributes"><div><strong>{gradedQty}</strong><span>Graded</span></div><div><strong>{rookieQty}</strong><span>Rookies</span></div><div><strong>{autoQty}</strong><span>Autographs</span></div><div><strong>{relicQty}</strong><span>Relic / Patch</span></div></section>
       <div className="analyticsBand"><section className="chartPanel"><h2>{content.sectionSport}</h2><BarList items={sportCounts} /></section><section className="chartPanel"><h2>{content.sectionPlayers}</h2><BarList items={playerCounts} /></section></div>
       <div className="analyticsBand"><section className="chartPanel"><h2>{content.sectionBrand}</h2><BarList items={brandValues} currency /></section><section className="chartPanel"><h2>{content.sectionTeam}</h2><BarList items={teamValues} currency /></section></div>
