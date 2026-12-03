@@ -26,6 +26,8 @@ export default function ScanPage() {
   const [ocrText, setOcrText] = useState("");
   const [confidence, setConfidence] = useState<number | null>(null);
   const [duplicate, setDuplicate] = useState<CardRecord | null>(null);
+  const [batchMode, setBatchMode] = useState(false);
+  const [savedCount, setSavedCount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -133,7 +135,12 @@ export default function ScanPage() {
         }
         await saveCard(card);
       }
-      router.push("/collection");
+      if (batchMode) {
+        setSavedCount(count => count + 1);
+        setCard(emptyCard()); setReviewFields([]); setAiWarnings([]); setOcrText(""); setConfidence(null); setDuplicate(null);
+        setStatus("Card saved. Add the next front photo.");
+        document.getElementById("card-photos")?.scrollIntoView({behavior:"smooth",block:"start"});
+      } else router.push("/collection");
     } catch (error: any) { setStatus(error.message || "Could not save card."); }
     finally { running.current = false; setBusy(false); }
   }
@@ -147,6 +154,7 @@ export default function ScanPage() {
     <div className={`addCardLayout ${card.frontImage ? "hasDetails" : "photosOnly"}`}>
       <section className="addCardPhotoPanel" id="card-photos" aria-label="Card photos">
         <div className="addCardSectionHeading"><h2>Start with your card</h2><span>Front required · back optional</span></div>
+        <div className="softPanel" style={{marginBottom:12}}><label><input type="checkbox" checked={batchMode} disabled={busy} onChange={e=>setBatchMode(e.target.checked)}/> Consecutive scanning mode</label><p className="helperText">Stay on this screen after saving each card. Saved this session: {savedCount}</p></div>
         <fieldset disabled={busy} className="addCardPhotoFields">
           <div className="addCardPhotoTiles">
           {([false,true] as const).map(back => <div className={`addCardPhotoTile ${(back ? card.backImage : card.frontImage) ? "hasPhoto" : ""}`} key={String(back)}>
@@ -174,7 +182,7 @@ export default function ScanPage() {
         <SoldPriceEstimator key={duplicateKey(card)} card={card} disabled={busy} onApply={(value,priceEvidence) => setCard((previous) => ({ ...previous, estimatedValueCad: value, priceEvidence }))} />
 </details>
         {duplicate ? <p className="workflowNotice">Matching card: {duplicate.player} {duplicate.year} {duplicate.brand} #{duplicate.cardNumber}.</p> : null}
-        <div className="addCardSaveBar" id="card-save"><span className="helperText">{busy ? "Working on your card…" : "Everything can be edited later."}</span><div className="buttonRow"><button className="btn primary" disabled={busy} onClick={() => save()}>{duplicate ? "Save Separately" : "Save Card"}</button>{duplicate ? <button className="btn ghost" disabled={busy} onClick={() => save(true)}>Add to Existing Quantity</button> : null}</div></div>
+        <div className="addCardSaveBar" id="card-save"><span className="helperText">{busy ? "Working on your card…" : "Everything can be edited later."}</span><div className="buttonRow"><button className="btn primary" disabled={busy} onClick={() => save()}>{duplicate ? "Save Separately" : batchMode ? "Save & Scan Next" : "Save Card"}</button>{duplicate ? <button className="btn ghost" disabled={busy} onClick={() => save(true)}>Add to Existing Quantity</button> : null}</div></div>
       </section> : null}
     </div>
     </div>
