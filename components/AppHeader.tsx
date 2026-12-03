@@ -118,6 +118,7 @@ export default function AppHeader() {
             </> : <span className="headerAuthLoading" aria-label="Checking sign-in" />}
           </div>
         </div>
+        <div style={{textAlign:"center",padding:"4px 8px",fontSize:"12px",fontWeight:600,color:"#d4af37",background:"#141414"}}>ShadowFox Vault · Web v1.1.0</div>
       </header>
       {user ? <nav className="mobileNav" aria-label="Mobile navigation">
         {navigation.map((item) => <Link key={item.href} href={item.href} className={`mobileNavLink${isVaultRouteActive(pathname, item.href) ? " mobileNavLinkActive" : ""}`} aria-current={isVaultRouteActive(pathname, item.href) ? "page" : undefined}><VaultIcon name={item.icon} size={20} /><span>{item.label}</span></Link>)}
