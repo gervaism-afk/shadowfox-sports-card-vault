@@ -15,6 +15,7 @@ const sidebarLinks = [
   { href: "/want-list", label: "Want list", icon: "heart" },
   { href: "/scan", label: "Scan a card", icon: "scan" },
   { href: "/analytics", label: "Insights", icon: "chart" },
+  { href: "/market", label: "Market pricing", icon: "chart" },
   { href: "/transactions", label: "Purchases & sales", icon: "chart" },
   { href: "/backup", label: "Collection backup", icon: "shield" },
 ];
