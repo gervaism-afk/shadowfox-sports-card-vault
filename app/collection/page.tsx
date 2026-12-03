@@ -25,6 +25,7 @@ export default function CollectionPage() {
   const { user } = useAuth();
   const [cards, setCards] = useState<CardRecord[]>([]);
   const [filters, setFilters] = useState<Filters>(defaultFilters);
+  const [valueFilter, setValueFilter] = useState("all");
   const [sortKey, setSortKey] = useState<SortKey>("newest");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [error, setError] = useState("");
@@ -49,9 +50,9 @@ export default function CollectionPage() {
       .then((json) => setContent({ ...PAGE_CONTENT_DEFAULTS.collection, ...(json?.content || {}) }))
       .catch(() => {});
   }, []);
-  const filtered = useMemo(() => sortCards(filterCards(cards, filters), sortKey), [cards, filters, sortKey]);
+  const filtered = useMemo(() => sortCards(filterCards(cards, filters).filter(card => { const value=Number(card.estimatedValueCad)||0; return valueFilter==="all" || (valueFilter==="unpriced" && value<=0) || (valueFilter==="priced" && value>0) || (valueFilter==="premium" && value>=50) || (valueFilter==="duplicates" && card.quantity>1); }), sortKey), [cards, filters, sortKey, valueFilter]);
   const valuedEntries = filtered.filter((card) => Number(card.estimatedValueCad) > 0).length;
-  const hasFilters = Object.values(filters).some(Boolean);
+  const hasFilters = Object.values(filters).some(Boolean) || valueFilter !== "all";
 
 
   return (
@@ -67,12 +68,13 @@ export default function CollectionPage() {
         {error ? <section className="panel" role="alert">{error}</section> : null}
         <div className="buttonRow organizeNav"><Link className="btn ghost" href="/sets">Set completion</Link><Link className="btn ghost" href="/binders">Binders</Link><Link className="btn ghost" href="/want-list">Want list</Link><Link className="btn ghost" href="/backup">Backup &amp; restore</Link></div>
         <CollectionControls cards={cards} filters={filters} setFilters={setFilters} sortKey={sortKey} setSortKey={setSortKey} viewMode={viewMode} setViewMode={setViewMode} />
+        <section className="softPanel" style={{marginTop:12}}><label className="label" htmlFor="value-filter">Quick collection views</label><select id="value-filter" className="input" value={valueFilter} onChange={e=>setValueFilter(e.target.value)}><option value="all">All matching cards</option><option value="unpriced">Needs pricing</option><option value="priced">Priced cards</option><option value="premium">Premium cards — $50+ CAD each</option><option value="duplicates">Multiple copies</option></select></section>
         <div className="vaultSectionHeading">
           <div><h2>{hasFilters ? "Matching cards" : "All cards"}</h2><p className="vaultResultsLabel">{cardsLoading ? "Loading your collection…" : `${filtered.length} ${filtered.length === 1 ? "entry" : "entries"}${hasFilters ? ` of ${cards.length}` : ""} in your vault`}</p></div>
-          <CollectionExport cards={cards} filtered={filtered} disabled={cardsLoading || !!error} description={filterDescription(filters)}/>
+          <CollectionExport cards={cards} filtered={filtered} disabled={cardsLoading || !!error} description={filterDescription(filters)+(valueFilter==="all"?"":" · Quick view: "+valueFilter)}/>
         </div>
-        {!cardsLoading&&!error?<BulkCollectionActions cards={filtered} scopeKey={JSON.stringify(filters)} onSaved={async()=>setCards(await loadCards())}/>:null}
-        {!error && (cardsLoading ? <section className="panel" role="status">Loading cards…</section> : !filtered.length ? <section className="vaultEmptyState"><VaultIcon name="binder" size={32} /><h2>{content.emptyTitle}</h2><p>{content.emptyText}</p>{hasFilters ? <button className="btn secondary" type="button" onClick={() => setFilters({ ...defaultFilters })}>Clear filters</button> : <Link className="btn primary" href="/scan"><VaultIcon name="scan" size={18} />Scan your first card</Link>}</section> : viewMode === "list" ? <CollectionTable cards={filtered} /> : <CollectionGrid cards={filtered} />)}
+        {!cardsLoading&&!error?<BulkCollectionActions cards={filtered} scopeKey={JSON.stringify([filters,valueFilter])} onSaved={async()=>setCards(await loadCards())}/>:null}
+        {!error && (cardsLoading ? <section className="panel" role="status">Loading cards…</section> : !filtered.length ? <section className="vaultEmptyState"><VaultIcon name="binder" size={32} /><h2>{content.emptyTitle}</h2><p>{content.emptyText}</p>{hasFilters ? <button className="btn secondary" type="button" onClick={() => {setFilters({ ...defaultFilters });setValueFilter("all");}}>Clear filters</button> : <Link className="btn primary" href="/scan"><VaultIcon name="scan" size={18} />Scan your first card</Link>}</section> : viewMode === "list" ? <CollectionTable cards={filtered} /> : <CollectionGrid cards={filtered} />)}
         {!cardsLoading && !error && filtered.length > 0 ? <footer className="vaultGalleryFooter"><span>{valuedEntries ? `Saved estimates: ${cad.format(totalValue(filtered))} CAD · ${valuedEntries} of ${filtered.length} entries valued` : "No estimates saved yet."}</span><Link href="/analytics">View insights <VaultIcon name="arrow" size={14} /></Link></footer> : null}
       </PageShell>
     </AuthGate>
