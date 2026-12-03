@@ -11,6 +11,17 @@ import type { CardRecord } from "@/lib/types";
 const fresh = () => ({ card_id: "", card_label: "", kind: "purchase" as "purchase"|"sale", occurred_on: new Date().toLocaleDateString("en-CA"), quantity: "1", amount: "", fees: "0", cost: "", notes: "" });
 type Draft = ReturnType<typeof fresh>;
 function cardLabel(card: CardRecord) { return [card.player,card.year,card.brand,card.set,card.subset,card.cardNumber&&`#${card.cardNumber}`,card.parallel,card.serialNumber,[card.gradingCompany,card.grade].filter(Boolean).join(" ")].filter(Boolean).join(" · "); }
+function SellerCalculator(){
+  const [values,setValues]=useState({comps:"",percent:"70",fee:"0",fixed:"0",shipping:"",cost:""});
+  const fields=[["comps","Combined market comps (CAD)"],["percent","Asking price (% of comps)"],["fee","Estimated platform fee (%)"],["fixed","Fixed fees (CAD)"],["shipping","Tracked shipping paid by seller (CAD)"],["cost","Total card acquisition cost (CAD, optional)"]] as const;
+  const n=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,Number(v)]));
+  const valid=values.comps.trim()!==""&&Object.values(n).every(v=>Number.isFinite(v)&&v>=0)&&n.fee<=100;
+  const ask=Math.round(n.comps*n.percent)/100;
+  const fees=Math.round(ask*n.fee)/100+n.fixed;
+  const net=ask-fees-n.shipping;
+  const profit=net-n.cost;
+  return <section className="panel transactionEditor"><h2>Seller Center · Lot pricing</h2><p className="helperText">Estimate a shipped sale in CAD. Enter your own platform fees, including any applicable taxes on fees. This calculator does not save a transaction.</p><div className="transactionFields">{fields.map(([key,label])=><label className="label" key={key}>{label}<input className="input" type="number" min="0" step="0.01" value={values[key]} onChange={e=>setValues(previous=>({...previous,[key]:e.target.value}))}/></label>)}</div>{valid?<div className="workflowNotice">Suggested asking price: {money(Math.round(ask*100))} · Estimated fees: {money(Math.round(fees*100))} · Net proceeds: {money(Math.round(net*100))}{values.cost.trim()!==""?<> · Estimated profit: {money(Math.round(profit*100))}{ask>0?<> · Margin: {(profit/ask*100).toFixed(1)}%</>:null}</>:null}</div>:<p className="helperText">Enter combined comps and valid nonnegative amounts to calculate.</p>}</section>;
+}
 export default function TransactionsPage() {
   const {user}=useAuth();
   const [rows,setRows]=useState<Transaction[]>([]), [cards,setCards]=useState<CardRecord[]>([]);
@@ -45,6 +56,7 @@ export default function TransactionsPage() {
   return <AuthGate><PageShell title="Purchases & sales">
     <p className="vaultWelcomeCopy">Track what you paid and what you earned. All amounts are in CAD and cover the entire transaction. These records are separate from your card estimates and do not change collection quantities.</p>
     <div className="buttonRow organizeNav"><Link className="btn ghost" href="/collection">Collection</Link><Link className="btn ghost" href="/analytics">Insights</Link><button className="btn primary" disabled={busy||loading} onClick={()=>{setEditing(undefined);setDraft(fresh());setShowForm(true);}}>Record transaction</button><button className="btn ghost" disabled={loading||!filtered.length} onClick={exportCsv}>Export CSV</button></div>
+    <SellerCalculator />
     {status?<p className="workflowNotice" role="status">{status}</p>:null}
     <div className="transactionStats"><div className="metaCard"><span className="kpiLabel">Purchase spend · CAD</span><strong>{money(totals.spent)}</strong><span className="helperText">Includes purchase costs</span></div><div className="metaCard"><span className="kpiLabel">Net sale proceeds · CAD</span><strong>{money(totals.proceeds)}</strong><span className="helperText">After selling costs</span></div><div className="metaCard"><span className="kpiLabel">Recorded profit · CAD</span><strong>{totals.knownSales?money(totals.profit):"Not yet known"}</strong><span className="helperText">{totals.knownSales} sales with known costs{totals.unknownCosts?` · ${totals.unknownCosts} awaiting costs`:""}</span></div></div>
     {showForm?<section className="panel transactionEditor"><h2 ref={heading} tabIndex={-1}>{editing?"Edit transaction":"Record a transaction"}</h2><form onSubmit={e=>{e.preventDefault();void action(async()=>{await saveTransaction({card_id:draft.card_id||null,card_label:draft.card_label,kind:draft.kind,occurred_on:draft.occurred_on,quantity:Number(draft.quantity),amount_cents:cadCents(draft.amount),fees_cents:cadCents(draft.fees),cost_cents:draft.kind==="sale"&&draft.cost.trim()?cadCents(draft.cost):null,notes:draft.notes},editing);},"Transaction saved. Collection quantities are unchanged.");}}><fieldset disabled={busy} className="transactionFieldset">
