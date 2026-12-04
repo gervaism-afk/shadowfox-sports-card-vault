@@ -109,6 +109,7 @@ export default function AdminDashboard() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
   const [activity, setActivity] = useState("");
   const accountDialog = useRef<HTMLDialogElement>(null);
   const [accountUser, setAccountUser] = useState<UserRow | null>(null);
@@ -198,7 +199,7 @@ export default function AdminDashboard() {
         page: String(page),
         pageSize: "20",
       });
-      if (search) params.set("search", search);
+      if (appliedSearch) params.set("search", appliedSearch);
       if (role) params.set("role", role);
       if (activity) params.set("activity", activity);
       const res = await apiFetch(`/api/admin/users?${params.toString()}`, {
@@ -249,7 +250,7 @@ export default function AdminDashboard() {
   }, []);
   useEffect(() => {
     if (ready) loadUsers();
-  }, [ready, page, role, activity]);
+  }, [ready, page, role, activity, appliedSearch]);
   useEffect(() => {
     if (ready) loadStats();
   }, [ready]);
@@ -491,7 +492,7 @@ export default function AdminDashboard() {
         <div className="sfStatBox">
           <div className="sfStatLabel">Total Estimated Value</div>
           <div className="sfStatNumber">
-            ${Number(stats.totalValue || 0).toLocaleString()}
+            {Number(stats.totalValue || 0).toLocaleString("en-CA", {style:"currency",currency:"CAD"})} CAD
           </div>
         </div>
       </div>
@@ -506,7 +507,7 @@ export default function AdminDashboard() {
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 setPage(1);
-                loadUsers();
+                setAppliedSearch(search.trim());
               }
             }}
           />
@@ -542,7 +543,7 @@ export default function AdminDashboard() {
             className="sfGhostBtn"
             onClick={() => {
               setPage(1);
-              loadUsers();
+                setAppliedSearch(search.trim());
             }}
           >
             Search
@@ -645,7 +646,7 @@ export default function AdminDashboard() {
 
       <div className="sfPager">
         <div>
-          Page {page} of {totalPages}
+          Page {page} of {totalPages} · {total} matching accounts
         </div>
         <div className="sfInlineActions">
           <button
@@ -689,6 +690,7 @@ export default function AdminDashboard() {
               Close
             </button>
           </div>
+          {!cardsLoading ? <p className="helperText">{selectedUserCards.reduce((sum,c)=>sum+(Number(c.quantity)||1),0)} copies · {selectedUserCards.filter(c=>Number(c.estimated_value_cad)>0).length} priced entries · {selectedUserCards.reduce((sum,c)=>sum+(Number(c.estimated_value_cad)||0)*(Number(c.quantity)||1),0).toLocaleString("en-CA",{style:"currency",currency:"CAD"})} CAD estimated value</p> : null}
           <label className="field">
             Search this collection
             <input
