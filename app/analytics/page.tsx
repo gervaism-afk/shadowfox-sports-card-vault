@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
 import AuthGate from "@/components/AuthGate";
+import PortfolioHistory from "@/components/PortfolioHistory";
+import { useAuth } from "@/components/AuthProvider";
 import { loadCards } from "@/lib/storage";
 import { CardRecord } from "@/lib/types";
 import { recordTotal, totalCards, totalValue, uniqueCards } from "@/lib/utils";
@@ -27,11 +29,12 @@ function BarList({ items, currency = false }: { items: [string, number][]; curre
 type PageContent = typeof PAGE_CONTENT_DEFAULTS.analytics;
 
 export default function AnalyticsPage() {
+  const {user}=useAuth();
   const [cards, setCards] = useState<CardRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [content, setContent] = useState<PageContent>(PAGE_CONTENT_DEFAULTS.analytics);
-  useEffect(() => { loadCards().then(setCards).catch((e) => setError(e.message || "Failed to load analytics")).finally(() => setLoading(false)); }, []);
+  useEffect(() => { let active=true;setCards([]);setError('');setLoading(true);if(user)loadCards().then(rows=>{if(active)setCards(rows);}).catch((e) => {if(active)setError(e.message || "Failed to load analytics");}).finally(() => {if(active)setLoading(false);});return()=>{active=false;}; }, [user?.id]);
   useEffect(() => {
     fetch("/api/content/analytics", { cache: "no-store" })
       .then((r) => r.json()).then((json) => setContent({ ...PAGE_CONTENT_DEFAULTS.analytics, ...(json?.content || {}) })).catch(() => {});
@@ -59,6 +62,7 @@ export default function AnalyticsPage() {
   return <AuthGate><PageShell>
     <section className="workflowPageHeader"><div><div className="vaultEyebrow">A closer look at your collection</div><h1 className="workflowTitle">{content.title}</h1><p className="workflowIntro">{content.subtitle}</p></div><Link className="btn ghost" href="/collection">View Collection</Link><Link className="btn ghost" href="/transactions">Purchases &amp; sales</Link></section>
     {error ? <section className="workflowNotice" role="alert">{error}</section> : null}
+    {!loading && !error ? <PortfolioHistory key={user?.id} /> : null}
     {loading ? <section className="panel" role="status">Putting your collection in perspective…</section> : !cards.length ? <section className="panel emptyState"><div className="emptyStateTitle">{content.emptyTitle}</div><p className="emptyStateText">{content.emptyText}</p><Link className="btn primary" href="/scan">Add your first card</Link></section> : <>
       <section className="analyticsSummary" aria-label="Collection totals">
         <div className="analyticsValue"><span className="kpiLabel">Estimated collection value</span><strong>${total.toFixed(2)} <small>CAD</small></strong><p className="helperText">Based on the estimates saved in your vault.</p></div>

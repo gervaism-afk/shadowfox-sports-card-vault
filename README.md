@@ -1,5 +1,15 @@
 # ShadowFox Sports Card Vault
 
+## Release development status — December 4, 2026
+
+The Professional Edition is under active verification; the version label is not a release gate.
+
+Insights now supports private, server-calculated daily portfolio snapshots, historical comparisons, and CSV export. Apply `supabase/migrations/20261204192145_portfolio_history.sql` to existing installations and after the base schema for new installations. Save a snapshot explicitly in Insights. Repeated saves replace only the current UTC date; earlier snapshots are retained. History begins with actual observations and is never reconstructed from current prices. Changes include inventory changes and are not investment returns. Snapshot CSV is separate from collection backup and restore.
+
+Saved-card automatic sold-price results now allow selecting reviewed comparables and applying their CAD median to an editable draft with supporting evidence. Save Changes persists the estimate; cancelling preserves the saved value. Excluded listings cannot be selected. USD estimates require a valid conversion rate.
+
+Automatic pricing uses the existing Apify integration, a 24-hour cache and the existing shared allowance of 50 new lookups per UTC month. Provider credentials being configured does not establish provider availability or complete card coverage. Market Center allows choosing a saved card for automatic lookup and reviewed-sale research without changing collection values. Unsaved cards use manual research. The older implementation notes below describe earlier milestones and are not current release verification evidence.
+
 Next.js 15 application for Hockey and Baseball card collections, backed by Supabase Auth, Postgres, and Storage. Use Node.js 22 or newer.
 
 ## Run locally

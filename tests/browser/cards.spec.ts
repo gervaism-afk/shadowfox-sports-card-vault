@@ -113,6 +113,56 @@ async function cardImage(page: Page, player = 'CONNOR MCDAVID', year = '2023', b
   return { name: 'card.png', mimeType: 'image/png', buffer: Buffer.from(url.split(',')[1], 'base64') };
 }
 
+test('portfolio snapshots persist observed totals and export history without changing cards',async({page})=>{
+ const backend=await fixture(page,[row({quantity:3,estimated_value_cad:10})]);
+ const snapshots:any[]=[];
+ await page.route('**/rest/v1/portfolio_snapshots?*',route=>{const offset=Number(new URL(route.request().url()).searchParams.get('offset')||0);return route.fulfill({json:snapshots.slice(offset,offset+500)});});
+ await page.route('**/rest/v1/rpc/capture_portfolio_snapshot',route=>{
+  snapshots.splice(0,snapshots.length,{observed_on:'2026-12-04',captured_at:'2026-12-04T19:00:00Z',value_cad:30,copies:3,priced_copies:3,entries:1});
+  return route.fulfill({json:null});
+ });
+ await page.goto('/analytics');
+ const panel=page.getByRole('region',{name:'Portfolio history',exact:true});
+ await expect(panel).toContainText('No snapshots yet');
+ await panel.getByRole('button',{name:'Save today’s snapshot'}).click();
+ await expect(panel.getByRole('cell',{name:'$30.00',exact:true})).toBeVisible();
+ await page.reload();await expect(panel.getByRole('cell',{name:'$30.00',exact:true})).toBeVisible();
+ await panel.getByRole('button',{name:'Save today’s snapshot'}).click();
+ await expect(panel.locator('tbody tr')).toHaveCount(1);
+ const download=page.waitForEvent('download');await panel.getByRole('button',{name:'Export history CSV'}).click();
+ const file=await download;expect(await readFile((await file.path())!,'utf8')).toContain('2026-12-04,30,3,3,1');
+ expect(backend.rows[0].quantity).toBe(3);expect(backend.rows[0].estimated_value_cad).toBe(10);
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('seller and grading calculators include shipping fees and raw comparison',async({page})=>{
+ await fixture(page);await page.goto('/transactions');
+ await page.getByLabel('Combined market comps (CAD)',{exact:true}).fill('100');
+ await page.getByLabel('Estimated platform fee (%)',{exact:true}).fill('10');
+ await page.getByLabel('Tracked shipping paid by seller (CAD)',{exact:true}).fill('5');
+ await expect(page.getByText(/Suggested asking price:.*70.00.*Estimated fees:.*7.00.*Net proceeds:.*58.00/)).toBeVisible();
+ await page.getByLabel('Raw card value (CAD)',{exact:true}).fill('20');
+ await page.getByLabel('Grading fee (CAD)',{exact:true}).fill('15');
+ await page.getByLabel('Allocated round-trip shipping (CAD)',{exact:true}).fill('5');
+ await page.getByLabel('Selling fee (%)',{exact:true}).fill('10');
+ await page.getByLabel('Estimated grade 10 sale (CAD)',{exact:true}).fill('100');
+ await expect(page.getByText(/Break-even gross sale:.*44.44/)).toBeVisible();
+ await expect(page.getByText(/Gain versus raw sale:.*52.00/)).toBeVisible();
+ await page.getByLabel('Selling fee (%)',{exact:true}).fill('100');
+ await expect(page.getByText('Enter raw value, grading fee and valid nonnegative costs. Selling fee must be below 100%.')).toBeVisible();
+});
+
+test('market research uses reviewed automatic sales from saved cards without changing inventory',async({page})=>{
+ const card=row({player:'Market test',quantity:2,estimated_value_cad:9});const backend=await fixture(page,[card]);
+ await page.route('**/api/pricing/sold?*',route=>route.fulfill({json:{status:'complete',matchedCount:1,estimateCad:20,checkedAt:'2026-12-04T19:00:00Z',items:[{title:'Reviewed market test',url:'https://www.ebay.ca/itm/123',amount:20,currency:'CAD',soldAt:'2026-12-01',excludedReason:null}]}}));
+ await page.goto('/market');await page.getByLabel('Research a saved card').selectOption(card.id);
+ const panel=page.getByRole('region',{name:'Automatic sold prices'});await panel.getByText('Review sold listings and excluded matches',{exact:true}).click();
+ await panel.getByRole('checkbox',{name:'Use sale 1'}).check();await panel.getByRole('button',{name:'Use selected sales for research'}).click();
+ await expect(page.getByText('Median reviewed sales:')).toContainText('$20.00 CAD');
+ expect(backend.rows[0].estimated_value_cad).toBe(9);expect(backend.rows[0].quantity).toBe(2);
+ await page.getByLabel('Player',{exact:true}).fill('Different identity');await expect(panel).toHaveCount(0);
+});
+
 test('real local OCR, sold-price estimate, save, and collection navigation', async ({ page }) => {
   const backend = await fixture(page);
   const errors: string[] = [];
@@ -190,6 +240,7 @@ test('invalid image reports a useful error and leaves manual entry usable', asyn
   await page.goto('/scan');
   await page.getByLabel('Upload front image').setInputFiles({ name: 'file.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
   await expect(page.getByText('Choose a JPEG, PNG, or WebP image.')).toBeVisible();
+  await page.getByRole('link',{name:'Enter manually',exact:true}).click();
   await expect(page.getByRole('button', { name: 'Save Card', exact: true })).toBeEnabled();
 });
 
@@ -486,14 +537,14 @@ test('purchase and sale ledger distinguishes unknown costs, edits profit, export
   await page.getByLabel('Total sale price (CAD)',{exact:true}).fill('25');
   await page.getByLabel('Selling fees & shipping paid (CAD)',{exact:true}).fill('5.25');
   await page.getByRole('button',{name:'Save transaction',exact:true}).click();
-  await expect(page.getByRole('status')).toContainText('Transaction saved');
+  await expect(page.getByRole('status').filter({hasText:'Transaction saved'})).toBeVisible();
   await expect(page.locator('.transactionStats')).toContainText('1 awaiting costs');
   expect(backend.rows[0].quantity).toBe(2);
   expect(backend.transactions[0].cost_cents).toBeNull();
   await page.getByRole('button',{name:'Edit transaction',exact:true}).click();
   await page.getByLabel('Cost of all cards sold (CAD)',{exact:true}).fill('10');
   await page.getByRole('button',{name:'Save transaction',exact:true}).click();
-  await expect(page.getByRole('status')).toContainText('Transaction saved');
+  await expect(page.getByRole('status').filter({hasText:'Transaction saved'})).toBeVisible();
   await expect(page.locator('.transactionStats')).toContainText('$9.75');
   const download=page.waitForEvent('download');
   await page.getByRole('button',{name:'Export CSV',exact:true}).click();
@@ -506,7 +557,7 @@ test('purchase and sale ledger distinguishes unknown costs, edits profit, export
   }
   page.once('dialog',dialog=>dialog.accept());
   await page.getByRole('button',{name:'Delete transaction',exact:true}).click();
-  await expect(page.getByRole('status')).toContainText('Transaction deleted');
+  await expect(page.getByRole('status').filter({hasText:'Transaction deleted'})).toBeVisible();
   expect(backend.transactions).toHaveLength(0);expect(backend.rows[0].quantity).toBe(2);
 });
 
@@ -709,7 +760,15 @@ test('bulk edits respect filters, preview explicit clears and add selected cards
 test('automatic sold prices load on a saved card without changing its estimate',async({page})=>{
  const card=row({player:'Automatic Pricing',estimated_value_cad:20});const backend=await fixture(page,[card]);
  await page.route('**/api/pricing/sold?*',route=>route.fulfill({json:{status:'complete',matchedCount:2,estimateCad:3.5,checkedAt:new Date().toISOString(),message:'Prices exclude shipping.',items:[{title:'Matching card',url:'https://www.ebay.ca/itm/123',amount:3,currency:'CAD',soldAt:'2026-10-01',excludedReason:null},{title:'Different parallel',url:'https://www.ebay.ca/itm/124',amount:40,currency:'CAD',soldAt:'2026-10-01',excludedReason:'Different parallel or subset'}]}}));
- await page.goto(`/card/${card.id}`);const panel=page.getByRole('region',{name:'Automatic sold prices'});await expect(panel).toContainText('$3.50 CAD');await panel.getByText('View sold listings and excluded matches',{exact:true}).click();await expect(panel).toContainText('Excluded: Different parallel');expect(backend.rows[0].estimated_value_cad).toBe(20);await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.goto(`/card/${card.id}`);const panel=page.getByRole('region',{name:'Automatic sold prices'});await expect(panel).toContainText('$3.50 CAD');await panel.getByText('Review sold listings and excluded matches',{exact:true}).click();await expect(panel).toContainText('Excluded: Different parallel');expect(backend.rows[0].estimated_value_cad).toBe(20);await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await expect(panel.getByRole('checkbox')).toHaveCount(1);
+  await panel.getByRole('checkbox',{name:'Use sale 1'}).check();
+  await panel.getByRole('button',{name:'Apply selected sales to card draft'}).click();
+  expect(backend.rows[0].estimated_value_cad).toBe(20);
+  await page.getByRole('button',{name:'Save Changes',exact:true}).click();
+  await expect(page.getByText('Saved.',{exact:true})).toBeVisible();
+  expect(backend.rows[0].estimated_value_cad).toBe(3);
+  expect((backend.rows[0] as any).price_evidence.sales).toHaveLength(1);
 });
 
 test('complete set adds only missing cards in two batches, preserves owned quantities and rechecks before saving', async ({page}) => {
@@ -736,6 +795,7 @@ test('selected checklist import fills matching reference sides and leaves unavai
 test('manual card reference photos can be filled, reviewed and saved with attribution',async({page})=>{
  const backend=await fixture(page);const photo={title:'2026-27 Upper Deck Tim Hortons base card 14 Nick Suzuki front.jpg',description:'Base card front',side:'front',url:'https://upload.wikimedia.org/test.jpg',source:'https://commons.wikimedia.org/wiki/File:Test.jpg',license:'CC BY-SA 4.0',author:'Example author'};await page.route('**/api/catalog/photos?**',route=>route.fulfill({json:{photos:[photo]}}));
  await page.goto('/manual');for(const[label,value]of [['Player','Nick Suzuki'],['Year','2026-27'],['Brand','Upper Deck'],['Set','Tim Hortons'],['Card Number','14']])await page.getByLabel(label,{exact:true}).fill(value);
+ await page.getByText('Find reference photos · optional',{exact:true}).click();
  await page.getByRole('button',{name:'Auto-fill reference photos',exact:true}).click();await expect(page.getByText(/Review before saving/)).toBeVisible();expect(backend.rows).toHaveLength(0);await page.getByRole('button',{name:'Save Card',exact:true}).click();await page.waitForURL('**/collection');expect(backend.rows[0].front_image_url).toBe(photo.url);expect(backend.rows[0].notes).toContain(photo.source);expect(backend.rows[0].back_image_url).toBe('');
 });
 

@@ -67,7 +67,7 @@ test('account settings persist only the name, verify current password, and expos
   await expect(page.locator('.brandRealLogo')).toHaveAttribute('src', '/shadowfox-logo.png');
   await page.getByLabel('Display name').fill('My new name');
   await page.getByRole('button', { name: 'Save name' }).click();
-  await expect(page.getByRole('status')).toHaveText('Name saved.');
+  await expect(page.getByRole('status').filter({hasText:'Name saved.'})).toHaveText('Name saved.');
   expect(writes[0]).toEqual({ username: 'My new name' });
   await page.reload();
   await expect(page.getByLabel('Display name')).toHaveValue('My new name');
@@ -75,11 +75,11 @@ test('account settings persist only the name, verify current password, and expos
   await page.getByLabel('New password', { exact: true }).fill('new-password');
   await page.getByLabel('Confirm new password', { exact: true }).fill('new-password');
   await page.getByRole('button', { name: 'Update password' }).click();
-  await expect(page.getByRole('status')).toContainText('current password is incorrect');
+  await expect(page.getByRole('status').filter({hasText:'current password is incorrect'})).toBeVisible();
   expect(writes).toHaveLength(1);
   await page.getByLabel('Current password', { exact: true }).fill('old-password');
   await page.getByRole('button', { name: 'Update password' }).click();
-  await expect(page.getByRole('status')).toHaveText('Password updated.');
+  await expect(page.getByRole('status').filter({hasText:'Password updated.'})).toHaveText('Password updated.');
   expect(writes[1]).toMatchObject({ password: 'new-password' });
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });

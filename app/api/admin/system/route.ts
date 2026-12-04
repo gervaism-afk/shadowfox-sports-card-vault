@@ -14,13 +14,14 @@ export async function GET(request: Request) {
     ["want_list", "Wanted cards"],
     ["set_checklists", "Saved checklists"],
     ["card_transactions", "Purchase & sale records"],
+    ["portfolio_snapshots", "Portfolio snapshots"],
     ["card_image_cleanup", "Pending photo cleanup"],
   ];
   const counts = await Promise.all(
     tables.map(async ([table, label]) => {
       const { count, error } = await db
         .from(table)
-        .select("id", { count: "exact", head: true });
+        .select("*", { count: "exact", head: true });
       return { label, count: error ? null : count, ok: !error };
     }),
   );
@@ -32,6 +33,11 @@ export async function GET(request: Request) {
       counts,
       storage: { ok: !error && !!storage, public: storage?.public ?? false },
       services: [
+        {
+          name: "Automatic completed-sale pricing",
+          configured: !!process.env.APIFY_API_TOKEN?.trim(),
+          detail: "Apify eBay Canada · configuration only; use provider diagnostics to verify access",
+        },
         {
           name: "AI card identification",
           configured: !!(

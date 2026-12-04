@@ -22,7 +22,12 @@ export function soldCardMatch(card:Partial<CardRecord>,item:SoldListing):string|
  if(signed!==!!card.autograph)return 'Autograph status differs';
  const relic=/\b(relic|patch|jersey|memorabilia)\b/.test(title);if(relic!==!!card.relicPatch)return 'Relic / patch status differs';
  const graded=/\b(psa|bgs|sgc|cgc|beckett|graded|slab)\b/.test(title);
- if(card.gradingCompany){if(!words.has(normalize(card.gradingCompany))||!card.grade||!words.has(normalize(card.grade)))return 'Grade not confirmed';}
+ if(card.gradingCompany){
+  const company=normalize(card.gradingCompany),grade=normalize(card.grade||'');
+  // A matching card number elsewhere in the title is not proof of the slab grade.
+  if(!['psa','bgs','sgc','cgc'].includes(company)||!/^\d{1,2}(?:\.\d)?$/.test(grade)||Number(grade)<=0||Number(grade)>10||
+    !new RegExp('\\b'+company+'\\s+(?:(?:gem mint|gem mt|mint|near mint|nm mt|nm-mt|pristine)\\s+)?'+grade.replace('.','\\.')+'(?![\\d.])\\b').test(title))return 'Grade not confirmed';
+ }
  else if(graded)return 'Graded card differs from your ungraded card';
  if(card.serialNumber)return 'Serial-numbered cards need manual comparison';
  return null;
