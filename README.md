@@ -1,8 +1,8 @@
 # ShadowFox Sports Card Vault
 
-## Release development status — December 4, 2026
+## v2.0.0 Professional Edition — December 4, 2026
 
-The Professional Edition is under active verification; the version label is not a release gate.
+The release includes verified collection management, front/back AI identification with local OCR fallback, reviewed market pricing, portfolio history, administration, seller tools and grading cost scenarios. See `RELEASE.md` for test evidence and supported scope. The Android installer remains a separately versioned web wrapper.
 
 Insights now supports private, server-calculated daily portfolio snapshots, historical comparisons, and CSV export. Apply `supabase/migrations/20261204192145_portfolio_history.sql` to existing installations and after the base schema for new installations. Save a snapshot explicitly in Insights. Repeated saves replace only the current UTC date; earlier snapshots are retained. History begins with actual observations and is never reconstructed from current prices. Changes include inventory changes and are not investment returns. Snapshot CSV is separate from collection backup and restore.
 
@@ -38,7 +38,7 @@ PGlite checks SQL permissions and trigger behavior against local fixtures. It do
 
 ## Deploy
 
-Deploy this repository to Vercel with Node.js 22+ and the three environment variables from `.env.example`. Use `npm run build` as the build command so local OCR assets are prepared. Apply the migrations listed above to the correct Supabase project before releasing the update. The migration is a prepared source change; it has not been applied to production from this workspace.
+Deploy this repository to Vercel with Node.js 22+ and the three environment variables from `.env.example`. Use `npm run build` as the build command so local OCR assets are prepared. Apply the required migrations to the correct Supabase project before releasing an update. The portfolio history migration was applied and verified on the connected production project on December 4, 2026.
 
 ## Scanning and pricing
 
@@ -54,13 +54,13 @@ Collection loading, exports, duplicate detection, and admin totals page through 
 
 Image replacements and card deletions queue unused image URLs transactionally. The app removes queued files through the Storage API, checks for surviving references, and retries failed cleanup on future collection loads or saves. Admin deletion also processes the owner's queue. Each cleanup pass handles up to 100 jobs; existing historical orphan files are not bulk-deleted. Failed new uploads are cleaned up when safely possible; ambiguous network errors leave files intact if the card save cannot be ruled out.
 
-The existing image bucket remains public. Private-image delivery and a connected provider for live sold-price data are future work. No live database or Vercel deployment has been changed from this workspace. See `REVIEW.md` for the original audit and `FIXES.md` for repair history.
+The existing image bucket remains public. Private-image delivery is outside this release. Live completed-sale retrieval uses the existing Apify integration described above. See `REVIEW.md` for the original audit and `FIXES.md` for repair history.
 
 ## AI card identification
 
 The scan page first calls the authenticated `/api/identify` endpoint. Set the server-only `OPENAI_API_KEY` in Vercel using the existing key. `OPENAI_VISION_MODEL` is optional and defaults to `gpt-4.1-mini`. Images are sent to OpenAI for identification, with API response storage disabled. Identification fills supported card fields, including set and parallel, and displays evidence and uncertainties. These are suggested identities, not externally verified catalogue matches. All fields remain editable. Add the back photo and click **Identify Again** to use both photos; this replaces detected identity fields and clears the previous valuation. Notes and quantity are preserved. If AI is unavailable, front scans fall back to local OCR and explain that fallback.
 
-Automatic completed-sale retrieval is still pending confirmation of the existing price provider and its credentials. No asking prices or AI-generated numbers are presented as sold prices. The existing manual sold-price calculator remains available. Current SerpApi eBay documentation states Sold and Complete filters are deprecated, so it cannot be assumed to supply completed-sale comparables.
+Automatic completed-sale retrieval uses Apify on saved cards. Its live authenticated request and exclusion handling were verified on December 4, 2026. No asking prices or AI-generated numbers are presented as sold prices. The manual sold-price calculator remains available when no reliable comparable is returned.
 
 OpenRouter vision is also supported: set server-only `OPENROUTER_API_KEY` and optionally `OPENROUTER_VISION_MODEL` (default `openai/gpt-4.1-mini`). OpenRouter takes precedence when both provider keys are set. Unknown or refused outputs are not applied. Never commit provider keys.
 

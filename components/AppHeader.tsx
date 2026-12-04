@@ -86,7 +86,7 @@ export default function AppHeader() {
             <img className="brandRealLogo" src="/shadowfox-logo.png" width={64} height={64} alt="" />
             <span>
               <span className="brandTitle">ShadowFox<span className="brandDot">.</span></span>
-              <span className="brandSubtitle">Sports Card Vault</span><span style={{display:"block",fontSize:"11px",fontWeight:600,color:"#d4af37",lineHeight:1.3}}>Web v1.1.0</span>
+              <span className="brandSubtitle">Sports Card Vault</span><span style={{display:"block",fontSize:"11px",fontWeight:600,color:"#d4af37",lineHeight:1.3}}>Web v2.0.0</span>
             </span>
           </Link>
           {user ? <nav className="headerNav" aria-label="Main navigation">
@@ -100,7 +100,7 @@ export default function AppHeader() {
                   <span aria-hidden="true">{(user.email?.charAt(0) || "C").toUpperCase()}</span>
                 </button>
                 {accountOpen ? <div className="accountDropdown" id="account-dropdown">
-                  <div className="accountDropdownIdentity"><span className="eyebrow">Your account</span><span>{user.email || "Collector"}</span><span>Web version 1.1.0 · Android installer 1.0.0</span></div>
+                  <div className="accountDropdownIdentity"><span className="eyebrow">Your account</span><span>{user.email || "Collector"}</span><span>Web version 2.0.0 · Android installer 1.0.0</span></div>
                   <Link href="/sets" onClick={() => setAccountOpen(false)}><VaultIcon name="grid" size={16} /> Set completion</Link>
                   <Link href="/binders" onClick={() => setAccountOpen(false)}><VaultIcon name="binder" size={16} /> Binders</Link>
                   <Link href="/want-list" onClick={() => setAccountOpen(false)}><VaultIcon name="heart" size={16} /> Want list</Link>
@@ -119,7 +119,7 @@ export default function AppHeader() {
             </> : <span className="headerAuthLoading" aria-label="Checking sign-in" />}
           </div>
         </div>
-        <div style={{textAlign:"center",padding:"4px 8px",fontSize:"12px",fontWeight:600,color:"#d4af37",background:"#141414"}}>ShadowFox Vault · Web v1.1.0</div>
+        <div style={{textAlign:"center",padding:"4px 8px",fontSize:"12px",fontWeight:600,color:"#d4af37",background:"#141414"}}>ShadowFox Vault · v2.0.0 Professional Edition</div>
       </header>
       {user ? <nav className="mobileNav" aria-label="Mobile navigation">
         {navigation.map((item) => <Link key={item.href} href={item.href} className={`mobileNavLink${isVaultRouteActive(pathname, item.href) ? " mobileNavLinkActive" : ""}`} aria-current={isVaultRouteActive(pathname, item.href) ? "page" : undefined}><VaultIcon name={item.icon} size={20} /><span>{item.label}</span></Link>)}
