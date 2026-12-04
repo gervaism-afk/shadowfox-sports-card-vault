@@ -803,12 +803,12 @@ test('card editor offers front and back camera capture, previews both sides, can
  const original=row({player:'Camera card',quantity:4});const backend=await fixture(page,[original]);await page.setViewportSize({width:390,height:844});await page.goto(`/card/${original.id}`);await page.getByRole('button',{name:'Edit card',exact:true}).click();
  await expect(page.getByLabel('Take front photo')).toHaveAttribute('capture','environment');await expect(page.getByLabel('Take back photo')).toHaveAttribute('capture','environment');await page.getByLabel('Take front photo').setInputFiles(await cardImage(page));await acceptFullPhoto(page);await expect(page.getByText('Photo updated. Save Changes to keep it.',{exact:true})).toBeVisible();await expect(page.locator('.photoEditorSide').first().locator('img')).toHaveCount(1);expect(backend.rows[0].front_image_url).toBe('');await page.getByRole('button',{name:'Cancel',exact:true}).click();await page.getByRole('button',{name:'Edit card',exact:true}).click();await expect(page.locator('.photoEditorSide').first().locator('img')).toHaveCount(0);
  await page.getByLabel('Take front photo').setInputFiles(await cardImage(page));await acceptFullPhoto(page);await expect(page.getByLabel('Take back photo')).toBeEnabled();await page.getByLabel('Take back photo').setInputFiles(await cardImage(page,'NICK SUZUKI'));await acceptFullPhoto(page);await expect(page.getByRole('button',{name:'Save Changes',exact:true})).toBeEnabled();await expect(page.locator('.photoEditorSide').last().locator('img')).toHaveCount(1);
- for(const width of [320,390,768]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}await page.setViewportSize({width:390,height:844});await page.screenshot({path:'/workspace/shadowfox-card-editor-mobile.png',fullPage:true});await page.getByRole('button',{name:'Save Changes',exact:true}).click();await expect(page.getByText('Saved.',{exact:true})).toBeVisible();expect(backend.rows[0].quantity).toBe(4);expect(backend.rows[0].front_image_url).toContain('/storage/v1/object/public/card-images/');expect(backend.rows[0].back_image_url).toContain('/storage/v1/object/public/card-images/');
+ for(const width of [320,390,768]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}await page.setViewportSize({width:390,height:844});await page.screenshot({path:test.info().outputPath('shadowfox-card-editor-mobile.png'),fullPage:true});await page.getByRole('button',{name:'Save Changes',exact:true}).click();await expect(page.getByText('Saved.',{exact:true})).toBeVisible();expect(backend.rows[0].quantity).toBe(4);expect(backend.rows[0].front_image_url).toContain('/storage/v1/object/public/card-images/');expect(backend.rows[0].back_image_url).toContain('/storage/v1/object/public/card-images/');
 });
 
 test('checklist selection has one highlighted list and only saves after review',async({page})=>{
  const backend=await fixture(page);backend.checklists.push({id:randomUUID(),user_id:userId,title:'Clear selection test',sport:'Hockey',year:'2026-27',brand:'Upper Deck',set_name:'Tim Hortons',subset:'',parallel:'',entries:[{number:'14',player:'Nick Suzuki',team:'Montreal Canadiens'},{number:'15',player:'Jeremy Swayman',team:'Boston Bruins'}]});await page.setViewportSize({width:390,height:844});await page.goto('/sets');await page.getByRole('button',{name:'Select card 14',exact:true}).click();await expect(page.getByRole('checkbox',{name:'Select missing card 14',exact:true})).toBeChecked();await expect(page.locator('.checklistRowSelected')).toHaveCount(1);await expect(page.getByRole('button',{name:'Deselect card 14',exact:true})).toHaveAttribute('aria-pressed','true');expect(backend.rows).toHaveLength(0);await page.getByRole('button',{name:'Deselect card 14',exact:true}).click();await expect(page.locator('.checklistRowSelected')).toHaveCount(0);
- await page.getByRole('button',{name:'Select all missing',exact:true}).click();await expect(page.locator('.checklistRowSelected')).toHaveCount(2);await page.getByRole('button',{name:'Add selected cards (2)',exact:true}).click();await expect(page.locator('.selectedCardPreview')).toContainText('Nick Suzuki');expect(backend.rows).toHaveLength(0);await page.screenshot({path:'/workspace/shadowfox-checklist-selection-mobile.png',fullPage:true});await page.getByRole('button',{name:'Add 2 cards to collection',exact:true}).click();await expect(page.getByText('100% complete',{exact:true})).toBeVisible();await expect(page.locator('.checklistRowSelected')).toHaveCount(0);expect(backend.rows).toHaveLength(2);await expect(page.getByRole('checkbox',{name:'Owned card 14',exact:true})).toBeDisabled();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.getByRole('button',{name:'Select all missing',exact:true}).click();await expect(page.locator('.checklistRowSelected')).toHaveCount(2);await page.getByRole('button',{name:'Add selected cards (2)',exact:true}).click();await expect(page.locator('.selectedCardPreview')).toContainText('Nick Suzuki');expect(backend.rows).toHaveLength(0);await page.screenshot({path:test.info().outputPath('shadowfox-checklist-selection-mobile.png'),fullPage:true});await page.getByRole('button',{name:'Add 2 cards to collection',exact:true}).click();await expect(page.getByText('100% complete',{exact:true})).toBeVisible();await expect(page.locator('.checklistRowSelected')).toHaveCount(0);expect(backend.rows).toHaveLength(2);await expect(page.getByRole('checkbox',{name:'Owned card 14',exact:true})).toBeDisabled();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
 test('preferred checklist failure offers a sourced community alternative without inventing cards',async({page})=>{
@@ -821,7 +821,7 @@ test('modern add card keeps both capture sides clear and optional fields tucked 
  await expect(page.getByLabel('Take card photo')).toHaveAttribute('capture','environment');
  await expect(page.getByLabel('Take back card photo')).toHaveAttribute('capture','environment');
  await expect(page.getByRole('button',{name:'Identify Card',exact:true})).toBeDisabled();
- await page.screenshot({path:'/workspace/shadowfox-add-card-modern-start-mobile.png',fullPage:true});
+ await page.screenshot({path:test.info().outputPath('shadowfox-add-card-modern-start-mobile.png'),fullPage:true});
  await page.getByLabel('Upload front image').setInputFiles(await cardImage(page));await acceptFullPhoto(page);
  await expect(page.getByText('Front photo ready.', {exact:false})).toBeVisible();
  await expect(page.getByLabel('Parallel',{exact:true})).not.toBeVisible();
@@ -829,9 +829,9 @@ test('modern add card keeps both capture sides clear and optional fields tucked 
  await expect(page.getByLabel('Parallel',{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.getByText('Variation & grading · optional',{exact:true}).click();
- await page.screenshot({path:'/workspace/shadowfox-add-card-modern-mobile.png',fullPage:true});
+ await page.screenshot({path:test.info().outputPath('shadowfox-add-card-modern-mobile.png'),fullPage:true});
  await page.setViewportSize({width:1280,height:900});
- await page.screenshot({path:'/workspace/shadowfox-add-card-modern-desktop.png',fullPage:true});
+ await page.screenshot({path:test.info().outputPath('shadowfox-add-card-modern-desktop.png'),fullPage:true});
  await page.getByRole('link',{name:'Enter manually',exact:true}).click();
  await expect(page.getByLabel('Player',{exact:true})).toBeVisible();
  await expect(page.getByLabel('Take back image photo')).toHaveAttribute('capture','environment');
@@ -854,7 +854,7 @@ test('photo cropping saves only the selected card area and cancellation preserve
  async function adjust(label:string,value:string){await page.getByLabel(label,{exact:true}).evaluate((input,value)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));},value);}
  await adjust('Crop width','50');await adjust('Crop height','66');await adjust('Horizontal crop position','25');await adjust('Vertical crop position','17');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await page.screenshot({path:'/workspace/shadowfox-photo-crop-mobile.png',fullPage:true});
+ await page.screenshot({path:test.info().outputPath('shadowfox-photo-crop-mobile.png'),fullPage:true});
  await page.getByRole('button',{name:'Use cropped photo',exact:true}).click();
  const front=page.getByRole('img',{name:'Front preview',exact:true});await expect(front).toBeVisible();
  const pixels=await front.evaluate(async img=>{const image=img as HTMLImageElement;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;const context=canvas.getContext('2d')!;context.drawImage(image,0,0);return {width:canvas.width,height:canvas.height,pixel:Array.from(context.getImageData(5,5,1,1).data)};});
@@ -884,7 +884,7 @@ test('settings change actual card sizes, remember the choice, and apply across g
  await page.reload();await expect(page.locator('[data-card-size]')).toHaveAttribute('data-card-size','extra-large');
  await page.goto('/binders');await expect(page.locator('.vaultCollectionCard')).toHaveCount(6);await expect(page.locator('[data-card-size]')).toHaveAttribute('data-card-size','extra-large');
  await page.goto('/');await expect(page.locator('.vaultCollectionCard').first()).toBeVisible();await expect(page.locator('[data-card-size]')).toHaveAttribute('data-card-size','extra-large');
- await page.setViewportSize({width:390,height:844});await page.goto('/account');await expect(page.getByRole('radio',{name:'Extra Large',exact:true})).toBeChecked();await page.screenshot({path:'/workspace/shadowfox-card-display-settings-mobile.png',fullPage:true});
+ await page.setViewportSize({width:390,height:844});await page.goto('/account');await expect(page.getByRole('radio',{name:'Extra Large',exact:true})).toBeChecked();await page.screenshot({path:test.info().outputPath('shadowfox-card-display-settings-mobile.png'),fullPage:true});
  for(const size of ['Small','Medium','Large','Extra Large']){
   await page.goto('/account');await page.getByRole('radio',{name:size,exact:true}).check();await page.goto('/collection');await expect(page.locator('.vaultCollectionCard')).toHaveCount(6);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
@@ -915,4 +915,25 @@ test('AI service outages use both photos and distinguish read details from actua
  await expect(page.getByRole('region',{name:'Scan fields to review'})).toContainText('1 detail could not be read');
  await expect(page.getByRole('region',{name:'Scan fields to review'})).toContainText('SetText recognition could not read');
  await expect(page.getByRole('region',{name:'Scan fields to review'})).toContainText('Card numberRead from the photo');
+});
+
+test('release notice defers page reload during a scan and refreshes once on the ready dashboard', async ({page}) => {
+  test.skip(!process.env.SHADOWFOX_BUILD_ID, 'Set SHADOWFOX_BUILD_ID for this fixture test.');
+  await fixture(page);
+  const nextBuild = process.env.SHADOWFOX_BUILD_ID + '-next';
+  await page.route('**/api/release', route => route.fulfill({json:{build:nextBuild}}));
+  let documentLoads = 0;
+  page.on('request', request => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documentLoads++;
+  });
+  await page.goto('/scan');
+  await expect(page.getByLabel('App update')).toBeVisible();
+  await expect(page).toHaveURL(/\/scan$/);
+  expect(await page.evaluate(() => sessionStorage.getItem('shadowfox-vault-update-attempt'))).toBeNull();
+  expect(documentLoads).toBe(1);
+  await page.goto('/');
+  await expect.poll(() => documentLoads).toBe(3);
+  await expect(page.getByLabel('App update')).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem('shadowfox-vault-update-attempt')))
+    .toBe(process.env.SHADOWFOX_BUILD_ID + ':' + nextBuild);
 });

@@ -69,7 +69,7 @@ export default function HomePage() {
 
   return (
     <PageShell>
-      <section className="vaultWelcome">
+      <section className="vaultWelcome" data-vault-update-safe={!cardsLoading && !error ? "" : undefined}>
         <div><div className="vaultEyebrow">A place for everything you collect</div><h1 className="vaultDisplayTitle">Your cards.<br /><em>Your story.</em></h1><p className="vaultWelcomeCopy">{content.heroSubtitle}</p></div>
         {!cardsLoading && !error ? <div className="vaultWelcomeStats" aria-label="Vault totals"><div className="vaultStat"><strong className="kpiValue">{totalCards(cards)}</strong><span>Total cards</span></div><div className="vaultStat"><strong>{uniqueCards(cards)}</strong><span>Unique cards</span></div></div> : null}
       </section>
