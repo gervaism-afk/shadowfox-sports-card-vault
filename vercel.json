@@ -1,5 +1,6 @@
 {
   "crons": [
+    { "path": "/api/admin/recovery", "schedule": "0 5 * * *" },
     { "path": "/api/catalog/refresh", "schedule": "0 7 * * *" }
   ]
 }

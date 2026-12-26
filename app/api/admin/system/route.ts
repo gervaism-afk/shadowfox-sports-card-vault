@@ -29,6 +29,7 @@ export async function GET(request: Request) {
   const storage = buckets?.find((b) => b.name === "card-images");
   return NextResponse.json(
     {
+      recovery: (await db.rpc("vault_backup_control",{action:"status"})).data,
       checkedAt: new Date().toISOString(),
       counts,
       storage: { ok: !error && !!storage, public: storage?.public ?? false },

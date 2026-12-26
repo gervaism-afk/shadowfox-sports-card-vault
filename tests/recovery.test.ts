@@ -1,0 +1,32 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {backup,decode,requiredTables,type Store} from "../lib/vault-recovery";
+test("restore, reuse, version changes, retention and corruption detection",async()=>{
+  const data=new Map<string,Buffer>();
+  const store:Store={
+    inventory:async()=>Array.from(data,([pathname,b])=>({pathname,size:b.length,uploadedAt:new Date(0)})),
+    read:async p=>data.get(p)!,
+    write:async(p,b)=>{assert.ok(!data.has(p));data.set(p,b);},
+    remove:async paths=>{for(const p of paths)data.delete(p);}
+  };
+  const tables=Object.fromEntries(requiredTables.map(t=>[t,[{id:1}]]));
+  let n=0,copies=0;
+  const run=async(version="1")=>{
+    const raw=JSON.stringify({at:new Date(86400000*(++n)),tables,accounts:[],photos:[{name:"a/front/test",version,size:3}]});
+    await backup(store,async()=>raw,async()=>{copies++;return Buffer.from("abc");},()=>{});
+  };
+  await run();await run();
+  assert.equal(copies,1);
+  const [photo,path]=[...data.keys()];
+  assert.deepEqual(decode(data.get(path)!,path).database.tables,tables);
+  assert.throws(()=>decode(Buffer.from("bad"),path));
+  await run("2");
+  assert.ok(data.has(photo));
+  for(let i=0;i<6;i++)await run("2");
+  assert.ok(!data.has(photo));
+  assert.equal(data.size,8);
+  const read=store.read;
+  store.read=async p=>p.includes("/photos/")?Buffer.from("xyz"):read(p);
+  await assert.rejects(run("3"),/Photo copy failed/);
+  assert.equal([...data.keys()].filter(p=>p.includes("/snapshots/")).length,7);
+});

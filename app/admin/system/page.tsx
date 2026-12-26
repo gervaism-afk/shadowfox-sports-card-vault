@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { adminRequest } from "@/lib/admin-request";
+type Run={started:string;state:string;stage:string;photos:number;records:number;bytes:number};
 type Status = {
+  recovery:{latest:Run|null;good:Run|null}|null;
   checkedAt: string;
   counts: { label: string; count: number | null; ok: boolean }[];
   storage: { ok: boolean; public: boolean };
@@ -49,6 +51,7 @@ export default function SystemStatus() {
       ) : null}
       {data ? (
         <>
+          <Recovery info={data.recovery} refresh={load}/>
           <section className="panel">
             <h2>Database</h2>
             <dl className="adminStatusList">
@@ -100,4 +103,36 @@ export default function SystemStatus() {
       ) : null}
     </div>
   );
+}
+
+function Recovery({info,refresh}:{info:Status["recovery"];refresh:()=>Promise<void>}){
+  const [busy,setBusy]=useState(false),[note,setNote]=useState("");
+  const good=info?.good,last=info?.latest;
+  const running=last?.state==="running"&&Date.now()-Date.parse(last.started)<360000;
+  const stale=!good||Date.now()-Date.parse(good.started)>36*3600000;
+  const today=good?.started.slice(0,10)===new Date().toISOString().slice(0,10);
+  async function start(){
+    setBusy(true);setNote("");
+    try{setNote((await adminRequest("/api/admin/recovery",{method:"POST"})).message);}
+    catch(e){setNote(e instanceof Error?e.message:"Check status again.");}
+    finally{await refresh();setBusy(false);}
+  }
+  return <section className="panel">
+    <h2>Disaster recovery</h2>
+    <p className="helperText">Daily at 05:00 UTC · Private off-site storage · 30 days, with at least seven successful backups once available</p>
+    {busy||running?<p role="status">Copying and checking the backup…</p>:
+      !info?<p role="alert">Backup status unavailable.</p>:
+      last&&last.state!=="complete"?<p role="alert">Backup needs attention. Last step: {last.stage||"Timed out"}. Retry after checking storage.</p>:
+      stale?<p role="alert">{good?"Backup overdue":"No verified backup yet"}</p>:<p>Backup verified</p>}
+    {good&&<dl className="adminStatusList">
+      <div><dt>Last recovery point</dt><dd>{new Date(good.started).toLocaleString()}</dd></div>
+      <div><dt>Database rows</dt><dd>{good.records.toLocaleString()}</dd></div>
+      <div><dt>Card photos</dt><dd>{good.photos.toLocaleString()}</dd></div>
+      <div><dt>Storage before cleanup</dt><dd>{Math.ceil(good.bytes/1000000)} / 940 MB</dd></div>
+    </dl>}
+    {good?.bytes&&good.bytes>800000000?<p role="alert">Storage is nearly full. Review capacity before the next backup.</p>:null}
+    <p className="helperText">Covers saved Vault data and photos across accounts. Passwords and unsynced device changes are excluded.</p>
+    {!today&&<button className="btn ghost" disabled={busy||running||!info} onClick={()=>void start()}>Run backup now</button>}
+    {note&&<p role="status">{note}</p>}
+  </section>;
 }
