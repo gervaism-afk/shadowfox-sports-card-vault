@@ -64,7 +64,7 @@ export default function AppInstall({ children }: { children: ReactNode }) {
 
   return <Install.Provider value={{ installed, request: prompt ? request : undefined, notice }}>
     {launch && <div className={css.splash} aria-hidden="true">
-      <img src="/icons/vault-192.png" width="128" height="128" alt="" />
+      <img src="/icons/shadowfox-192.png" width="128" height="128" alt="" />
       <span>ShadowFox</span><strong>Card Vault</strong>
     </div>}
     {children}
@@ -74,7 +74,7 @@ export default function AppInstall({ children }: { children: ReactNode }) {
 export function InstallAction() {
   const { installed, request, notice } = useContext(Install);
   return <div className={css.panel}>
-    <img src="/icons/vault-192.png" width="80" height="80" alt="" />
+    <img src="/icons/shadowfox-192.png" width="80" height="80" alt="" />
     <div role="status">
       {installed ? <strong>Card Vault is installed on this device.</strong> :
         request ? <button className="btn primary" onClick={request}>Install Card Vault</button> :

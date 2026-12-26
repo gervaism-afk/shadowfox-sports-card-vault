@@ -8,7 +8,11 @@ test("install guide works on phones with or without a browser prompt", async ({ 
   expect(app).toMatchObject({ id: "/login", start_url: "/vault", display: "standalone", short_name: "Card Vault" });
   expect(app.icons.some((icon: { purpose: string }) => icon.purpose === "maskable")).toBe(true);
   const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
-  for (const { src, sizes } of [...app.icons, { src: apple, sizes: "180x180" }]) {
+  expect(apple).toBe("/icons/shadowfox-maskable-512.png");
+  expect(app.icons.map((icon: {src: string}) => icon.src)).toEqual([
+    "/icons/shadowfox-192.png", "/icons/shadowfox-512.png", "/icons/shadowfox-maskable-512.png"
+  ]);
+  for (const { src, sizes } of [...app.icons, { src: apple, sizes: "512x512" }]) {
     const png = await (await page.request.get(src)).body();
     expect(png.readUInt32BE(16) + "x" + png.readUInt32BE(20)).toEqual(sizes);
   }

@@ -5,7 +5,7 @@ import { InstallAction } from "@/components/AppInstall";
 export const metadata = { title: "Install Card Vault | ShadowFox" };
 
 export default function InstallPage() {
-  return <Guide title="Install Card Vault" intro="Open your collection from the gold fox icon. Install once on each device, then sign in with the same account to keep your cards in sync.">
+  return <Guide title="Install Card Vault" intro="Open your collection from the ShadowFox Sports Cards icon. Install once on each device, then sign in with the same account to keep your cards in sync.">
     <InstallAction />
     <h2>Installation steps</h2>
     <details>

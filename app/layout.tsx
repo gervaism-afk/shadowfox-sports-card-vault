@@ -9,7 +9,7 @@ export const viewport = { themeColor: "#141412" };
 export const metadata: Metadata = {
   applicationName: "Card Vault",
   appleWebApp: { capable: true, title: "Card Vault", statusBarStyle: "default" },
-  icons: { apple: "/icons/vault-180.png", icon: "/icons/vault-192.png" },
+  icons: { apple: "/icons/shadowfox-maskable-512.png", icon: "/icons/shadowfox-192.png" },
   title: "ShadowFox Sports Card Collection Vault",
   description: "Secure Hockey & Baseball card management",
 };
