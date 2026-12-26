@@ -13,7 +13,7 @@ test('Tim Hortons is a private sidebar section with a mobile menu entry', async 
   await page.goto('/tim-hortons');
   const frame = page.getByTitle('Tim Hortons hockey card tracker');
   await expect(frame).toBeVisible();
-  await expect(frame).toHaveAttribute('src', /^https:\/\/shadowfox-tims-tracker\.vercel\.app\/\?vault=[a-f0-9]{64}$/);
+  await expect(frame).toHaveAttribute('src', /^https:\/\/shadowfox-tims-tracker\.vercel\.app\/\?accountSync=1&vault=[a-f0-9]{64}$/);
   await expect(page.getByLabel('Vault sidebar').getByRole('link',{name:'Tim Hortons'})).toHaveAttribute('aria-current','page');
   await page.setViewportSize({width:375,height:820});
   await page.getByRole('button',{name:'Account menu'}).click();

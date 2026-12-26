@@ -1,0 +1,42 @@
+import { supabase } from "./supabase";
+
+// The tracker gets one dedicated message channel. It never supplies the user ID
+// or receives a Supabase session. RLS checks the account on every request.
+type Request = { id: number; action: "read" | "save"; revision?: string | null; entries?: Record<string, number> };
+
+async function run(account: string, request: Request) {
+  if (!supabase) throw Error();
+  const db = supabase;
+  const session = await db.auth.getSession();
+  if (session.error || session.data.session?.user.id !== account) throw Error();
+  if (request.action === "read") {
+    const { data, error } = await db.from("tims_inventory").select("revision,entries")
+      .eq("user_id", account).maybeSingle();
+    if (error) throw error;
+    return data ?? { revision: null, entries: {} };
+  }
+  const { entries, revision } = request;
+  if (request.action !== "save" || !entries || typeof entries !== "object" || Array.isArray(entries)
+      || Object.keys(entries).length > 15000 || Object.entries(entries).some(([k,n]) =>
+        k.length > 1024 || !k.startsWith("[") || !Number.isSafeInteger(n) || n <= 0)) throw Error();
+  const next = { revision: crypto.randomUUID(), entries };
+  const table = db.from("tims_inventory");
+  const write = revision === null
+    ? table.insert({ user_id: account, ...next })
+    : table.update(next).eq("user_id", account).eq("revision", revision);
+  const { data, error } = await write.select("revision").maybeSingle();
+  if (error && error.code !== "23505") throw error;
+  if (!data) return { stale: true };
+  return { revision: data.revision };
+}
+
+export function bindInventory(account: string, port: MessagePort) {
+  port.onmessage = async ({ data }) => {
+    if (!Number.isSafeInteger(data?.id)) return;
+    try {
+      port.postMessage({ id: data.id, ...await run(account, data) });
+    } catch {
+      port.postMessage({ id: data.id, failed: true });
+    }
+  };
+}

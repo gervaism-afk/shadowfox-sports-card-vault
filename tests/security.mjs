@@ -29,7 +29,20 @@ const rows = await db.query('select username, role from public.profiles order by
 assert.deepEqual(rows.rows, [{username:'alice',role:'user'},{username:'bob',role:'user'}]);
 console.log('PASS signup creates profiles and ignores user-provided admin role');
 
+await db.exec(await readFile(new URL('../supabase/migrations/20261226000100_tims_account_inventory.sql', import.meta.url), 'utf8'));
 await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${a}',false);`);
+const tims = (await db.query('insert into tims_inventory(user_id) values ($1) returning revision', [a])).rows[0];
+const cas = 'update tims_inventory set entries=$1, revision=gen_random_uuid() where user_id=$2 and revision=$3 returning revision';
+assert.equal((await db.query(cas, ['{"test":1}',a,tims.revision])).rows.length,1);
+assert.equal((await db.query(cas, ['{}',a,tims.revision])).rows.length,0);
+await db.exec(`select set_config('request.jwt.claim.sub','${b}',false)`);
+assert.equal((await db.query('select * from tims_inventory')).rows.length,0);
+assert.equal((await db.query('update tims_inventory set entries=$1 returning user_id',['{}'])).rows.length,0);
+await assert.rejects(db.query('insert into tims_inventory(user_id) values ($1)',[a]));
+await db.exec('reset role; set role anon;');
+await assert.rejects(db.query('select * from tims_inventory'));
+await db.exec(`reset role; set role authenticated; select set_config('request.jwt.claim.sub','${a}',false);`);
+console.log('PASS Tim Hortons account isolation, signed-out denial and stale write protection');
 assert.equal((await db.query('select count(*)::int as n from public.profiles')).rows[0].n, 1);
 assert.equal((await db.query('select email from public.profiles')).rows[0].email, 'alice@example.test');
 console.log('PASS authenticated users can read only their own profile');
