@@ -187,6 +187,7 @@ export default function ScanPage() {
             <label className="addCardUpload">Choose from photos<input aria-label={back ? "Upload back image" : "Upload front image"} className="uploadInput" type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>{const file=event.target.files?.[0];event.target.value="";if(file)void upload(file,back);}}/></label>
           </div>)}
           </div>
+          <p className="helperText">Identify Card sends selected photos to an AI provider. Crop out personal details or enter the card manually. <a className="vaultTextLink" href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></p>
           <button type="button" className="btn primary addCardIdentify" disabled={!card.frontImage} onClick={()=>void rescan()}>Identify Card <span aria-hidden="true">↗</span></button>
         </fieldset>
         <p className="addCardPhotoHint">AI fills in the details. You stay in control.</p>

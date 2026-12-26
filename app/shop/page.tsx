@@ -1,3 +1,4 @@
+import SupportLinks from "@/components/SupportLinks";
 import type { Metadata } from "next";
 import Image from "next/image";
 import VaultIcon from "@/components/VaultIcon";
@@ -117,6 +118,7 @@ export default async function ShopLandingPage() {
         <span>© {new Date().getFullYear()} ShadowFox Cards</span>
         <span>{content.footerText} · <a href="/android">Android app</a></span>
       </footer>
+      <SupportLinks/>
     </div>
   );
 }

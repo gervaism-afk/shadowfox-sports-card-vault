@@ -1,4 +1,5 @@
 "use client";
+import SupportInbox from "@/components/admin/SupportInbox";
 import Alerts from "@/components/admin/Alerts";
 import { useEffect, useState } from "react";
 import { adminRequest } from "@/lib/admin-request";
@@ -46,6 +47,7 @@ export default function SystemStatus() {
         </button>
       </div>
       <Alerts/>
+      <SupportInbox/>
       {message ? (
         <p role="alert" className="workflowNotice">
           {message}

@@ -106,6 +106,7 @@ export default function AppHeader() {
                   <Link className="mobileTool" href="/market" onClick={() => setAccountOpen(false)}><VaultIcon name="chart" size={16} /> Market pricing</Link>
                   <Link className="mobileTool" href="/transactions" onClick={() => setAccountOpen(false)}><VaultIcon name="chart" size={16} /> Purchases &amp; sales</Link>
                   <Link href="/backup" onClick={() => setAccountOpen(false)}><VaultIcon name="arrow" size={16} /> Sync & Backup Centre</Link>
+                  <Link href="/help" onClick={() => setAccountOpen(false)}><VaultIcon name="arrow" size={16} /> Help Centre</Link>
                   <Link href="/android" onClick={() => setAccountOpen(false)}><VaultIcon name="arrow" size={16} /> Android app</Link>
                   <Link href="/account" onClick={() => setAccountOpen(false)}><VaultIcon name="shield" size={16} /> Account settings</Link>
                   {adminUserId === user.id ? <Link href="/admin" onClick={() => setAccountOpen(false)}><VaultIcon name="shield" size={16} /> Admin</Link> : null}

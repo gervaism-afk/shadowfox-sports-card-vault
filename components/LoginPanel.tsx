@@ -112,6 +112,7 @@ export default function LoginPanel() {
           <PasswordInput id={`${id}-password`} className="input" autoComplete="new-password" required minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 12 characters" />
           <small>Use at least 12 characters.</small>
           <label className="checkRow"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} /><span>Remember me on this device</span></label>
+          <p className="helperText">By creating an account, you agree to the <a className="vaultTextLink" href="/terms" target="_blank" rel="noopener">Terms of Service</a>. Read our <a className="vaultTextLink" href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> for how we use your information.</p>
           <button type="submit" className="btn primary" disabled={busy}>Create Account</button>
         </form>
       ) : (

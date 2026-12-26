@@ -1,5 +1,6 @@
 "use client";
 
+import SupportLinks from "./SupportLinks";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AppHeader, { isVaultRouteActive } from "@/components/AppHeader";
@@ -44,6 +45,7 @@ export default function PageShell({ title, children }: { title?: string; childre
             {user && <OfflineCards key={user.id} owner={user.id}/>}
             {title ? <h1 className="pageTitle">{title}</h1> : null}
             {children}
+            <SupportLinks/>
           </div>
         </main>
       </div>

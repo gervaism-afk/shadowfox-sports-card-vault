@@ -403,4 +403,22 @@ assert.equal((await alertCall('ack','server','2000-01-01'))[0].acknowledged,null
 assert.ok((await alertCall('ack','server',firstAlert.last_seen))[0].acknowledged);
 assert.equal((await alertCall('report','server'))[0].acknowledged,null);
 console.log("PASS private incident access, grouping, acknowledgement and reopening");
+await db.exec("reset role;create schema cron;create function cron.schedule(text,text,text) returns int language sql as $$select 1$$;");
+await db.exec(await readFile(new URL('../supabase/migrations/20261226151500_support_inbox.sql',import.meta.url),'utf8'));
+const support=async(op,ticket=null)=>(await db.query("select public.vault_support($1,'privacy','user@example.test','Sample request for help',repeat('a',64),$2) as result",[op,ticket])).rows[0].result;
+for(const role of ['anon','authenticated']){
+  await db.exec('reset role;set role '+role);
+  await assert.rejects(support('list'),/permission denied/);
+  await assert.rejects(support('submit'),/permission denied/);
+}
+await db.exec('reset role;set role service_role');
+const ticketRef=(await support('submit')).reference;
+assert.equal(await support('count'),1);
+const inbox=await support('list');
+assert.equal(inbox[0].id,ticketRef);
+assert.equal(inbox[0].source_key,undefined);
+assert.deepEqual(await support('close',ticketRef),[]);
+for(let i=0;i<4;i++)assert.ok((await support('submit')).reference);
+assert.ok((await support('submit')).limited);
+console.log('PASS support inbox permissions, receipt, handling and throttling');
 await db.close();

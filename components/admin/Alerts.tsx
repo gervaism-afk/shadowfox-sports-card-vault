@@ -25,8 +25,8 @@ export default function Alerts({compact=false}:{compact?:boolean}){
     const tick=()=>{if(!document.hidden)void check();};
     const timer=setInterval(tick,60000);
     document.addEventListener("visibilitychange",tick);
-    window.addEventListener("online",tick);
-    return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",tick);window.removeEventListener("online",tick);};
+    window.addEventListener("online",tick);window.addEventListener("vault-support-changed",tick);
+    return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",tick);window.removeEventListener("online",tick);window.removeEventListener("vault-support-changed",tick);};
   },[check,hidden]);
   async function change(item?:Incident){
     setBusy(true);
@@ -46,7 +46,7 @@ export default function Alerts({compact=false}:{compact?:boolean}){
     <h2>Administrator alerts</h2>
     {warning?<p role="alert">{warning}</p>:!data?<p>Checking alerts…</p>:
       <p role="status">{count?count+" open":"No open alerts"} · Checked {new Date(data.checked).toLocaleTimeString()}</p>}
-    {data?.problems.map(p=><p role="alert" className="workflowNotice" key={p}>{p}</p>)}
+    {data?.problems.map(p=><p role="alert" className="workflowNotice" key={p}>{p} {p.startsWith("Open support")&&<a className="vaultTextLink" href="#support">Review inbox</a>}</p>)}
     {data?.incidents.filter(i=>!i.acknowledged).map(i=><div key={i.code} className="workflowNotice">
       <strong>{labels[i.code]}</strong>
       <p>Last seen {new Date(i.last_seen).toLocaleString()} · {i.occurrences} grouped {i.occurrences===1?"report":"reports"}</p>
