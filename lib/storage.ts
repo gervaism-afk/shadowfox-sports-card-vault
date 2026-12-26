@@ -224,9 +224,10 @@ export async function saveCard(
     const row = cardToRow(next, user.id);
     const query = restore?.insertOnly
       ? supabase!.from("cards").insert(row)
-      : supabase!.from("cards").upsert(row);
-    const { data, error } = await query.select("*").single();
+      : supabase!.from("cards").update(row).eq("id",card.id).eq("user_id",user.id).eq("updated_at",card.updatedAt);
+    const { data, error } = restore?.insertOnly ? await query.select("*").single() : await query.select("*").maybeSingle();
     if (error) throw error;
+    if (!data) throw new Error(staleCard);
     saved = rowToCard(data as any);
   } catch (error) {
     // Compensate for partial uploads when an image or the card row fails to save.
@@ -273,14 +274,17 @@ export async function increaseQuantity(id: string, addQty: number) {
   return rowToCard(data as CardRow);
 }
 
-export async function deleteCard(id: string) {
+const staleCard = "This card changed or was removed elsewhere. Nothing was overwritten. Your draft is still here.";
+
+export async function deleteCard(id: string, updatedAt: string) {
   const user = await requireUser();
-  const { error } = await supabase!
+  const { data, error } = await supabase!
     .from("cards")
     .delete()
     .eq("id", id)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id).eq("updated_at",updatedAt).select("id").maybeSingle();
   if (error) throw error;
+  if (!data) throw new Error(staleCard);
   await cleanupCardImages(
     supabase!,
     user.id,

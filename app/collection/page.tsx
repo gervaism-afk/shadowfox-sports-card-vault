@@ -23,6 +23,14 @@ const cad = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" 
 
 export default function CollectionPage() {
   const { user } = useAuth();
+  const [removed,setRemoved]=useState(false);
+  useEffect(()=>{
+    const url=new URL(window.location.href);
+    if(url.searchParams.get("removed")==="1"){
+      setRemoved(true);url.searchParams.delete("removed");
+      window.history.replaceState(window.history.state,"",url);
+    }
+  },[]);
   const [refresh, setRefresh]=useState(0);
   useEffect(()=>{
     function reload(){setRefresh(n=>n+1);}
@@ -67,6 +75,7 @@ export default function CollectionPage() {
   return (
     <AuthGate>
       <PageShell>
+        {removed&&<div className="workflowNotice" role="status">Card moved to Recently deleted. <Link className="vaultTextLink" href="/backup#history">Recover card</Link></div>}
         <div className="collectionHeading">
           <h1 className="pageTitle">{content.title}</h1>
           {!cardsLoading && !error && <span><strong className="kpiValue">{totalCards(filtered)}</strong> total · {uniqueCards(filtered)} unique</span>}

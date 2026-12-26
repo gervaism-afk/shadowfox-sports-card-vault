@@ -18,7 +18,7 @@ export default function BulkCollectionActions({cards,scopeKey,onSaved}:{cards:Ca
  async function apply() {
   if(busy)return;setBusy(true);setMessage('');
   try {
-   const count=await bulkUpdateCards(selectedCards.map(card=>card.id),changes,binder);
+   const count=await bulkUpdateCards(selectedCards,changes,binder);
    // Report a successful mutation even if the following refresh loses connectivity.
    setReview(false);setSelected([]);setChanges({});setBinder('');
    setMessage(`Updated ${count} selected ${count===1?'card':'cards'}${binder?' and added them to the binder':''}.`);

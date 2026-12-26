@@ -40,11 +40,11 @@ async function fixture(page: Page, initial: ReturnType<typeof row>[] = []) {
     calls.push(`${request.method()} ${url.pathname}`);
     if (url.pathname === '/auth/v1/user') return route.fulfill({ headers, json: user });
     if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers, body: '' });
-    if (['/rest/v1/vault_devices','/rest/v1/vault_recovery','/rest/v1/tims_inventory'].includes(url.pathname)) return route.fulfill({headers,json:[]});
+    if (['/rest/v1/card_history','/rest/v1/vault_devices','/rest/v1/vault_recovery','/rest/v1/tims_inventory'].includes(url.pathname)) return route.fulfill({headers,json:[]});
     if (url.pathname === '/rest/v1/profiles') return route.fulfill({ headers, json: { role: 'user' } });
     if (url.pathname === '/rest/v1/card_image_cleanup') return route.fulfill({ headers, json: [] });
     if (url.pathname.startsWith('/storage/v1/object/')) return route.fulfill({ headers, json: { Key: url.pathname } });
-    if(url.pathname==='/rest/v1/rpc/bulk_update_cards') {
+    if(url.pathname==='/rest/v1/rpc/checked_bulk_update') {
       const body=request.postDataJSON(); const selected=rows.filter(card=>body.card_ids.includes(card.id));
       if(selected.length!==body.card_ids.length)return route.fulfill({status:400,headers,json:{message:'Some selected cards are missing or unavailable.'}});
       for(const card of selected){if(Object.entries(body.changes).some(([key,value])=>(card as any)[key]!==value))(card as any).price_evidence=null;Object.assign(card,body.changes);if(body.target_binder_id&&!memberships.some(item=>item.binder_id===body.target_binder_id&&item.card_id===card.id))memberships.push({binder_id:body.target_binder_id,card_id:card.id,user_id:userId});}
@@ -95,10 +95,14 @@ async function fixture(page: Page, initial: ReturnType<typeof row>[] = []) {
         if (index < 0) rows.unshift(saved); else rows[index] = saved;
         return route.fulfill({ headers, json: saved });
       }
+      if (request.method() === 'DELETE') {
+        const idx=rows.findIndex(card=>'eq.'+card.id===url.searchParams.get('id')&&'eq.'+card.updated_at===url.searchParams.get('updated_at'));
+        return route.fulfill({headers,json:idx<0?[]:rows.splice(idx,1)});
+      }
       if (request.method() === 'PATCH') {
         const matching = rows.filter(card => card.id === url.searchParams.get('id')?.slice(3) && (!url.searchParams.has('updated_at') || card.updated_at === url.searchParams.get('updated_at')?.slice(3)));
         matching.forEach(card => Object.assign(card, request.postDataJSON()));
-        return route.fulfill({ headers, json: matching.map(card => ({ id: card.id })) });
+        return route.fulfill({ headers, json: matching });
       }
       const offset = Number(url.searchParams.get('offset') || 0);
       const limit = Math.min(Number(url.searchParams.get('limit') || 100), 100);
@@ -1023,4 +1027,49 @@ test('a lost save response never inserts a second copy',async({page})=>{
   await page.getByRole('button',{name:'Save Card',exact:true}).click();
   await expect(page.getByText('Offline cards synced.')).toBeVisible();
   expect(db.rows).toHaveLength(1);
+});
+
+test('stale edits and deletes keep newer card data and the unsaved draft',async({page})=>{
+  const original=row({player:'Original'});
+  const db=await fixture(page,[original]);
+  await page.goto('/card/'+original.id);
+  await page.getByRole('button',{name:'Edit card',exact:true}).click();
+  const player=page.getByLabel('Player',{exact:true});
+  await player.fill('My draft');
+  db.rows[0].updated_at='2030-01-01T00:00:00.000Z';
+  db.rows[0].player='New cloud value';
+  await page.getByRole('button',{name:'Save Changes',exact:true}).click();
+  await expect(page.getByText(/Nothing was overwritten/)).toBeVisible();
+  await expect(player).toHaveValue('My draft');
+  expect(db.rows[0].player).toBe('New cloud value');
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'Delete',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Delete',exact:true})).toBeEnabled();
+  expect(db.rows).toHaveLength(1);
+  expect(db.calls).toContain('DELETE /rest/v1/cards');
+});
+test('deleted card recovery requires a preview and an explicit action',async({page})=>{
+  const original=row({player:'Recovered'});
+  await fixture(page,[original]);
+  let restored=false;
+  const entry={id:randomUUID(),title:'Recovered',action:'deleted',previous:original,following:null,happened_at:new Date().toISOString()};
+  await page.route('**/rest/v1/card_history?*',route=>route.fulfill({headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},json:route.request().url().includes('id=eq.'+entry.id)?entry:restored?[]:[entry]}));
+  await page.route('**/rest/v1/rpc/undo_card_change',route=>{
+    if(route.request().method()==='POST'){expect(route.request().postDataJSON().change_id).toBe(entry.id);restored=true;}
+    return route.fulfill({headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},body:''});
+  });
+  await page.goto('/card/'+original.id);
+  await page.getByRole('button',{name:'Edit card',exact:true}).click();
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'Delete',exact:true}).click();
+  await page.getByRole('link',{name:'Recover card'}).click();
+  await page.setViewportSize({width:375,height:812});
+  await page.getByRole('button',{name:'Review',exact:true}).click();
+  await page.getByRole('button',{name:'Cancel',exact:true}).click();
+  expect(restored).toBe(false);
+  await page.getByRole('button',{name:'Review',exact:true}).click();
+  await page.getByRole('button',{name:'Recover card',exact:true}).click();
+  await expect(page.getByText(/Card recovered/)).toBeVisible();
+  expect(restored).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });

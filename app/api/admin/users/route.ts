@@ -43,7 +43,7 @@ export async function GET(req: Request) {
         supabase
           .from("cards")
           .select(
-            "id, sport, player, year, brand, set_name, card_number, team, subset, parallel, serial_number, rookie, autograph, relic_patch, grading_company, grade, quantity, estimated_value_cad, notes",
+            "id, updated_at, sport, player, year, brand, set_name, card_number, team, subset, parallel, serial_number, rookie, autograph, relic_patch, grading_company, grade, quantity, estimated_value_cad, notes",
           )
           .eq("user_id", userId)
           .order("created_at", { ascending: false })

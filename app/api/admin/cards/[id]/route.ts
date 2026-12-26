@@ -13,6 +13,8 @@ export async function PATCH(
     return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const { id } = await params;
+  const version=req.headers.get("X-Card-Version");
+  if(!version||!Number.isFinite(Date.parse(version)))return NextResponse.json({error:"Refresh the card list."},{status:409});
   let allowed;
   try {
     allowed = {
@@ -30,9 +32,10 @@ export async function PATCH(
   const { data, error } = await supabase
     .from("cards")
     .update(allowed)
-    .eq("id", id)
+    .eq("id", id).eq("updated_at",version)
     .select()
-    .single();
+    .maybeSingle();
+  if(!error&&!data)return NextResponse.json({error:"Card changed. Nothing was overwritten."},{status:409});
   if (error)
     return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ card: data });
@@ -47,13 +50,16 @@ export async function DELETE(
     return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const { id } = await params;
+  const version=req.headers.get("X-Card-Version");
+  if(!version||!Number.isFinite(Date.parse(version)))return NextResponse.json({error:"Refresh the card list."},{status:409});
   const supabase = createAdminClient(auth.user.id);
   const { data, error } = await supabase
     .from("cards")
     .delete()
-    .eq("id", id)
+    .eq("id", id).eq("updated_at",version)
     .select("user_id")
     .maybeSingle();
+  if(!error&&!data)return NextResponse.json({error:"Card changed. Nothing was overwritten."},{status:409});
   if (error)
     return NextResponse.json({ error: error.message }, { status: 500 });
   if (data)

@@ -142,6 +142,10 @@ export default function CardDetailPage() {
         </div> : null}
 
         {status ? <p className="workflowNotice" role="status">{status}</p> : null}
+        {status.startsWith("This card changed") && <div className="buttonRow">
+          <a className="btn secondary" target="_blank" rel="noopener noreferrer" href={"/card/"+card.id}>View latest in new tab</a>
+          <button className="btn ghost" onClick={()=>{if(window.confirm("Discard this draft and load the latest version?"))window.location.reload();}}>Discard draft and reload</button>
+        </div>}
         {editing ? <section id="card-edit-panel" className="panel workflowPanel detailEditPanel">
           <div className="workflowPanelHeading"><h2 ref={editHeading} tabIndex={-1}>Edit your card</h2><span className="helperText">Review, then save your changes</span></div>
           <fieldset className="cardPhotoEditor" disabled={busy}>
@@ -159,15 +163,15 @@ export default function CardDetailPage() {
             <button className="btn primary" disabled={busy} onClick={async () => {
               try {
                 setStatus("Saving changes…"); setBusy(true);
-                const saved = await saveCard({ ...card, updatedAt: new Date().toISOString() });
+                const saved = await saveCard({ ...card, updatedAt: savedCard!.updatedAt });
                 setCard(saved); setSavedCard(saved); setEditing(false); setStatus("Saved.");
               } catch (e: any) { setStatus(e.message || "Failed to save"); }
               finally { setBusy(false); }
             }}>Save Changes</button>
           </div></div>
-          <div className="detailDangerZone"><div><h3>Remove this card</h3><p className="helperText">Delete this card and its saved details from your vault.</p></div><button className="btn danger" disabled={busy} onClick={async () => {
-            if (!window.confirm("Delete this card from your collection?")) return;
-            try { setBusy(true); await deleteCard(card.id); router.push("/collection"); }
+          <div className="detailDangerZone"><div><h3>Remove this card</h3><p className="helperText">Recover deleted cards for 30 days in the Sync &amp; Backup Centre.</p></div><button className="btn danger" disabled={busy} onClick={async () => {
+            if (!window.confirm(`Move ${savedCard!.player} (quantity ${savedCard!.quantity}) to Recently deleted? You can recover this entry for 30 days.`)) return;
+            try { setBusy(true); await deleteCard(card.id,savedCard!.updatedAt); router.push("/collection?removed=1"); }
             catch (e: any) { setStatus(e.message || "Failed to delete"); }
             finally { setBusy(false); }
           }}>Delete</button></div>

@@ -25,6 +25,7 @@ type Stats = {
 };
 
 type UserCard = {
+  updated_at: string;
   sport?: string;
   set_name?: string;
   subset?: string;
@@ -47,6 +48,7 @@ type UserCard = {
 };
 
 type EditableCard = {
+  updated_at: string;
   sport: string;
   set_name: string;
   subset: string;
@@ -73,6 +75,7 @@ const supabase = createBrowserSupabaseClient();
 function toEditable(card: UserCard): EditableCard {
   return {
     id: card.id,
+    updated_at: card.updated_at,
     sport: card.sport || "Hockey",
     set_name: card.set_name || "",
     subset: card.subset || "",
@@ -342,12 +345,13 @@ export default function AdminDashboard() {
 
   async function deleteCard(id: string) {
     try {
-      if (!window.confirm("Delete this card?")) return;
+      if (!window.confirm("Move this card to the owner’s Recently deleted list for 30 days?")) return;
       const res = await apiFetch(`/api/admin/cards/${id}`, {
         method: "DELETE",
+        headers: {"X-Card-Version":selectedUserCards.find(c=>c.id===id)?.updated_at||""},
       });
       if (!res.ok) {
-        setMessage({ type: "error", text: "Failed to delete card." });
+        setMessage({ type: "error", text: res.status===409?"Card changed. Reload the card list.":"Failed to delete card." });
         return;
       }
       setSelectedUserCards((prev) => prev.filter((c) => c.id !== id));
@@ -368,7 +372,7 @@ export default function AdminDashboard() {
       setMessage(null);
       const res = await apiFetch(`/api/admin/cards/${editingCard.id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Card-Version":editingCard.updated_at },
         body: JSON.stringify({
           sport: editingCard.sport,
           set_name: editingCard.set_name,
@@ -394,7 +398,7 @@ export default function AdminDashboard() {
       });
       setSavingCard(false);
       if (!res.ok) {
-        setMessage({ type: "error", text: "Failed to save card." });
+        setMessage({ type: "error", text: res.status===409?"Card changed. Reload the card list.":"Failed to save card." });
         return;
       }
       const json = await res.json();

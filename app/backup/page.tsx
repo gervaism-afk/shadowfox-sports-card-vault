@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from 'react';
+import CardHistory from '@/components/CardHistory';
 import SyncCentre from '@/components/SyncCentre';
 import { inventoryFor,missingTims,restoreTims } from '@/lib/vault-sync';
 import PageShell from '@/components/PageShell';
@@ -106,6 +107,7 @@ export default function BackupPage() {
       const uid=user.id;const latest=await loadCards();
       if(owner.current===uid){setCards(latest);setLoadError("");}
     }}/>}
+    {user&&<CardHistory uid={user.id} key={user.id}/>}
     <h2>File backups</h2>
     <p className="helperText">Includes cards, Tim Horton counts and hidden settings, binders, set checklists, want list and transactions. Tim Horton photos, sales and custom lists stay in the tracker on this browser.</p>
     {loadError?<p className="workflowNotice" role="alert">{loadError} Refresh to try again.</p>:null}

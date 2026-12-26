@@ -1,0 +1,13 @@
+.history {margin:0 0 26px;scroll-margin-top:18px}
+.history header,.entry,.preview dl>div {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.history header h2 {font-size:19px;margin:0}
+.entry {border-top:1px solid var(--line);padding:12px 0;margin-top:8px}
+.entry div {flex:1 1 140px;overflow-wrap:anywhere}
+.entry small {display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.preview {padding:16px;margin:14px 0;background:var(--bg);border-radius:10px;overflow-wrap:anywhere}
+.preview dl {margin:0;max-height:40vh;overflow:auto}
+.preview dl>div {border-top:1px solid var(--line);padding:9px 0}
+.preview dd {margin:0;color:var(--muted)}
+.preview strong,.history [role=status] {color:var(--accent)}
+.history [role=alert] {color:var(--danger)}
+.history p {line-height:1.5}
