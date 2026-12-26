@@ -8,6 +8,7 @@ const links=[
  ["scan","Scan a card","Get a clearer photo or correct an identification.","/faq#scanning"],
  ["cup","Tim Horton Collections","Track albums, hide subsets and print a checklist.","/faq#albums"],
  ["shield","Sync and recovery","Check devices, find missing cards and restore changes.","/faq#sync"],
+ ["stack","Install Card Vault","Add the Vault to your home screen, taskbar or Dock.","/install"],
  ["grid","Frequently asked questions","Search all answers, including sign-in and account help.","/faq"],
  ["arrow","Contact support","Send a private question or request access, correction or deletion.","/help/contact"]
 ];

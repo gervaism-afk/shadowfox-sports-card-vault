@@ -4,17 +4,17 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/login",
     name: "ShadowFox Card Vault",
-    short_name: "ShadowFox",
+    short_name: "Card Vault",
     description: "Your hockey and baseball card collection, scans and checklists.",
-    start_url: "/login",
+    start_url: "/vault",
     scope: "/",
     display: "standalone",
     background_color: "#141412",
     theme_color: "#141412",
     icons: [
-      { src: "/icons/shadowfox-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/shadowfox-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/shadowfox-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/vault-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/vault-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/vault-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

@@ -7,11 +7,6 @@ import Tracker from "./Tracker";
 
 export default function OfflineCards({owner}:{owner:string}){
   const path=usePathname();
-  useEffect(()=>{
-    if(process.env.NODE_ENV!=="production"||!("serviceWorker" in navigator))return;
-    const build=document.querySelector<HTMLScriptElement>('script[src*="/_next/static/chunks/webpack-"]')?.src.split("/").pop()||"1";
-    void navigator.serviceWorker.register("/vault-offline.js?build="+encodeURIComponent(build)).catch(()=>{});
-  },[]);
   const [online,setOnline]=useState(true);
   const [count,setCount]=useState(0);
   const [notice,setNotice]=useState("");

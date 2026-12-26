@@ -3,10 +3,11 @@
 const prefix="shadowfox-entry-";
 const version=new URL(self.location.href).searchParams.get("build")||"1";
 const name=prefix+version;
+const images=["/shadowfox-logo.png","/icons/vault-192.png"];
 const pages=["/manual","/scan","/tim-hortons"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(name);
-  const assets=new Set(["/shadowfox-logo.png"]);
+  const assets=new Set(images);
   for(const path of pages){
     const res=await fetch(path,{credentials:"omit",cache:"no-cache"});
     if(!res.ok||res.redirected||!res.headers.get("content-type")?.includes("text/html"))throw Error("Entry screen unavailable");
@@ -30,7 +31,7 @@ self.addEventListener("fetch",event=>{
       if(!pages.includes(path))return Response.redirect(new URL("/manual",location.origin).href);
       return (await (await caches.open(name)).match(path))||Response.error();
     }));
-  }else if(path.startsWith("/_next/static/")||path==="/shadowfox-logo.png"){
+  }else if(path.startsWith("/_next/static/")||images.includes(path)){
     event.respondWith((async()=>await (await caches.open(name)).match(r)||fetch(r))());
   }
 });
