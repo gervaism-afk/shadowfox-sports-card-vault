@@ -1,5 +1,6 @@
 "use client";
 
+import Welcome from "@/components/Welcome";
 import {notifyFailure} from "@/lib/report-error";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -83,6 +84,7 @@ export default function CollectionPage() {
           {!cardsLoading && !error && <span><strong className="kpiValue">{totalCards(filtered)}</strong> total · {uniqueCards(filtered)} unique</span>}
         </div>
         {error ? <section className="panel" role="alert">{error} <button className="btn ghost" onClick={()=>setRefresh(n=>n+1)}>Retry loading cards</button></section> : null}
+        <Welcome disabled={cardsLoading||!!error||cards.length>0||hasFilters||removed}>
         <CollectionControls cards={cards} filters={filters} setFilters={setFilters} sortKey={sortKey} setSortKey={setSortKey} viewMode={viewMode} setViewMode={setViewMode}>
           <select id="value-filter" aria-label="Quick collection views" className="input" value={valueFilter} onChange={e=>setValueFilter(e.target.value)}><option value="all">All matching cards</option><option value="unpriced">Needs pricing</option><option value="priced">Priced cards</option><option value="premium">Premium cards — $50+ CAD each</option><option value="duplicates">Multiple copies</option></select>
         </CollectionControls>
@@ -92,6 +94,7 @@ export default function CollectionPage() {
           {!cardsLoading&&!error?<BulkCollectionActions cards={filtered} scopeKey={JSON.stringify([filters,valueFilter])} onSaved={async()=>setCards(await loadCards())}/>:null}
         </div>
         {!error && (cardsLoading ? <section className="panel" role="status">Loading cards…</section> : !filtered.length ? <section className="vaultEmptyState"><VaultIcon name="binder" size={32} /><h2>{content.emptyTitle}</h2><p>{content.emptyText}</p>{hasFilters ? <button className="btn secondary" type="button" onClick={() => {setFilters({ ...defaultFilters });setValueFilter("all");}}>Clear filters</button> : <Link className="btn primary" href="/scan"><VaultIcon name="scan" size={18} />Scan your first card</Link>}</section> : <CollectionResults key={JSON.stringify([filters,sortKey,valueFilter])} cards={filtered} mode={viewMode}/>)}
+        </Welcome>
         {!cardsLoading && !error && filtered.length > 0 ? <footer className="vaultGalleryFooter"><span>{valuedEntries ? `Saved estimates: ${cad.format(totalValue(filtered))} CAD · ${valuedEntries} of ${filtered.length} entries valued` : "No estimates saved yet."}</span><Link href="/analytics">View insights <VaultIcon name="arrow" size={14} /></Link></footer> : null}
       </PageShell>
     </AuthGate>

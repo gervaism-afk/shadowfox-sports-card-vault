@@ -1,4 +1,5 @@
 "use client";
+import {SavedCard,useGuide} from "@/components/FirstCard";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { disconnected, enqueue } from "@/lib/offline-cards";
@@ -42,6 +43,7 @@ export default function ScanPage() {
   const running = useRef(false);
   const controller = useRef<AbortController | null>(null);
   const {user}=useAuth();
+  const guide=useGuide(user?.id);
   const router = useRouter();
   useEffect(() => () => { controller.current?.abort(); }, []);
 
@@ -141,6 +143,7 @@ export default function ScanPage() {
         if(!user)throw Error("Please sign in.");
         await saveCard(card,{expectedUserId:user.id,insertOnly:true});
       }
+      if(guide.guided){guide.finish(addQuantity&&duplicate?duplicate:card);return;}
       if (batchMode) {
         setSavedCount(count => count + 1);
         setCard(emptyCard()); setReviewFields([]); setAiWarnings([]); setOcrText(""); setConfidence(null); setDuplicate(null);
@@ -151,6 +154,7 @@ export default function ScanPage() {
       if (!addQuantity && user && card.player.trim() && disconnected(error)) {
         try {
           await enqueue(user.id, card);
+          if(guide.guided){guide.finish(card,true);return;}
           setCard(emptyCard()); setDuplicate(null);
           setReviewFields([]);setAiWarnings([]);setOcrText("");setConfidence(null);
           setStatus("Saved on this device. You can add another card.");
@@ -163,16 +167,17 @@ export default function ScanPage() {
     finally { running.current = false; setBusy(false); }
   }
 
+  if(guide.result)return <AuthGate><PageShell><SavedCard {...guide.result}/></PageShell></AuthGate>;
   return <AuthGate><PageShell>
     {cropDialog}
     <div className="addCardExperience">
     <header className="addCardHeader"><div><h1>Add a card</h1></div><a className="addCardExit" href="/collection">Close <span aria-hidden="true">×</span></a></header>
-    <nav className="addCardModes" aria-label="How to add a card"><span aria-current="page">Scan a card</span><a href="/manual">Enter manually</a></nav>
-    <ol className="addCardProgress" aria-label="Add a card steps"><li className={card.frontImage ? "done" : "active"}><a href="#card-photos"><span>1</span> Photos</a></li><li className={card.frontImage ? "active" : ""}><a href={card.frontImage ? "#card-details" : "/manual"}><span>2</span> Details</a></li><li><a href={card.frontImage ? "#card-save" : "/manual"}><span>3</span> Save</a></li></ol>
+    <nav className="addCardModes" aria-label="How to add a card"><span aria-current="page">Scan a card</span><a href={guide.guided?"/manual?guide=1":"/manual"}>Enter manually</a></nav>
+    <ol className="addCardProgress" aria-label="Add a card steps"><li className={card.frontImage ? "done" : "active"}><a href="#card-photos"><span>1</span> Photos</a></li><li className={card.frontImage ? "active" : ""}><a href={card.frontImage ? "#card-details" : guide.guided?"/manual?guide=1":"/manual"}><span>2</span> Details</a></li><li><a href={card.frontImage ? "#card-save" : guide.guided?"/manual?guide=1":"/manual"}><span>3</span> Save</a></li></ol>
     <div className={`addCardLayout ${card.frontImage ? "hasDetails" : "photosOnly"}`}>
       <section className="addCardPhotoPanel" id="card-photos" aria-label="Card photos">
         <div className="addCardSectionHeading"><h2>Start with your card</h2><span>Front required · back optional</span></div>
-        <div className="softPanel" style={{marginBottom:12}}><label><input type="checkbox" checked={batchMode} disabled={busy} onChange={e=>setBatchMode(e.target.checked)}/> Consecutive scanning mode</label><p className="helperText">Stay on this screen after saving each card. Saved this session: {savedCount}</p></div>
+        {guide.guided?<div className="softPanel" style={{marginBottom:12}}><strong>{card.frontImage?"Check the details":"Start with the front"}</strong><p className="helperText">{card.frontImage?"Add the back for a better match, then choose Identify Card. Check the name and number before saving. You can also type the details below.":"Lay your card flat in good light. Keep all four corners in the photo and avoid glare."}</p></div>:<div className="softPanel" style={{marginBottom:12}}><label><input type="checkbox" checked={batchMode} disabled={busy} onChange={e=>setBatchMode(e.target.checked)}/> Consecutive scanning mode</label><p className="helperText">Stay on this screen after saving each card. Saved this session: {savedCount}</p></div>}
         <fieldset disabled={busy} className="addCardPhotoFields">
           <div className="addCardPhotoTiles">
           {([false,true] as const).map(back => <div className={`addCardPhotoTile ${(back ? card.backImage : card.frontImage) ? "hasPhoto" : ""}`} key={String(back)}>

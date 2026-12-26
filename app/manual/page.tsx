@@ -1,4 +1,5 @@
 "use client";
+import FirstCard, {SavedCard,useGuide} from "@/components/FirstCard";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { disconnected, enqueue } from "@/lib/offline-cards";
@@ -13,6 +14,7 @@ import type { CardRecord } from "@/lib/types";
 
 export default function ManualPage() {
   const {user}=useAuth();
+  const guide=useGuide(user?.id);
   const router = useRouter();
   const [card, setCard] = useState<CardRecord>(emptyCard);
   const [content, setContent] = useState(PAGE_CONTENT_DEFAULTS.manual);
@@ -24,6 +26,7 @@ export default function ManualPage() {
       .then((json) => setContent({ ...PAGE_CONTENT_DEFAULTS.manual, ...(json.content || {}) })).catch(() => {});
   }, []);
   async function save(separate = false, addQuantity = false) {
+    if(busy)return;
     setBusy(true); setStatus("");
     try {
       if (!card.player.trim()) throw new Error("Enter the player's name.");
@@ -37,11 +40,13 @@ export default function ManualPage() {
         if(!user)throw Error("Please sign in.");
         await saveCard(card,{expectedUserId:user.id,insertOnly:true});
       }
-      router.push("/collection");
+      if(guide.guided)guide.finish(addQuantity&&duplicate?duplicate:card);
+      else router.push("/collection");
     } catch (error: any) {
       if (!addQuantity && user && card.player.trim() && disconnected(error)) {
         try {
           await enqueue(user.id, card);
+          if(guide.guided){guide.finish(card,true);return;}
           setCard(emptyCard()); setDuplicate(null);
           
           setStatus("Saved on this device. You can add another card.");
@@ -53,6 +58,8 @@ export default function ManualPage() {
     }
     finally { setBusy(false); }
   }
+  if(guide.result)return <AuthGate><PageShell><SavedCard {...guide.result}/></PageShell></AuthGate>;
+  if(guide.guided)return <AuthGate><PageShell><FirstCard card={card} change={next=>{setCard(next);setStatus("");setDuplicate(null);}} duplicate={duplicate} status={status} busy={busy} save={save} exit={guide.exit}/></PageShell></AuthGate>;
   return <AuthGate><PageShell>
     <div className="addCardExperience addCardManual">
     <header className="addCardHeader"><div><h1>Add a card</h1></div><a className="addCardExit" href="/collection">Close <span aria-hidden="true">×</span></a></header>

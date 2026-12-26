@@ -1,5 +1,6 @@
 "use client";
 
+import Welcome from "@/components/Welcome";
 import {notifyFailure} from "@/lib/report-error";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
@@ -89,7 +90,7 @@ export default function HomePage() {
         </Link>
       </section>}
       <div className="vaultSectionHeading"><h2>Recently added</h2><Link className="vaultTextLink" href="/collection">View all <VaultIcon name="arrow" size={16} /></Link></div>
-      {!error && (cardsLoading ? <section className="panel" role="status">Loading your cards…</section> : recentCards.length ? <CollectionGrid cards={recentCards} /> : <section className="vaultEmptyState"><VaultIcon name="binder" size={34} /><h2>Your collection starts here.</h2><p>Scan a card or enter the details yourself. Every card has a place.</p><div className="buttonRow"><Link className="btn primary" href="/scan"><VaultIcon name="scan" size={18} />Scan a card</Link><Link className="btn secondary" href="/manual">Add manually</Link></div></section>)}
+      {!error && (cardsLoading ? <section className="panel" role="status">Loading your cards…</section> : recentCards.length ? <CollectionGrid cards={recentCards} /> : <Welcome><section className="vaultEmptyState"><VaultIcon name="binder" size={34} /><h2>Your collection starts here.</h2><p>Scan a card or enter the details yourself. Every card has a place.</p><div className="buttonRow"><Link className="btn primary" href="/scan"><VaultIcon name="scan" size={18} />Scan a card</Link><Link className="btn secondary" href="/manual">Add manually</Link></div></section></Welcome>)}
     </PageShell>
   );
 }

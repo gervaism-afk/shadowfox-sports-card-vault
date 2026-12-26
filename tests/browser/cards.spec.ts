@@ -23,6 +23,7 @@ function row(patch: Record<string, unknown> = {}) {
   return { id: randomUUID(), user_id: userId, sport: 'Hockey', player: 'Test Player', year: '2023', brand: 'Upper Deck', set_name: '', subset: '', card_number: '', team: '', rookie: false, autograph: false, relic_patch: false, serial_number: '', parallel: '', grading_company: '', grade: '', quantity: 1, estimated_value_cad: 0, notes: '', front_image_url: '', back_image_url: '', created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...patch };
 }
 async function fixture(page: Page, initial: ReturnType<typeof row>[] = []) {
+  await page.route('**/api/incidents',route=>route.fulfill({status:204}));
   await page.route('**/api/identify', route => route.fulfill({ status: 503, json: { error: 'AI identification is not configured.' } }));
   await page.route('**/api/catalog?**', route => { const sport=new URL(route.request().url()).searchParams.get('sport');return route.fulfill({json:{sport,teams:sport==='Hockey'?['Montréal Canadiens']:['Toronto Blue Jays'],players:[{name:sport==='Hockey'?'Nick Suzuki':'Vladimir Guerrero Jr.',team:''}],sets:[...(sport==='Hockey'?[{year:'2025-26',brand:'Upper Deck',set:'Series 1',url:'https://upperdeck.com/checklist/2025-26-ud-series-1-checklist/'},{year:'2025-26',brand:'Upper Deck',set:'Series 2',url:'https://example.test/series-2'}]:[{year:'2026',brand:'Topps',set:'Base',url:'https://baseballcardpedia.com/index.php/2026_Topps'}]),{year:sport==='Hockey'?'2026-27':'2026',brand:sport==='Hockey'?'Upper Deck':'Topps',set:sport==='Hockey'?'Tim Hortons':'Chrome',url:'https://example.test/checklist'}],sources:[]}}); });
   const rows = [...initial];
@@ -1150,4 +1151,88 @@ test('overview loads totals and six recent cards without downloading the full co
   await expect(page.locator('.vaultCollectionCard')).toHaveCount(6);
   await expect(page.getByText('10050 of 10050 entries valued')).toBeVisible();
   expect(calls).not.toContain('GET /rest/v1/cards');
+});
+
+test('guided entry from empty collection saves once and shows the new card on mobile',async({page})=>{
+  const backend=await fixture(page);
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('/collection');
+  await page.getByRole('link',{name:'Guide me through it'}).click();
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await expect(page.getByRole('alert').filter({hasText:'name to continue'})).toBeVisible();
+  await page.getByLabel('Sport',{exact:true}).selectOption('Baseball');
+  await page.getByLabel('Player or team',{exact:true}).fill('First Player');
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await page.getByLabel('Card number',{exact:true}).fill('RC-42');
+  await page.getByLabel('Quantity',{exact:true}).fill('0');
+  await page.getByRole('button',{name:'Review card'}).click();
+  await expect(page.getByText(/whole quantity/)).toBeVisible();
+  await page.getByLabel('Quantity',{exact:true}).fill('2');
+  await page.getByRole('button',{name:'Review card'}).click();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  await expect(page.getByLabel('Card number',{exact:true})).toHaveValue('RC-42');
+  await page.getByRole('button',{name:'Review card'}).click();
+  expect(backend.rows).toHaveLength(0);
+  await page.getByRole('button',{name:'Save card',exact:true}).click();
+  await expect(page.getByText('Your card is in the Vault')).toBeVisible();
+  expect(backend.rows).toHaveLength(1);
+  expect(backend.rows[0]).toMatchObject({quantity:2,player:'First Player',sport:'Baseball',card_number:'RC-42'});
+  await expect(page.getByRole('link',{name:'View saved card'})).toHaveAttribute('href','/card/'+backend.rows[0].id);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.getByRole('link',{name:'View collection',exact:true}).click();
+  await expect(page.getByRole('link',{name:'View First Player'})).toBeVisible();
+  await expect(page.getByText('Welcome to Card Vault',{exact:true})).toHaveCount(0);
+});
+test('welcome can be skipped and guided entry reopened from settings',async({page})=>{
+  await fixture(page);
+  await page.goto('/vault');
+  await page.getByRole('button',{name:'Skip welcome on this device'}).click();
+  await page.goto('/collection');
+  await expect(page.getByRole('link',{name:'Scan your first card'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Guide me through it'})).toHaveCount(0);
+  await page.goto('/account');
+  await page.getByRole('link',{name:'Guided card entry'}).click();
+  await page.getByLabel('Player or team',{exact:true}).fill('Keep My Draft');
+  await page.getByRole('button',{name:'Switch to full form'}).click();
+  await expect(page.getByLabel('Player',{exact:true})).toHaveValue('Keep My Draft');
+});
+test('guided entry keeps offline status distinct from a cloud save',async({page,context})=>{
+  const db=await fixture(page);
+  await page.goto('/manual?guide=1');
+  await page.getByLabel('Player or team',{exact:true}).fill('Offline guided');
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await page.getByRole('button',{name:'Review card'}).click();
+  await context.setOffline(true);
+  await page.getByRole('button',{name:'Save card',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Saved on this device'})).toBeVisible();
+  expect(db.rows).toHaveLength(0);
+  await context.setOffline(false);
+  await expect.poll(()=>db.rows.length).toBe(1);
+  await expect(page.getByText('Your card is in the Vault')).toBeVisible();
+});
+test('welcome scanner includes photo tips and manual alternative',async({page})=>{
+  await fixture(page);
+  await page.goto('/vault');
+  await page.getByRole('link',{name:'Scan your first card'}).click();
+  await expect(page.getByText('Start with the front',{exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'Enter manually',exact:true}).click();
+  await expect(page.getByLabel('Player or team',{exact:true})).toBeVisible();
+});
+
+test('guided entry checks duplicates and preserves a draft when saving fails',async({page})=>{
+  const db=await fixture(page,[row({player:'Known Player',year:'2023',card_number:'42'})]);
+  await page.goto('/manual?guide=1');
+  await page.getByLabel('Player or team',{exact:true}).fill('Known Player');
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await page.getByLabel('Year or season').fill('2023');
+  await page.getByLabel('Card number',{exact:true}).fill('42');
+  db.rows[0].brand='';
+  await page.getByRole('button',{name:'Review card'}).click();
+  await page.getByRole('button',{name:'Save card',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Add to existing quantity'})).toBeVisible();
+  await page.route('**/rest/v1/cards?*',route=>route.request().method()==='POST'?route.fulfill({status:400,headers:{'access-control-allow-origin':'*'},json:{message:'Please retry this save'}}):route.fallback());
+  await page.getByRole('button',{name:'Save separately'}).click();
+  await expect(page.getByText('Please retry this save')).toBeVisible();
+  await expect(page.getByText('Known Player',{exact:true})).toBeVisible();
+  expect(db.rows.length).toBe(1);
 });
