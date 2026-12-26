@@ -387,4 +387,20 @@ for(const owner of [a,b]){
   assert.ok(overview.recent.every(card=>card.user_id===owner));
 }
 console.log('PASS 10,050 additional entries, isolated overview totals and six recent cards');
+await db.exec('reset role');
+await db.exec(await readFile(new URL('../supabase/migrations/20261226145000_vault_incidents.sql',import.meta.url),'utf8'));
+for(const role of ['anon','authenticated']){
+  await db.exec('reset role;set role '+role);
+  await assert.rejects(db.query("select public.vault_incidents('list')"),/permission denied/);
+  await assert.rejects(db.query("select public.vault_incidents('report','server')"),/permission denied/);
+}
+await db.exec("reset role;set role service_role");
+const alertCall=async(op,code=null,at=null)=>(await db.query("select public.vault_incidents($1,$2,$3) as data",[op,code,at])).rows[0].data;
+await assert.rejects(alertCall('report','raw details'),/check constraint/);
+const firstAlert=(await alertCall('report','server'))[0];
+assert.equal((await alertCall('report','server'))[0].occurrences,1);
+assert.equal((await alertCall('ack','server','2000-01-01'))[0].acknowledged,null);
+assert.ok((await alertCall('ack','server',firstAlert.last_seen))[0].acknowledged);
+assert.equal((await alertCall('report','server'))[0].acknowledged,null);
+console.log("PASS private incident access, grouping, acknowledgement and reopening");
 await db.close();

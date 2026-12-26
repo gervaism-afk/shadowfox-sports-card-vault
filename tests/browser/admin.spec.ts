@@ -428,3 +428,38 @@ test("account tools filter inactive users, generate private recovery links and c
   expect(actions).toEqual(["reset_email", "recovery_link", "delete"]);
   expect((await request.post(`/api/admin/users/${collector.id}/account`, { data: { action: "delete", confirmEmail: collector.email } })).status()).toBe(401);
 });
+
+test("administrator alerts group, acknowledge and restrict access",async({page,request})=>{
+  expect((await request.get("/api/admin/alerts")).status()).toBe(401);
+  expect((await request.post("/api/admin/alerts")).status()).toBe(401);
+  expect((await request.post("/api/incidents")).status()).toBe(401);
+  await fixture(page);
+  await page.setViewportSize({width:375,height:812});
+  let open=false;
+  await page.route("**/api/admin/alerts",route=>{
+    if(route.request().method()==="POST")open=route.request().postDataJSON().action==="test";
+    const now=new Date().toISOString();
+    return route.fulfill({json:{checked:now,problems:[],incidents:open?[{code:"test",last_seen:now,occurrences:1}]:[]}});
+  });
+  await page.route("**/api/admin/system",route=>route.fulfill({json:{counts:[],services:[],storage:{ok:true,public:false}}}));
+  await page.goto("/admin/system");
+  await page.getByRole("button",{name:"Create test alert"}).click();
+  await expect(page.getByText("Test alert",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Acknowledge",exact:true}).click();
+  await expect(page.getByText(/No open alerts/)).toBeVisible();
+});
+test("client error reporting strips raw errors and suppresses repeats",async({page})=>{
+  await fixture(page,"user");
+  let reports=0;
+  await page.route("**/api/incidents",route=>{
+    reports++;
+    expect(route.request().headers()["x-vault-event"]).toBe("browser");
+    expect(route.request().postData()).toBeNull();
+    return route.fulfill({status:204});
+  });
+  await page.goto("/collection");
+  await expect(page.getByRole("button",{name:"Account menu"})).toBeVisible();
+  await page.evaluate(()=>{for(let i=0;i<3;i++)window.dispatchEvent(new ErrorEvent("error",{message:"private fixture message"}));});
+  await expect.poll(()=>reports).toBe(1);
+  await expect(page.getByText("Administrator alerts")).toHaveCount(0);
+});

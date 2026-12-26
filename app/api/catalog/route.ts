@@ -1,7 +1,9 @@
+import {watch} from "@/lib/monitoring";
 import { NextResponse } from "next/server";
 import { getCardCatalog } from "@/lib/catalog/server";
 export const maxDuration = 30;
-export async function GET(request: Request) {
+export async function GET(request:Request){return watch("catalog",()=>handle(request));}
+async function handle(request: Request) {
   const params = new URL(request.url).searchParams;
   const sport = params.get("sport"),
     year = params.get("year") || "";

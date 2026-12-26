@@ -1,5 +1,6 @@
 "use client";
 
+import {notifyFailure} from "@/lib/report-error";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import PageShell from "@/components/PageShell";
@@ -57,7 +58,7 @@ export default function CollectionPage() {
     setCardsLoading(true);
     if (user) {
       loadCards(controller.signal).then((next) => { if (active) setCards(next); })
-        .catch((e) => { if (active) setError(e.message || "Failed to load collection"); })
+        .catch((e) => { if(active)void notifyFailure("collection"); if (active) setError(e.message || "Failed to load collection"); })
         .finally(() => { if (active) setCardsLoading(false); });
     }
     return () => { active = false; controller.abort(); };

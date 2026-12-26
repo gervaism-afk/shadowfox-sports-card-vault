@@ -1,3 +1,4 @@
+import {watch} from "@/lib/monitoring";
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { identificationProviderFailure } from '@/lib/identification-errors';
@@ -9,7 +10,8 @@ const MAX_BODY = 9 * 1024 * 1024;
 function validImage(value: unknown): value is string {
   return typeof value === 'string' && value.length <= 4 * 1024 * 1024 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
 }
-export async function POST(request: Request) {
+export async function POST(request:Request){return watch("identify",()=>handle(request));}
+async function handle(request: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) return NextResponse.json({ error: 'Sign-in service is not configured.' }, { status: 503 });

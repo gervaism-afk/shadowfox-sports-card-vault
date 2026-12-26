@@ -1,3 +1,4 @@
+import {watch} from "@/lib/monitoring";
 import {randomUUID} from "node:crypto";
 import {get,list,put,del} from "@vercel/blob";
 import {requireAdminApi} from "@/lib/auth/require-admin-api";
@@ -65,10 +66,10 @@ async function run(){
 export async function GET(request:Request){
   if(!process.env.CRON_SECRET||request.headers.get("authorization")!=="Bearer "+process.env.CRON_SECRET)
     return Response.json({error:"Unauthorized"},{status:401});
-  return run();
+  return watch("backup",run);
 }
 export async function POST(request:Request){
   const auth=await requireAdminApi(request);
   if(!auth.ok)return Response.json({error:auth.error},{status:auth.status});
-  return run();
+  return watch("backup",run);
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Alerts from "@/components/admin/Alerts";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -118,6 +119,7 @@ export default function AppHeader() {
           </div>
         </div>
       </header>
+      {user && adminUserId===user.id?<Alerts compact/>:null}
       {user ? <nav className="mobileNav" aria-label="Mobile navigation">
         {navigation.map((item) => <Link key={item.href} href={item.href} aria-label={item.icon === "cup" ? "Tim Horton Collections" : undefined} className={`mobileNavLink${isVaultRouteActive(pathname, item.href) ? " mobileNavLinkActive" : ""}`} aria-current={isVaultRouteActive(pathname, item.href) ? "page" : undefined}><VaultIcon name={item.icon} size={20} /><span>{item.label}</span></Link>)}
       </nav> : null}

@@ -1,4 +1,5 @@
 "use client";
+import {notifyFailure} from "@/lib/report-error";
 import {useEffect,useState,useCallback} from "react";
 import {usePathname} from "next/navigation";
 import {pendingKeys,queueEvent,savedEvent,flushCards,disconnected} from "@/lib/offline-cards";
@@ -38,6 +39,7 @@ export default function OfflineCards({owner}:{owner:string}){
         await flushCards(owner);
         if(!disposed)setCount((await pendingKeys(owner)).length);
       }catch(e){
+        if(!disposed&&!disconnected(e))void notifyFailure("upload");
         if(!disposed&&!disconnected(e))setNotice("Upload paused. Check your sign-in or browser storage. Saved entries remain on this device.");
       }finally{
         running=false;

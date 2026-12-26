@@ -1,4 +1,5 @@
 "use client";
+import {notifyFailure} from "@/lib/report-error";
 import {useEffect,useRef,useState,type ImgHTMLAttributes} from "react";
 import {useAuth} from "./AuthProvider";
 import {readCardPhoto} from "@/lib/card-photo";
@@ -22,6 +23,7 @@ export default function CardPhoto({src,alt,loading,...props}:Props){
         objectUrl=URL.createObjectURL(blob);
         setPhoto({owner:owner!,source:src,url:objectUrl});
       }catch{
+        if(!controller.signal.aborted)void notifyFailure("photo");
         if(!controller.signal.aborted)setPhoto({owner:owner!,source:src,url:""});
       }
     }

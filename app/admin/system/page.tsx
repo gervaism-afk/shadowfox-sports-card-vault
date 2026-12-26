@@ -1,4 +1,5 @@
 "use client";
+import Alerts from "@/components/admin/Alerts";
 import { useEffect, useState } from "react";
 import { adminRequest } from "@/lib/admin-request";
 type Run={started:string;state:string;stage:string;photos:number;records:number;bytes:number};
@@ -44,6 +45,7 @@ export default function SystemStatus() {
           {busy ? "Checking…" : "Check status"}
         </button>
       </div>
+      <Alerts/>
       {message ? (
         <p role="alert" className="workflowNotice">
           {message}

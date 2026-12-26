@@ -1,9 +1,11 @@
+import {watch} from "@/lib/monitoring";
 import {NextResponse} from 'next/server';import {createHash} from 'node:crypto';
 import {createAdminClient} from '@/lib/supabase/admin';import {parseApifySoldResults} from '@/lib/apify-sold-results';import {soldCardMatch} from '@/lib/sold-card-match';import {estimateConfirmedSales,parseUsdCadRate} from '@/lib/pricing';import type {CardRecord} from '@/lib/types';
 export const runtime='nodejs';export const dynamic='force-dynamic';export const maxDuration=60;
 const headers={'Cache-Control':'private, no-store'};
 async function apify(path:string,body?:unknown){const r=await fetch('https://api.apify.com/v2/'+path,{method:body?'POST':'GET',headers:{Authorization:`Bearer ${process.env.APIFY_API_TOKEN?.trim()}`,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('Sold-price provider is unavailable.');return r.json();}
-export async function GET(request:Request){
+export async function GET(request:Request){return watch("pricing",()=>handle(request));}
+async function handle(request:Request){
  const token=request.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];if(!token)return NextResponse.json({error:'Sign in to view sold prices.'},{status:401,headers});
  const db=createAdminClient();const {data:auth,error:authError}=await db.auth.getUser(token);if(authError||!auth.user)return NextResponse.json({error:'Please sign in again.'},{status:401,headers});
  const id=new URL(request.url).searchParams.get('cardId');if(!id||! /^[a-f0-9-]{36}$/i.test(id))return NextResponse.json({error:'Invalid card.'},{status:400,headers});

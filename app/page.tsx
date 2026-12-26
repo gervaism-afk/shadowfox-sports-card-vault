@@ -1,5 +1,6 @@
 "use client";
 
+import {notifyFailure} from "@/lib/report-error";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
 import LoginPanel from "@/components/LoginPanel";
@@ -43,7 +44,7 @@ export default function HomePage() {
     setCardsLoading(true);
     if (user) {
       loadOverview(controller.signal).then((next) => { if (active) setSummary(next); })
-        .catch((e) => { if (active) setError(e.message || "Failed to load cards"); })
+        .catch((e) => { if(active)void notifyFailure("overview"); if (active) setError(e.message || "Failed to load cards"); })
         .finally(() => { if (active) setCardsLoading(false); });
     }
     return () => { active = false; controller.abort(); };
