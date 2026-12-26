@@ -51,15 +51,16 @@ export default function CollectionPage() {
 
   useEffect(() => {
     let active = true;
+    const controller=new AbortController();
     setCards([]);
     setError("");
     setCardsLoading(true);
     if (user) {
-      loadCards().then((next) => { if (active) setCards(next); })
+      loadCards(controller.signal).then((next) => { if (active) setCards(next); })
         .catch((e) => { if (active) setError(e.message || "Failed to load collection"); })
         .finally(() => { if (active) setCardsLoading(false); });
     }
-    return () => { active = false; };
+    return () => { active = false; controller.abort(); };
   }, [user?.id,refresh]);
   useEffect(() => {
     fetch("/api/content/collection", { cache: "no-store" })
@@ -80,7 +81,7 @@ export default function CollectionPage() {
           <h1 className="pageTitle">{content.title}</h1>
           {!cardsLoading && !error && <span><strong className="kpiValue">{totalCards(filtered)}</strong> total · {uniqueCards(filtered)} unique</span>}
         </div>
-        {error ? <section className="panel" role="alert">{error}</section> : null}
+        {error ? <section className="panel" role="alert">{error} <button className="btn ghost" onClick={()=>setRefresh(n=>n+1)}>Retry loading cards</button></section> : null}
         <CollectionControls cards={cards} filters={filters} setFilters={setFilters} sortKey={sortKey} setSortKey={setSortKey} viewMode={viewMode} setViewMode={setViewMode}>
           <select id="value-filter" aria-label="Quick collection views" className="input" value={valueFilter} onChange={e=>setValueFilter(e.target.value)}><option value="all">All matching cards</option><option value="unpriced">Needs pricing</option><option value="priced">Priced cards</option><option value="premium">Premium cards — $50+ CAD each</option><option value="duplicates">Multiple copies</option></select>
         </CollectionControls>
@@ -89,9 +90,41 @@ export default function CollectionPage() {
           <CollectionExport cards={cards} filtered={filtered} disabled={cardsLoading || !!error} description={filterDescription(filters)+(valueFilter==="all"?"":" · Quick view: "+valueFilter)}/>
           {!cardsLoading&&!error?<BulkCollectionActions cards={filtered} scopeKey={JSON.stringify([filters,valueFilter])} onSaved={async()=>setCards(await loadCards())}/>:null}
         </div>
-        {!error && (cardsLoading ? <section className="panel" role="status">Loading cards…</section> : !filtered.length ? <section className="vaultEmptyState"><VaultIcon name="binder" size={32} /><h2>{content.emptyTitle}</h2><p>{content.emptyText}</p>{hasFilters ? <button className="btn secondary" type="button" onClick={() => {setFilters({ ...defaultFilters });setValueFilter("all");}}>Clear filters</button> : <Link className="btn primary" href="/scan"><VaultIcon name="scan" size={18} />Scan your first card</Link>}</section> : viewMode === "list" ? <CollectionTable cards={filtered} /> : <CollectionGrid cards={filtered} />)}
+        {!error && (cardsLoading ? <section className="panel" role="status">Loading cards…</section> : !filtered.length ? <section className="vaultEmptyState"><VaultIcon name="binder" size={32} /><h2>{content.emptyTitle}</h2><p>{content.emptyText}</p>{hasFilters ? <button className="btn secondary" type="button" onClick={() => {setFilters({ ...defaultFilters });setValueFilter("all");}}>Clear filters</button> : <Link className="btn primary" href="/scan"><VaultIcon name="scan" size={18} />Scan your first card</Link>}</section> : <CollectionResults key={JSON.stringify([filters,sortKey,valueFilter])} cards={filtered} mode={viewMode}/>)}
         {!cardsLoading && !error && filtered.length > 0 ? <footer className="vaultGalleryFooter"><span>{valuedEntries ? `Saved estimates: ${cad.format(totalValue(filtered))} CAD · ${valuedEntries} of ${filtered.length} entries valued` : "No estimates saved yet."}</span><Link href="/analytics">View insights <VaultIcon name="arrow" size={14} /></Link></footer> : null}
       </PageShell>
     </AuthGate>
   );
+}
+
+const pageSize=60;
+function CollectionResults({cards,mode}:{cards:CardRecord[];mode:ViewMode}){
+  const [requested,setRequested]=useState(1);
+  const pages=Math.ceil(cards.length/pageSize);
+  const page=Math.min(requested,pages);
+  const first=(page-1)*pageSize;
+  const visible=cards.slice(first,first+pageSize);
+  function jump(next:number){
+    setRequested(next);
+    const top=document.getElementById("collection-results");
+    top?.focus({preventScroll:true});
+    top?.scrollIntoView({block:"start"});
+  }
+  function controls(position:string){
+    return pages>1?<nav className="collectionPager" aria-label={"Collection pages "+position}>
+      <span aria-live="polite">{first+1}–{first+visible.length} of {cards.length}</span>
+      <div>
+        <button type="button" className="btn ghost" disabled={page===1} onClick={()=>jump(page-1)}>Previous</button>
+        <select className="input" aria-label={"Go to page "+position} value={page} onChange={e=>jump(Number(e.target.value))}>
+          {Array.from({length:pages},(_,i)=><option key={i} value={i+1}>{i+1} / {pages}</option>)}
+        </select>
+        <button type="button" className="btn ghost" disabled={page===pages} onClick={()=>jump(page+1)}>Next</button>
+      </div>
+    </nav>:null;
+  }
+  return <div id="collection-results" tabIndex={-1}>
+    {controls("top")}
+    {mode==="list"?<CollectionTable cards={visible}/>:<CollectionGrid cards={visible}/>}
+    {controls("bottom")}
+  </div>;
 }

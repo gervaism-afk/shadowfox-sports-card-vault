@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import VaultIcon from "@/components/VaultIcon";
 import { defaultFilters } from "@/lib/defaults";
 import { normalizeOption, optionValues } from "@/lib/catalog/types";
@@ -7,6 +8,7 @@ import { filterCards } from "@/lib/utils";
 import { CardRecord, Filters, SortKey, ViewMode } from "@/lib/types";
 
 export default function CollectionControls({ children, cards, filters, setFilters, sortKey, setSortKey, viewMode, setViewMode }: { children?: React.ReactNode; cards: CardRecord[]; filters: Filters; setFilters: (next: Filters) => void; sortKey: SortKey; setSortKey: (next: SortKey) => void; viewMode: ViewMode; setViewMode: (next: ViewMode) => void; }) {
+  const [expanded,setExpanded]=useState(false);
   const patch = (key: keyof Filters, value: string) => setFilters({ ...filters, [key]: value });
   const activeAdvanced = Object.entries(filters).filter(([key, value]) => key !== "sport" && key !== "search" && !!value).length;
   const hasFilters = Object.values(filters).some(Boolean);
@@ -23,14 +25,14 @@ export default function CollectionControls({ children, cards, filters, setFilter
         </div>
       </div>
       <div className="vaultControlRow">
-        <details className="vaultAdvancedFilters">
+        <details className="vaultAdvancedFilters" onToggle={e=>setExpanded(e.currentTarget.open)}>
           <summary><VaultIcon name="filter" size={16} />Filters{activeAdvanced ? ` (${activeAdvanced})` : ""}</summary>
           <div className="vaultFilterGrid">
-            {([['player','Player'],['team','Team'],['brand','Brand'],['year','Year'],['set','Set'],['subset','Subset'],['parallel','Variation / parallel']] as const).map(([key,label]) => {
+            {expanded && ([['player','Player'],['team','Team'],['brand','Brand'],['year','Year'],['set','Set'],['subset','Subset'],['parallel','Variation / parallel']] as const).map(([key,label]) => {
               const context=filterCards(cards,{...filters,[key]:''});
               const options=optionValues(context.map(card=>card[key])).filter(option=>!filters[key]||normalizeOption(option)!==normalizeOption(filters[key]));
-              if(filters[key])options.push(filters[key]);
-              options.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+              if(filters[key]){options.push(filters[key]);
+              options.sort(new Intl.Collator(undefined,{numeric:true}).compare);}
               if(key==='year')options.reverse();
               return <label key={key}>{label}<select aria-label={label} className="input" value={filters[key]} onChange={e=>patch(key,e.target.value)}><option value="">Any {label.toLowerCase()}</option>{options.map(option=><option value={option} key={option}>{option}</option>)}</select></label>;
             })}

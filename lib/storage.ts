@@ -164,17 +164,32 @@ async function uploadDataUrl(
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
-export async function loadCards(): Promise<CardRecord[]> {
+export async function loadOverview(signal:AbortSignal){
+  const user=await requireUser();
+  signal.throwIfAborted();
+  const {data,error}=await supabase!.rpc("vault_overview").abortSignal(signal);
+  if(error)throw error;
+  if(!data||!Array.isArray(data.recent)||data.recent.some((row:CardRow)=>row.user_id!==user.id)||
+    ![data.total,data.entries,data.value,data.valued].every(Number.isFinite))
+    throw Error("Could not verify your collection totals.");
+  return {recent:(data.recent as CardRow[]).map(rowToCard),total:Number(data.total),
+    entries:Number(data.entries),value:Number(data.value),valued:Number(data.valued)};
+}
+
+export async function loadCards(signal?: AbortSignal): Promise<CardRecord[]> {
   const user = await requireUser();
-  const data = await fetchAllRows<CardRow>((from, to) =>
-    supabase!
+  const data = await fetchAllRows<CardRow>((from, to) => {
+    signal?.throwIfAborted();
+    const query = supabase!
       .from("cards")
       .select("*", { count: "exact" })
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .order("id")
-      .range(from, to),
-  );
+      .range(from, to);
+    return signal ? query.abortSignal(signal) : query;
+  }, row=>row.id);
+  signal?.throwIfAborted();
   void cleanupCardImages(
     supabase!,
     user.id,

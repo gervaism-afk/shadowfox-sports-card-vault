@@ -5,10 +5,8 @@ import PageShell from "@/components/PageShell";
 import LoginPanel from "@/components/LoginPanel";
 import CollectionGrid from "@/components/CollectionGrid";
 import VaultIcon from "@/components/VaultIcon";
-import { useEffect, useMemo, useState } from "react";
-import { loadCards } from "@/lib/storage";
-import { sortCards, totalCards, totalValue, uniqueCards } from "@/lib/utils";
-import { CardRecord } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { loadOverview } from "@/lib/storage";
 import { useAuth } from "@/components/AuthProvider";
 import { PAGE_CONTENT_DEFAULTS } from "@/lib/content/defaults";
 
@@ -26,7 +24,7 @@ export default function HomePage() {
     window.addEventListener("online",reload);
     return ()=>{window.removeEventListener("vault-uploaded",reload);window.removeEventListener("storage",storage);window.removeEventListener("online",reload);};
   },[]);
-  const [cards, setCards] = useState<CardRecord[]>([]);
+  const [summary,setSummary]=useState<Awaited<ReturnType<typeof loadOverview>>|null>(null);
   const [error, setError] = useState("");
   const [cardsLoading, setCardsLoading] = useState(true);
   const [content, setContent] = useState<HomeContent>(PAGE_CONTENT_DEFAULTS.homepage);
@@ -39,19 +37,20 @@ export default function HomePage() {
   }, []);
   useEffect(() => {
     let active = true;
-    setCards([]);
+    const controller=new AbortController();
+    setSummary(null);
     setError("");
     setCardsLoading(true);
     if (user) {
-      loadCards().then((next) => { if (active) setCards(next); })
+      loadOverview(controller.signal).then((next) => { if (active) setSummary(next); })
         .catch((e) => { if (active) setError(e.message || "Failed to load cards"); })
         .finally(() => { if (active) setCardsLoading(false); });
     }
-    return () => { active = false; };
+    return () => { active = false; controller.abort(); };
   }, [user?.id,refresh]);
 
-  const recentCards = useMemo(() => sortCards(cards, "newest").slice(0, 6), [cards]);
-  const valuedEntries = cards.filter((card) => Number(card.estimatedValueCad) > 0).length;
+  const recentCards=summary?.recent??[];
+  const valuedEntries=summary?.valued??0;
 
   if (loading) return <PageShell><section className="panel" role="status">Opening your vault…</section></PageShell>;
 
@@ -79,13 +78,13 @@ export default function HomePage() {
   return (
     <PageShell>
       <h1 className="pageTitle">Overview</h1>
-      {error ? <section className="panel" role="alert">{error}</section> : null}
-      {!cardsLoading && !error && <section className="overviewNumbers" aria-label="Vault totals">
-        <div><span><VaultIcon name="stack" size={17} />Total cards</span><strong className="kpiValue">{totalCards(cards)}</strong></div>
-        <div><span><VaultIcon name="grid" size={17} />Unique cards</span><strong>{uniqueCards(cards)}</strong></div>
+      {error ? <section className="panel" role="alert">{error} <button className="btn ghost" onClick={()=>setRefresh(n=>n+1)}>Retry loading overview</button></section> : null}
+      {!cardsLoading && !error && summary && <section className="overviewNumbers" aria-label="Vault totals">
+        <div><span><VaultIcon name="stack" size={17} />Total cards</span><strong className="kpiValue">{summary.total}</strong></div>
+        <div><span><VaultIcon name="grid" size={17} />Unique cards</span><strong>{summary.entries}</strong></div>
         <Link href="/analytics"><span><VaultIcon name="trend" size={17} />Saved estimates (CAD) <VaultIcon name="arrow" size={15} /></span>
-          <strong>{valuedEntries ? cad.format(totalValue(cards)) : "—"}</strong>
-          <small>{valuedEntries} of {cards.length} entries valued</small>
+          <strong>{valuedEntries ? cad.format(summary.value) : "—"}</strong>
+          <small>{valuedEntries} of {summary.entries} entries valued</small>
         </Link>
       </section>}
       <div className="vaultSectionHeading"><h2>Recently added</h2><Link className="vaultTextLink" href="/collection">View all <VaultIcon name="arrow" size={16} /></Link></div>

@@ -369,4 +369,22 @@ assert.equal(await control('start',b),true);
 assert.equal((await control('complete',b)).good.state,'complete');
 assert.equal(await control('start'),false);
 console.log('PASS backup export permissions, consistent inventory, locking and retry');
+await db.exec("reset role");
+await db.exec(await readFile(new URL('../supabase/migrations/20261226060900_vault_overview.sql',import.meta.url),'utf8'));
+await db.exec("set role anon");
+await assert.rejects(db.query("select public.vault_overview()"),/permission denied/);
+await asUser(a);
+await db.query("insert into cards(user_id,player,quantity,estimated_value_cad) select $1,'Load '||i,2,1.25 from generate_series(1,10050) i",[a]);
+for(const owner of [a,b]){
+  await asUser(owner);
+  const expected=(await db.query("select count(*)::int n,sum(quantity)::int total,sum(quantity*estimated_value_cad)::float value,count(*) filter(where estimated_value_cad>0)::int valued from cards")).rows[0];
+  const overview=(await db.query("select public.vault_overview() as result")).rows[0].result;
+  assert.equal(overview.entries,expected.n);
+  assert.equal(overview.total,expected.total??0);
+  assert.equal(overview.valued,expected.valued);
+  assert.ok(Math.abs(overview.value-(expected.value??0))<0.001);
+  assert.equal(overview.recent.length,Math.min(6,expected.n));
+  assert.ok(overview.recent.every(card=>card.user_id===owner));
+}
+console.log('PASS 10,050 additional entries, isolated overview totals and six recent cards');
 await db.close();

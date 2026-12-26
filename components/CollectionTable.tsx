@@ -25,7 +25,7 @@ export default function CollectionTable({ cards }: { cards: CardRecord[] }) {
         <tbody>
           {cards.map((card) => (
             <tr key={card.id}>
-              <td><Link href={`/card/${card.id}`}>{card.player || "Untitled Card"}</Link></td>
+              <td><Link prefetch={false} href={`/card/${card.id}`}>{card.player || "Untitled Card"}</Link></td>
               <td>{card.year}</td><td>{card.brand}</td><td>{card.set}</td><td>{card.cardNumber}</td><td>{card.quantity}</td>
               <td>{card.gradingCompany ? `${card.gradingCompany} ${card.grade}` : "—"}</td>
               <td>${Number(card.estimatedValueCad || 0).toFixed(2)}</td>

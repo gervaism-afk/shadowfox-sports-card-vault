@@ -41,6 +41,10 @@ async function fixture(page: Page, initial: ReturnType<typeof row>[] = []) {
     if (url.pathname === '/auth/v1/user') return route.fulfill({ headers, json: user });
     if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers, body: '' });
     if (['/rest/v1/card_history','/rest/v1/vault_devices','/rest/v1/vault_recovery','/rest/v1/tims_inventory'].includes(url.pathname)) return route.fulfill({headers,json:[]});
+    if(url.pathname==='/rest/v1/rpc/vault_overview')return route.fulfill({headers,json:{
+      recent:rows.slice(0,6),total:rows.reduce((n,r)=>n+r.quantity,0),entries:rows.length,
+      value:rows.reduce((n,r)=>n+r.quantity*r.estimated_value_cad,0),valued:rows.filter(r=>r.estimated_value_cad>0).length
+    }});
     if (url.pathname === '/rest/v1/profiles') return route.fulfill({ headers, json: { role: 'user' } });
     if (url.pathname === '/rest/v1/card_image_cleanup') return route.fulfill({ headers, json: [] });
     if (url.pathname.startsWith('/storage/v1/object/')) return route.fulfill({ headers, json: { Key: url.pathname } });
@@ -1072,4 +1076,78 @@ test('deleted card recovery requires a preview and an explicit action',async({pa
   await expect(page.getByText(/Card recovered/)).toBeVisible();
   expect(restored).toBe(true);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test('large collection benchmark',async({page})=>{
+  test.setTimeout(150000);
+  const count=10050;
+  const cards=Array.from({length:count},(_,i)=>row({player:'Benchmark '+i,card_number:String(i),created_at:new Date(1700000000000-i*1000).toISOString()}));
+  await fixture(page,cards);
+  let start=0,requests=0;
+  page.on('request',request=>{if(request.method()==='GET'&&request.url().includes('/rest/v1/cards?')){if(!start)start=Date.now();requests++;}});
+  await page.goto('/collection');
+  await expect(page.locator('.collectionActions').getByText(count+' entries',{exact:true})).toBeVisible({timeout:90000});
+  const load=Date.now()-start;
+  const rendered=await page.locator('.vaultCollectionCard').count();
+  const search=page.getByLabel('Search your collection');
+  const before=Date.now();
+  await search.fill('Benchmark 10049');
+  await expect(page.getByRole('link',{name:'View Benchmark 10049',exact:true})).toBeVisible({timeout:30000});
+  console.log(JSON.stringify({load,rendered,requests,search:Date.now()-before}));
+  expect(rendered).toBe(60);
+  await search.fill('');
+  await page.setViewportSize({width:360,height:800});
+  await page.getByLabel('Go to page top').selectOption('168');
+  await expect(page.locator('.vaultCollectionCard')).toHaveCount(30);
+  await expect(page.getByRole('link',{name:'View Benchmark 10049',exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.getByRole('button',{name:'List',exact:true}).click();
+  await expect(page.locator('tbody tr')).toHaveCount(30);
+  await page.getByLabel('Collection pages bottom').getByRole('button',{name:'Previous'}).click();
+  await expect(page.locator('tbody tr')).toHaveCount(60);
+});
+
+test('phone and desktop edits preserve both the saved entry and stale draft',async({page,browser})=>{
+  const shared=row({player:'Shared entry'});
+  const phone=await browser.newPage({viewport:{width:375,height:812}});
+  try{
+    for(const tab of [page,phone]){
+      await fixture(tab,[shared]);
+      await tab.goto('/card/'+shared.id);
+      await tab.getByRole('button',{name:'Edit card',exact:true}).click();
+    }
+    await phone.getByLabel('Notes',{exact:true}).fill('Phone draft');
+    await page.getByLabel('Notes',{exact:true}).fill('Desktop saved');
+    await page.getByRole('button',{name:'Save Changes',exact:true}).click();
+    await expect(page.getByText('Saved.',{exact:true})).toBeVisible();
+    await phone.getByRole('button',{name:'Save Changes',exact:true}).click();
+    await expect(phone.getByText(/Nothing was overwritten/)).toBeVisible();
+    await expect(phone.getByLabel('Notes',{exact:true})).toHaveValue('Phone draft');
+    expect(shared.notes).toBe('Desktop saved');
+  }finally{await phone.close();}
+});
+
+test('interrupted collection fetch recovers without showing partial totals',async({page})=>{
+  await fixture(page,Array.from({length:132},()=>row()));
+  let failing=true;
+  await page.route('**/rest/v1/cards?*',route=>{
+    if(failing&&route.request().method()==='GET'&&new URL(route.request().url()).searchParams.get('offset')==='100')
+      return route.fulfill({status:400,headers:{'access-control-allow-origin':'*'},json:{message:'Interrupted'}});
+    return route.fallback();
+  });
+  await page.goto('/collection');
+  await expect(page.getByRole('button',{name:'Retry loading cards'})).toBeVisible();
+  await expect(page.locator('.vaultCollectionCard')).toHaveCount(0);
+  failing=false;
+  await page.getByRole('button',{name:'Retry loading cards'}).click();
+  await expect(page.locator('.kpiValue').first()).toHaveText('132');
+});
+
+test('overview loads totals and six recent cards without downloading the full collection',async({page})=>{
+  const {calls}=await fixture(page,Array.from({length:10050},(_,i)=>row({player:'Home '+i,quantity:2,estimated_value_cad:1})));
+  await page.goto('/vault');
+  await expect(page.locator('.kpiValue').first()).toHaveText('20100');
+  await expect(page.locator('.vaultCollectionCard')).toHaveCount(6);
+  await expect(page.getByText('10050 of 10050 entries valued')).toBeVisible();
+  expect(calls).not.toContain('GET /rest/v1/cards');
 });

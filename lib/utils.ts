@@ -13,7 +13,7 @@ function boolPass(filterValue: "" | "yes" | "no", actual: boolean) {
 export function filterCards(cards: CardRecord[], filters: Filters) {
   const q = filters.search.trim().toLowerCase();
   return cards.filter((card) => {
-    const haystack = [card.player, card.year, card.brand, card.set, card.subset, card.cardNumber, card.team, card.parallel, card.serialNumber, card.notes].join(" ").toLowerCase();
+    const haystack = q ? [card.player, card.year, card.brand, card.set, card.subset, card.cardNumber, card.team, card.parallel, card.serialNumber, card.notes].join(" ").toLowerCase() : "";
     return (
       (!q || haystack.includes(q)) &&
       (!filters.sport || card.sport === filters.sport) &&
@@ -31,13 +31,14 @@ export function filterCards(cards: CardRecord[], filters: Filters) {
     );
   });
 }
+const numericOrder=new Intl.Collator("en",{numeric:true});
 export function sortCards(cards: CardRecord[], sortKey: SortKey) {
   const next = [...cards];
   next.sort((a, b) => {
     switch (sortKey) {
       case "oldest": return a.createdAt.localeCompare(b.createdAt);
       case "playerAsc": return a.player.localeCompare(b.player);
-      case "yearDesc": return b.year.localeCompare(a.year,"en",{numeric:true});
+      case "yearDesc": return numericOrder.compare(b.year,a.year);
       case "valueDesc": return recordTotal(b) - recordTotal(a);
       default: return b.createdAt.localeCompare(a.createdAt);
     }
