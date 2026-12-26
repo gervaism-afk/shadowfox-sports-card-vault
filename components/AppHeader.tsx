@@ -102,6 +102,7 @@ export default function AppHeader() {
                 {accountOpen ? <div className="accountDropdown" id="account-dropdown">
                   <div className="accountDropdownIdentity"><span className="eyebrow">Your account</span><span>{user.email || "Collector"}</span><span>Web version 2.0.0 · Android installer 1.0.0</span></div>
                   <Link href="/sets" onClick={() => setAccountOpen(false)}><VaultIcon name="grid" size={16} /> Set completion</Link>
+                  <Link href="/tim-hortons" onClick={() => setAccountOpen(false)}><VaultIcon name="binder" size={16} /> Tim Hortons</Link>
                   <Link href="/binders" onClick={() => setAccountOpen(false)}><VaultIcon name="binder" size={16} /> Binders</Link>
                   <Link href="/want-list" onClick={() => setAccountOpen(false)}><VaultIcon name="heart" size={16} /> Want list</Link>
                   <Link href="/market" onClick={() => setAccountOpen(false)}><VaultIcon name="chart" size={16} /> Market pricing</Link>

@@ -4,6 +4,21 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 const userId = '11111111-1111-4111-8111-111111111111';
+test('Tim Hortons is a private sidebar section with a mobile menu entry', async ({page}) => {
+  await fixture(page);
+  await page.route('https://shadowfox-tims-tracker.vercel.app/**', route => route.fulfill({
+    contentType:'text/html',
+    body:'<script>parent.postMessage({type:"shadowfox-tracker",status:"ready"},"*")</script>'
+  }));
+  await page.goto('/tim-hortons');
+  const frame = page.getByTitle('Tim Hortons hockey card tracker');
+  await expect(frame).toBeVisible();
+  await expect(frame).toHaveAttribute('src', /^https:\/\/shadowfox-tims-tracker\.vercel\.app\/\?vault=[a-f0-9]{64}$/);
+  await expect(page.getByLabel('Vault sidebar').getByRole('link',{name:'Tim Hortons'})).toHaveAttribute('aria-current','page');
+  await page.setViewportSize({width:375,height:820});
+  await page.getByRole('button',{name:'Account menu'}).click();
+  await expect(page.locator('#account-dropdown a[href="/tim-hortons"]')).toBeVisible();
+});
 const user = { id: userId, email: 'collector@example.test', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} };
 function row(patch: Record<string, unknown> = {}) {
   return { id: randomUUID(), user_id: userId, sport: 'Hockey', player: 'Test Player', year: '2023', brand: 'Upper Deck', set_name: '', subset: '', card_number: '', team: '', rookie: false, autograph: false, relic_patch: false, serial_number: '', parallel: '', grading_company: '', grade: '', quantity: 1, estimated_value_cad: 0, notes: '', front_image_url: '', back_image_url: '', created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...patch };
