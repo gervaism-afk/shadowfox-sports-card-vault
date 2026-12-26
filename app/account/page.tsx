@@ -99,6 +99,7 @@ export default function AccountPage() {
     else router.replace("/login");
   }
   return <AuthGate><PageShell title="Account settings"><div className="accountSettings">
+    <section className="panel"><h2>Sync &amp; Backup Centre</h2><p className="helperText">Check your devices, download a copy or recover missing cards.</p><Link className="btn secondary" href="/backup">Open Sync &amp; Backup Centre</Link></section>
     <DeviceSignIn/>
     <CardDisplaySettings/>
     <section className="panel"><h2>Your profile</h2><p className="helperText">Your email: {user?.email}</p>

@@ -18,7 +18,7 @@ const sidebarLinks = [
   { href: "/analytics", label: "Insights", icon: "chart", group: "Tools" },
   { href: "/market", label: "Market pricing", icon: "trend" },
   { href: "/transactions", label: "Purchases & sales", icon: "receipt" },
-  { href: "/backup", label: "Collection backup", icon: "shield" },
+  { href: "/backup", label: "Sync & Backup Centre", icon: "shield" },
 ];
 
 export default function PageShell({ title, children }: { title?: string; children: React.ReactNode }) {

@@ -1,3 +1,4 @@
+import { validateInventory, type Inventory } from "./vault-sync";
 import { parseBackupSections, type BackupSections } from './backup-sections';
 import { validatePriceEvidence } from './price-evidence';
 import { emptyCard } from './defaults';
@@ -8,7 +9,7 @@ import type { CardRecord } from './types';
 export const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
 export const MAX_BACKUP_CARDS = 2000;
 export type BackupEntry = { card: CardRecord; sourceKey: string; omittedPhotos: number };
-export type BackupReview = { entries: BackupEntry[]; exportedAt: string | null; legacy: boolean; sections?: BackupSections };
+export type BackupReview = { tims?:Inventory; entries: BackupEntry[]; exportedAt: string | null; legacy: boolean; sections?: BackupSections };
 export type RestoreEntry = BackupEntry & { restoreId: string; skip: boolean };
 function object(value: unknown): value is Record<string, unknown> { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function photo(value: unknown) {
@@ -59,7 +60,8 @@ export function parseCollectionBackup(text: string): BackupReview {
   const exportedAt = !legacy && object(input) && typeof input.exportedAt === 'string' && Number.isFinite(Date.parse(input.exportedAt)) ? new Date(input.exportedAt).toISOString() : null;
   const sections = !legacy && object(input) && input.version===2 ? parseBackupSections(input.sections) : undefined;
   if(sections && sections.memberships.some(m=>!entries.some(e=>e.sourceKey===m.card_id)))throw Error('A binder membership refers to a missing card.');
-  return { entries,exportedAt,legacy,sections };
+  const tims=object(input)&&input.tims!==undefined?validateInventory(input.tims):undefined;
+  return { entries,exportedAt,legacy,sections,tims };
 }
 export async function restoreId(userId: string, sourceKey: string): Promise<string> {
   const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(`shadowfox-restore-v1:${userId}:${sourceKey}`))).slice(0,16);
@@ -70,7 +72,7 @@ export async function restoreId(userId: string, sourceKey: string): Promise<stri
 export async function reviewRestore(entries: BackupEntry[], existing: CardRecord[], userId: string): Promise<RestoreEntry[]> {
   const ids = new Set(existing.map(card=>card.id));
   const identities = new Set(existing.map(duplicateKey));
-  return Promise.all(entries.map(async entry => { const id = await restoreId(userId,entry.sourceKey); return { ...entry,restoreId:id,skip:ids.has(id)||identities.has(duplicateKey(entry.card)) }; }));
+  return Promise.all(entries.map(async entry => { const id = await restoreId(userId,entry.sourceKey); return { ...entry,restoreId:id,skip:ids.has(entry.sourceKey)||ids.has(id)||identities.has(duplicateKey(entry.card)) }; }));
 }
 export function collectionBackup(cards: CardRecord[], sections?: BackupSections) {
   return { format:'shadowfox-collection-backup',version:sections?2:1,...(sections?{sections}:{}),exportedAt:new Date().toISOString(),cards:cards.map(card=>Object.fromEntries(['id',...identityFields,'quantity','estimatedValueCad','priceEvidence','notes','frontImage','backImage','createdAt','updatedAt'].map(key=>[key,card[key as keyof CardRecord]]))) };

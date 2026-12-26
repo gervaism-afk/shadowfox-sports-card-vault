@@ -1,3 +1,4 @@
+import { recordSync, type SyncState } from "./vault-sync";
 import { supabase } from "./supabase";
 
 // The tracker gets one dedicated message channel. It never supplies the user ID
@@ -30,8 +31,18 @@ async function run(account: string, request: Request) {
   return { revision: data.revision };
 }
 
-export function bindInventory(account: string, port: MessagePort) {
+export function bindInventory(account: string, port: MessagePort, report?: (state:SyncState|"unreported")=>void) {
+  let previous="", last=0;
   port.onmessage = async ({ data }) => {
+    if(data?.action==="device" && ["synced","pending","conflict"].includes(data.state)){
+      const key=data.state+":"+data.revision;
+      if(!report && key===previous && Date.now()-last<45000)return;
+      try{
+        await recordSync(account,data.state,data.revision??null);
+        previous=key;last=Date.now();report?.(data.state);
+      }catch{report?.("unreported");}
+      return;
+    }
     if (!Number.isSafeInteger(data?.id)) return;
     try {
       port.postMessage({ id: data.id, ...await run(account, data) });

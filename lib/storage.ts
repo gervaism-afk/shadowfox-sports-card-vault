@@ -49,7 +49,7 @@ async function requireUser() {
   return data.session.user;
 }
 
-function rowToCard(row: CardRow): CardRecord {
+export function rowToCard(row: CardRow): CardRecord {
   return {
     id: row.id,
     sport: (row.sport as any) || "Hockey",

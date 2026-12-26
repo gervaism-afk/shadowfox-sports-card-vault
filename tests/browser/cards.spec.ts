@@ -40,6 +40,7 @@ async function fixture(page: Page, initial: ReturnType<typeof row>[] = []) {
     calls.push(`${request.method()} ${url.pathname}`);
     if (url.pathname === '/auth/v1/user') return route.fulfill({ headers, json: user });
     if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers, body: '' });
+    if (['/rest/v1/vault_devices','/rest/v1/vault_recovery','/rest/v1/tims_inventory'].includes(url.pathname)) return route.fulfill({headers,json:[]});
     if (url.pathname === '/rest/v1/profiles') return route.fulfill({ headers, json: { role: 'user' } });
     if (url.pathname === '/rest/v1/card_image_cleanup') return route.fulfill({ headers, json: [] });
     if (url.pathname.startsWith('/storage/v1/object/')) return route.fulfill({ headers, json: { Key: url.pathname } });
@@ -941,4 +942,47 @@ test('overview and collection fit phone and desktop widths',async({page})=>{
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
   }
+});
+
+test('Sync Centre confirms device acknowledgements and safely recovers missing entries',async({page})=>{
+  const backend=await fixture(page);
+  const owned='["2026-27","Base Set","1"]',lost='["2026-27","Base Set","2"]',hidden='["2026-27","Base Set","","hide"]';
+  let inventory={revision:randomUUID(),entries:{[owned]:4}};
+  const initial=inventory.revision;
+  const backup={saved_on:'2026-12-25',saved_at:new Date().toISOString(),cards:[row({player:'Recovered card'})],tims:{[owned]:1,[lost]:2,[hidden]:1}};
+  let devices:any[]=[];
+  await page.route('http://127.0.0.1:54321/rest/v1/**',async route=>{
+    const req=route.request(),url=new URL(req.url()),table=url.pathname.split('/').pop();
+    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,PATCH,OPTIONS'};
+    if(!['vault_devices','tims_inventory','vault_recovery'].includes(table!))return route.fallback();
+    if(req.method()==='OPTIONS')return route.fulfill({headers,body:''});
+    if(table==='vault_devices'){
+      if(req.method()==='POST')devices=[{...req.postDataJSON(),last_sync:new Date().toISOString(),last_seen:new Date().toISOString()}];
+      return route.fulfill({headers,json:devices});
+    }
+    expect(url.searchParams.get('user_id')).toBe('eq.'+userId);
+    if(table==='vault_recovery')return route.fulfill({headers,json:url.searchParams.has('saved_on')?backup:[backup]});
+    if(req.method()==='PATCH'){
+      expect(url.searchParams.get('revision')).toBe('eq.'+initial);
+      inventory=req.postDataJSON();
+      return route.fulfill({headers,json:inventory});
+    }
+    return route.fulfill({headers,json:[inventory]});
+  });
+  await page.route('https://shadowfox-tims-tracker.vercel.app/**',r=>r.fulfill({contentType:'text/html',body:'<script>window.onmessage=e=>{if(e.ports[0])e.ports[0].postMessage({action:"device",state:"synced",revision:"'+initial+'"})};parent.postMessage({type:"shadowfox-tracker",status:"ready"},"*")</script>'}));
+  await page.goto('/backup');
+  await page.getByRole('button',{name:'Sync Now'}).click();
+  await expect(page.getByText('Synced',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Review restore'}).click();
+  await expect(page.getByText(/1 missing card entries/)).toBeVisible();
+  expect(backend.rows).toHaveLength(0);
+  await page.getByRole('button',{name:'Restore missing entries'}).click();
+  await expect(page.getByText(/Restore complete/)).toBeVisible();
+  expect(backend.rows).toHaveLength(1);
+  expect(inventory.entries).toEqual({[owned]:4,[lost]:2});
+  const downloading=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download collection backup'}).click();
+  expect(JSON.parse(await readFile(await (await downloading).path(),'utf8')).tims).toEqual(inventory.entries);
+  await page.setViewportSize({width:375,height:810});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });

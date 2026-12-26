@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import SyncCentre from '@/components/SyncCentre';
+import { inventoryFor,missingTims,restoreTims } from '@/lib/vault-sync';
 import PageShell from '@/components/PageShell';
 import AuthGate from '@/components/AuthGate';
 import { useAuth } from '@/components/AuthProvider';
@@ -17,6 +18,8 @@ export default function BackupPage() {
   const [loading,setLoading]=useState(true),[loadError,setLoadError]=useState('');
   const [photos,setPhotos]=useState(true),[activity,setActivity]=useState<Activity>(''),[status,setStatus]=useState(''),[error,setError]=useState('');
   const [backup,setBackup]=useState<BackupReview|null>(null),[review,setReview]=useState<RestoreEntry[]>([]),[filename,setFilename]=useState('');
+  const [tims,setTims]=useState<{cards:number;settings:number;revision:string|null}|null>(null);
+  const [includeHidden,setIncludeHidden]=useState(false);
   const owner=useRef(user?.id);owner.current=user?.id;
   const epoch=useRef(0),cancelled=useRef(false),controller=useRef<AbortController|null>(null);
   const reviewHeading=useRef<HTMLHeadingElement>(null);
@@ -34,16 +37,16 @@ export default function BackupPage() {
   async function download(){
     const {uid,run,signal}=start('download');
     try {
-      const [latest,sections]=await Promise.all([loadCards(),loadBackupSections()]);if(!current(uid,run))return;setCards(latest);
-      const blob=await downloadCollectionBackup(latest,uid,process.env.NEXT_PUBLIC_SUPABASE_URL!,photos,signal,(done,total)=>{if(current(uid,run))setStatus(`Preparing backup: ${done} of ${total} entries…`);},sections);
+      const [latest,sections,inventory]=await Promise.all([loadCards(),loadBackupSections(),inventoryFor(uid)]);if(!current(uid,run))return;setCards(latest);
+      const blob=await downloadCollectionBackup(latest,uid,process.env.NEXT_PUBLIC_SUPABASE_URL!,photos,signal,(done,total)=>{if(current(uid,run))setStatus(`Preparing backup: ${done} of ${total} entries…`);},sections,inventory.entries);
       if(!current(uid,run))return;
       const url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download=`shadowfox-collection-backup-${new Date().toISOString().slice(0,10)}.json`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-      setStatus(`Backup downloaded: ${latest.length} card entries, binders, checklists, want list and transactions${photos?' with available photos':' without photos'}. Keep the file somewhere safe.`);
+      setStatus(`Backup downloaded: ${latest.length} card entries, Tim Horton data, binders, checklists, want list and transactions${photos?' with available photos':' without photos'}. Keep the file somewhere safe.`);
     } catch(e:any){if(current(uid,run)){setStatus('');setError(signal.aborted?'Backup download cancelled.':e.message||'Could not download this backup.');}}
     finally{if(current(uid,run))setActivity('');}
   }
   async function preview(file:File){
-    const {uid,run,signal}=start('review');setBackup(null);setReview([]);setFilename(file.name);
+    const {uid,run,signal}=start('review');setBackup(null);setReview([]);setFilename(file.name);setTims(null);setIncludeHidden(false);
     try {
       if(file.size>MAX_BACKUP_BYTES)throw new Error('Choose a JSON file smaller than 50 MB.');
       const parsed=parseCollectionBackup(await file.text());signal.throwIfAborted();
@@ -60,6 +63,12 @@ export default function BackupPage() {
         if(current(uid,run))setStatus(`Checking backup: ${index+1} of ${parsed.entries.length} entries…`);
       }
       signal.throwIfAborted();const latest=await loadCards();const next=await reviewRestore(parsed.entries,latest,uid);signal.throwIfAborted();
+      if(parsed.tims){
+        const live=await inventoryFor(uid);
+        if(!current(uid,run))return;
+        const {cards,settings}=missingTims(parsed.tims,live.entries);
+        setTims({cards,settings,revision:live.revision});
+      }
       if(!current(uid,run))return;setCards(latest);setBackup(parsed);setReview(next);setStatus('Backup checked. Review the cards below before restoring.');
       requestAnimationFrame(()=>reviewHeading.current?.focus());
     }catch(e:any){if(current(uid,run)){setStatus('');setError(signal.aborted?'Backup review cancelled.':e.message||'Could not read this backup.');}}
@@ -80,15 +89,25 @@ export default function BackupPage() {
         }
       }
       const refreshed=await loadCards();const records=cancelled.current?0:await restoreBackupSections(backup,refreshed,uid,()=>cancelled.current||!current(uid,run));const next=await reviewRestore(backup.entries,refreshed,uid);
-      if(!current(uid,run))return;setCards(refreshed);setReview(next);
-      setStatus(`${cancelled.current?'Stopped after the current card.':'Restore complete.'} ${added} entries added; ${kept} matching card entries kept unchanged; ${records} collection records added.${cancelled.current?' Review the remaining entries and resume when ready.':''}`);
+      if(!current(uid,run))return;
+      let timsAdded=0;
+      if(!cancelled.current&&backup.tims&&tims&&(tims.cards||(includeHidden&&tims.settings))){
+        timsAdded=await restoreTims(uid,backup.tims,includeHidden,tims.revision);
+        if(!current(uid,run))return;
+        setTims(null);
+      }
+      setCards(refreshed);setReview(next);
+      setStatus(`${cancelled.current?'Stopped after the current card.':'Restore complete.'} ${added} entries added; ${kept} matching card entries kept unchanged; ${records} collection records added. ${timsAdded} Tim Horton entries added.${cancelled.current?' Review the remaining entries and resume when ready.':''}`);
     }catch(e:any){if(current(uid,run)){setError(`Restore stopped: ${e.message||'Could not save this card.'} ${added} entries were added. Recheck the file to safely resume; already restored entries will be skipped.`);setStatus('');}}
     finally{if(current(uid,run))setActivity('');}
   }
-  return <AuthGate><PageShell title="Collection backup">
-    <p className="vaultWelcomeCopy">Download your cards, binders, set checklists, want list and purchases/sales. Include photos for a portable copy you can restore later.</p>
-    <div className="buttonRow organizeNav"><Link className="btn ghost" href="/collection">Back to collection</Link><Link className="btn ghost" href="/account">Account settings</Link></div>
-    <p className="helperText">Complete backups include binder membership and transaction links to cards. Account credentials and profile settings are excluded. Existing records remain unchanged when you restore.</p>
+  return <AuthGate><PageShell title="Sync &amp; Backup Centre">
+    {user&&<SyncCentre key={user.id} uid={user.id} preview={preview} busy={!!activity} refreshCards={async()=>{
+      const uid=user.id;const latest=await loadCards();
+      if(owner.current===uid){setCards(latest);setLoadError("");}
+    }}/>}
+    <h2>File backups</h2>
+    <p className="helperText">Includes cards, Tim Horton counts and hidden settings, binders, set checklists, want list and transactions. Tim Horton photos, sales and custom lists stay in the tracker on this browser.</p>
     {loadError?<p className="workflowNotice" role="alert">{loadError} Refresh to try again.</p>:null}
     {error?<p className="workflowNotice" role="alert">{error}</p>:null}
     {status?<p className="workflowNotice" role="status">{status}</p>:null}
@@ -97,8 +116,12 @@ export default function BackupPage() {
       <section className="panel"><span className="vaultEyebrow">Bring your cards back</span><h2>Restore from file</h2><p className="helperText">Choose a ShadowFox backup or an earlier JSON collection export. The file is checked before anything is saved. Existing cards and quantities stay unchanged.</p><label className="label" htmlFor="collection-backup-file">Collection backup file</label><input className="input" id="collection-backup-file" type="file" accept=".json,application/json" disabled={loading||!!loadError||!!activity} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file&&!loading&&!activity)void preview(file);}}/><p className="helperText">Older exports with photo links restore card details only. Use a new backup with photos to recover the images.</p></section>
     </div>
     {activity?<div className="buttonRow"><button className="btn ghost" onClick={()=>{cancelled.current=true;if(activity!=='restore')controller.current?.abort();else setStatus('Stopping after the current card finishes…');}}>{activity==='restore'?'Stop after current card':'Cancel'}</button></div>:null}
-    {backup?<section className="panel backupReview"><h2 ref={reviewHeading} tabIndex={-1}>Review your backup</h2><p className="helperText backupFilename">{filename}{backup.exportedAt?` · Saved ${new Date(backup.exportedAt).toLocaleString()}`:''}</p>{backup.sections?<p className="helperText">Also included: {backup.sections.binders.length} binders, {backup.sections.memberships.length} binder memberships, {backup.sections.checklists.length} checklists, {backup.sections.wants.length} wanted cards and {backup.sections.transactions.length} purchase/sale records. Missing collection records will be added; repeated restores skip previously imported records.</p>:<p className="helperText">This older file contains card records only.</p>}<div className="backupCounts"><strong>{missing.length} to add</strong><span>{skipped} matching entries will be skipped</span></div><p className="helperText">New entries retain their saved quantities. Matching cards keep their current details, quantities and photos. New records and photos belong to your signed-in account.</p>{omitted?<p className="workflowNotice">{omitted} linked photos are not embedded in this file and cannot be recovered from it.</p>:null}
-      <ul className="backupCardList">{review.slice(0,30).map(entry=><li key={entry.restoreId}><div><strong>{entry.card.player||"Untitled card"}</strong><span>{[entry.card.year,entry.card.brand,entry.card.set,entry.card.cardNumber&&`#${entry.card.cardNumber}`,entry.card.parallel,entry.card.serialNumber].filter(Boolean).join(' · ')}</span></div><span>Qty {entry.card.quantity} · {entry.skip?'Keep existing':'Add'}</span></li>)}</ul>{review.length>30?<p className="helperText">Showing the first 30 of {review.length} entries. All entries have been checked.</p>:null}<button className="btn primary" disabled={!!activity||(!missing.length&&!backup.sections)} onClick={()=>void restore()}>{activity==='restore'?'Restoring…':backup.sections?'Restore complete backup':missing.length?`Restore ${missing.length} missing ${missing.length===1?'entry':'entries'}`:'All entries already in your collection'}</button>
+    {backup?<section className="panel backupReview"><h2 ref={reviewHeading} tabIndex={-1}>Review your backup</h2><p className="helperText backupFilename">{filename}{backup.exportedAt?` · Saved ${new Date(backup.exportedAt).toLocaleString()}`:''}</p>{backup.sections?<p className="helperText">Also included: {backup.sections.binders.length} binders, {backup.sections.memberships.length} binder memberships, {backup.sections.checklists.length} checklists, {backup.sections.wants.length} wanted cards and {backup.sections.transactions.length} purchase/sale records. Missing collection records will be added; repeated restores skip previously imported records.</p>:<p className="helperText">Card details only for the main collection.</p>}<div className="backupCounts"><strong>{missing.length} to add</strong><span>{skipped} matching entries will be skipped</span></div><p className="helperText">New entries retain their saved quantities. Matching cards keep their current details, quantities and photos. New records and photos belong to your signed-in account.</p>{omitted?<p className="workflowNotice">{omitted} linked photos are not embedded in this file and cannot be recovered from it.</p>:null}
+      {tims&&<div className="softPanel"><strong>Tim Horton Collections</strong>
+        <p>{tims.cards} missing card entries to add. Current quantities will be kept.</p>
+        {!!tims.settings&&<label className="checkRow"><input type="checkbox" checked={includeHidden} disabled={!!activity} onChange={e=>setIncludeHidden(e.target.checked)}/>Also restore {tims.settings} missing hide settings</label>}
+      </div>}
+      <ul className="backupCardList">{review.slice(0,30).map(entry=><li key={entry.restoreId}><div><strong>{entry.card.player||"Untitled card"}</strong><span>{[entry.card.year,entry.card.brand,entry.card.set,entry.card.cardNumber&&`#${entry.card.cardNumber}`,entry.card.parallel,entry.card.serialNumber].filter(Boolean).join(' · ')}</span></div><span>Qty {entry.card.quantity} · {entry.skip?'Keep existing':'Add'}</span></li>)}</ul>{review.length>30?<p className="helperText">Showing the first 30 of {review.length} entries. All entries have been checked.</p>:null}<button className="btn primary" disabled={!!activity||(!missing.length&&!backup.sections&&!tims?.cards&&!(includeHidden&&tims?.settings))} onClick={()=>void restore()}>{activity==='restore'?'Restoring…':backup.sections?'Restore complete backup':tims&&(tims.cards||(includeHidden&&tims.settings))?'Restore missing entries':missing.length?`Restore ${missing.length} missing ${missing.length===1?'entry':'entries'}`:'All entries already in your collection'}</button>
     </section>:null}
   </PageShell></AuthGate>;
 }
