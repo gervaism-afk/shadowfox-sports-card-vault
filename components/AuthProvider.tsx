@@ -29,11 +29,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session ?? null);
-      setLoading(false);
-    });
-
+    // INITIAL_SESSION and subsequent updates arrive through one subscription.
     const sub = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession ?? null);
       setLoading(false);
@@ -49,7 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signOut: async () => { if (supabase) await supabase.auth.signOut({ scope: "local" }); },
   }), [session, loading]);
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider key={session?.user.id ?? "guest"} value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

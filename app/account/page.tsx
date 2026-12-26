@@ -81,7 +81,7 @@ export default function AccountPage() {
     if (!user?.email || !supabase || busy) return;
     setBusy(true); setStatus("");
     try {
-      if (password.length < 6) throw new Error("Use at least 6 characters.");
+      if (password.length < 12) throw new Error("Use at least 12 characters.");
       if (password !== confirm) throw new Error("New passwords do not match.");
       const verified = await supabase.auth.signInWithPassword({ email: user.email, password: current });
       if (verified.error) throw new Error("Your current password is incorrect. Use Forgot Password if you need a reset.");
@@ -111,8 +111,9 @@ export default function AccountPage() {
     </section>
     <section className="panel"><h2>Change password</h2><form className="authForm" onSubmit={e => { e.preventDefault(); void changePassword(); }}>
       <label className="label" htmlFor={`${id}-current`}>Current password</label><PasswordInput className="input" id={`${id}-current`} autoComplete="current-password" required value={current} onChange={e => setCurrent(e.target.value)} />
-      <label className="label" htmlFor={`${id}-new`}>New password</label><PasswordInput className="input" id={`${id}-new`} autoComplete="new-password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} />
-      <label className="label" htmlFor={`${id}-confirm`}>Confirm new password</label><PasswordInput className="input" id={`${id}-confirm`} autoComplete="new-password" required minLength={6} value={confirm} onChange={e => setConfirm(e.target.value)} />
+      <label className="label" htmlFor={`${id}-new`}>New password</label><PasswordInput className="input" id={`${id}-new`} autoComplete="new-password" required minLength={12} value={password} onChange={e => setPassword(e.target.value)} />
+          <small>Use at least 12 characters.</small>
+      <label className="label" htmlFor={`${id}-confirm`}>Confirm new password</label><PasswordInput className="input" id={`${id}-confirm`} autoComplete="new-password" required minLength={12} value={confirm} onChange={e => setConfirm(e.target.value)} />
       <button className="btn primary" disabled={busy}>Update password</button>
     </form></section>
     <section className="panel"><h2>Your data and security</h2><p className="helperText">Export your cards from the collection page. Sign out everywhere if you used a shared or lost device. Existing access tokens can remain valid until they expire.</p><div className="buttonRow"><Link className="btn ghost" href="/collection">Collection &amp; export</Link><button className="btn ghost" disabled={busy} onClick={() => void signOutEverywhere()}>Sign out on all devices</button></div></section>

@@ -44,7 +44,7 @@ export default function LoginPanel() {
       const name = username.trim();
       if (!name) throw new Error("Username is required.");
       if (!email.trim()) throw new Error("Email is required.");
-      if (password.length < 6) throw new Error("Password must be at least 6 characters.");
+      if (password.length < 12) throw new Error("Password must be at least 12 characters.");
 
       setRememberSession(remember);
       const { data, error } = await supabase.auth.signUp({
@@ -109,7 +109,8 @@ export default function LoginPanel() {
           <label className="label" htmlFor={`${id}-email`}>Email</label>
           <input id={`${id}-email`} className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
           <label className="label" htmlFor={`${id}-password`}>Password</label>
-          <PasswordInput id={`${id}-password`} className="input" autoComplete="new-password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
+          <PasswordInput id={`${id}-password`} className="input" autoComplete="new-password" required minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 12 characters" />
+          <small>Use at least 12 characters.</small>
           <label className="checkRow"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} /><span>Remember me on this device</span></label>
           <button type="submit" className="btn primary" disabled={busy}>Create Account</button>
         </form>

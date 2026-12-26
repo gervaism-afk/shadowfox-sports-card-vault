@@ -1,4 +1,5 @@
 "use client";
+import CardPhoto from "@/components/CardPhoto";
 import { useEffect, useRef, useState } from "react";
 import { usePhotoCrop } from "./usePhotoCrop";
 import { prepareCardImage } from "@/lib/images";
@@ -32,7 +33,7 @@ export default function ImagePicker({ label, image, onChange }: { label: string;
         }}
       /></label>{image ? <button type="button" className="btn ghost" disabled={busy} onClick={() => onChange("")}>Remove {label.toLowerCase()}</button> : null}</div>
       {busy || error ? <p role="status" className="helperText">{busy ? "Preparing photo…" : error}</p> : null}
-      <div className="previewCard cardFrame">{image ? <img src={image} alt={label} /> : <span>No image selected</span>}</div>
+      <div className="previewCard cardFrame">{image ? <CardPhoto src={image} alt={label} /> : <span>No image selected</span>}</div>
     </div>
   );
 }

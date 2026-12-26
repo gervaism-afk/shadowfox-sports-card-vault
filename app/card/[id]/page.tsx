@@ -1,5 +1,8 @@
 "use client";
 
+import { useAuth } from "@/components/AuthProvider";
+import { readCardPhoto } from "@/lib/card-photo";
+import CardPhoto from "@/components/CardPhoto";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
@@ -16,6 +19,7 @@ import { prepareCardImage } from "@/lib/images";
 import { duplicateKey, ebayActiveUrl, ebaySoldUrl } from "@/lib/matching";
 
 export default function CardDetailPage() {
+  const {user}=useAuth();
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { chooseCrop, cropDialog } = usePhotoCrop();
@@ -71,9 +75,7 @@ export default function CardDetailPage() {
     const task = ++photoTask.current;
     setBusy(true); setStatus("Opening photo for cropping…");
     try {
-      const response = await fetch(source, {credentials: "omit", signal: AbortSignal.timeout(15000)});
-      if (!response.ok) throw new Error("Could not open this photo. Try again or upload it from your device.");
-      const blob = await response.blob();
+      const blob=await readCardPhoto(source,user?.id||"",AbortSignal.timeout(15000));
       const prepared = await prepareCardImage(new File([blob], "card-photo", {type: blob.type}));
       if (task !== photoTask.current) return;
       const cropped = await chooseCrop(prepared, `${nextSide} photo`);
@@ -119,7 +121,7 @@ export default function CardDetailPage() {
 
         {!editing ? <div className="detailLayout">
           <section className="panel workflowPanel">
-            <div className="detailImageStage">{image ? <img src={image} alt={`${side === "front" ? "Front" : "Back"} of ${card.player || "card"}`} /> : <span>No {side} image added</span>}</div>
+            <div className="detailImageStage">{image ? <CardPhoto src={image} alt={`${side === "front" ? "Front" : "Back"} of ${card.player || "card"}`} /> : <span>No {side} image added</span>}</div>
             <div className="detailImageSwitch" aria-label="Card photos"><button className={side === "front" ? "isActive" : ""} aria-pressed={side === "front"} onClick={() => setSide("front")}>Front</button><button className={side === "back" ? "isActive" : ""} aria-pressed={side === "back"} onClick={() => setSide("back")}>Back</button></div>
 
           </section>
@@ -153,7 +155,7 @@ export default function CardDetailPage() {
             <p className="helperText">Crop your existing photo, take a new one, or choose one from your device. Save Changes keeps your edits; Cancel restores the saved card.</p>
             <div className="photoEditorGrid">{(["front", "back"] as const).map(photoSide => {
               const key = photoSide === "front" ? "frontImage" : "backImage";
-              return <section className="photoEditorSide" key={photoSide}><h3>{photoSide === "front" ? "Front" : "Back"}</h3><div className="photoEditorPreview">{card[key] ? <img src={card[key]} alt={`${photoSide} preview of ${card.player}`}/> : <span>No {photoSide} photo</span>}</div><div className="buttonRow"><label className="btn primary">Take photo<input className="uploadInput" aria-label={`Take ${photoSide} photo`} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void replacePhoto(file, photoSide); }}/></label><label className="btn ghost">Upload<input className="uploadInput" aria-label={`Replace ${photoSide} image`} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void replacePhoto(file, photoSide); }}/></label>{card[key] ? <button type="button" className="btn ghost" onClick={() => void cropExistingPhoto(photoSide)}>Crop {photoSide} photo</button> : null}{card[key] ? <button className="btn ghost" onClick={() => setCard(previous => previous ? {...previous, [key]: ""} : previous)}>Remove {photoSide} photo</button> : null}</div></section>;
+              return <section className="photoEditorSide" key={photoSide}><h3>{photoSide === "front" ? "Front" : "Back"}</h3><div className="photoEditorPreview">{card[key] ? <CardPhoto src={card[key]} alt={`${photoSide} preview of ${card.player}`}/> : <span>No {photoSide} photo</span>}</div><div className="buttonRow"><label className="btn primary">Take photo<input className="uploadInput" aria-label={`Take ${photoSide} photo`} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void replacePhoto(file, photoSide); }}/></label><label className="btn ghost">Upload<input className="uploadInput" aria-label={`Replace ${photoSide} image`} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void replacePhoto(file, photoSide); }}/></label>{card[key] ? <button type="button" className="btn ghost" onClick={() => void cropExistingPhoto(photoSide)}>Crop {photoSide} photo</button> : null}{card[key] ? <button className="btn ghost" onClick={() => setCard(previous => previous ? {...previous, [key]: ""} : previous)}>Remove {photoSide} photo</button> : null}</div></section>;
             })}</div>
           </fieldset>
           <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }}><CardForm value={card} onChange={setCard} showImageFields={false} collapsibleExtras /></fieldset>

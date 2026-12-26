@@ -328,7 +328,7 @@ test('gallery filters and card display preserve edits, cancel, and saved values 
   const image = await cardImage(page);
   const hockey = row({ player: 'Gallery Hockey', front_image_url: front, grading_company: 'PSA', grade: '9', rookie: true, estimated_value_cad: 40 });
   const backend = await fixture(page, [hockey, row({ player: 'Gallery Baseball', sport: 'Baseball' }), row({ player: 'Another Hockey' })]);
-  await page.route(front, route => route.fulfill({ contentType: 'image/png', body: image.buffer }));
+  await page.route(front.replace('/public/','/'), route => route.fulfill({headers:{'access-control-allow-origin':'*','access-control-allow-headers':'authorization,apikey,x-client-info,x-supabase-api-version,content-type,cache-control,pragma'},contentType:'image/png', body: image.buffer }));
   await page.goto('/collection');
   await expect(page.locator('.vaultCollectionCard')).toHaveCount(3);
   await expect(page.locator('.vaultCardWell img')).toHaveCSS('object-fit', 'contain');
@@ -912,14 +912,14 @@ test('settings change actual card sizes, remember the choice, and apply across g
 
 test('existing front and back photos can be cropped in edit without replacement and only persist on save',async({page})=>{
  const saved=row({player:'Existing crop card'});const backend=await fixture(page,[saved]);await page.goto(`/card/${saved.id}`);
- const image=await cardImage(page);const url='http://127.0.0.1:54321/storage/v1/object/public/card-images/existing.jpg';
- await page.route(url,route=>route.fulfill({contentType:'image/png',body:image.buffer}));
+ const image=await cardImage(page);const url='http://127.0.0.1:54321/storage/v1/object/public/card-images/'+userId+'/front/existing.jpg';
+ await page.route(url.replace('/public/','/'), route => route.fulfill({headers:{'access-control-allow-origin':'*','access-control-allow-headers':'authorization,apikey,x-client-info,x-supabase-api-version,content-type,cache-control,pragma'},contentType:'image/png',body:image.buffer}));
  backend.rows[0].front_image_url=url;backend.rows[0].back_image_url=url;await page.reload();
  await page.getByRole('button',{name:'Edit card',exact:true}).click();
  await page.getByRole('button',{name:'Crop front photo',exact:true}).click();await expect(page.getByRole('dialog',{name:'Crop front photo',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Cancel photo crop',exact:true}).click();await expect(page.locator('.photoEditorSide').first().locator('img')).toHaveAttribute('src',url);
+ await page.getByRole('button',{name:'Cancel photo crop',exact:true}).click();await expect(page.locator('.photoEditorSide').first().locator('img')).toHaveAttribute('src',/^blob:/);
  await page.getByRole('button',{name:'Crop front photo',exact:true}).click();await page.getByRole('button',{name:'Use cropped photo',exact:true}).click();await expect(page.locator('.photoEditorSide').first().locator('img')).toHaveAttribute('src',/^data:image/);expect(backend.rows[0].front_image_url).toBe(url);
- await page.getByRole('button',{name:'Cancel',exact:true}).click();await page.getByRole('button',{name:'Edit card',exact:true}).click();await expect(page.locator('.photoEditorSide').first().locator('img')).toHaveAttribute('src',url);
+ await page.getByRole('button',{name:'Cancel',exact:true}).click();await page.getByRole('button',{name:'Edit card',exact:true}).click();await expect(page.locator('.photoEditorSide').first().locator('img')).toHaveAttribute('src',/^blob:/);
  await page.getByRole('button',{name:'Crop back photo',exact:true}).click();await expect(page.getByRole('dialog',{name:'Crop back photo',exact:true})).toBeVisible();await page.getByRole('button',{name:'Use cropped photo',exact:true}).click();await expect(page.locator('.photoEditorSide').last().locator('img')).toHaveAttribute('src',/^data:image/);
  await page.getByRole('button',{name:'Save Changes',exact:true}).click();await expect(page.getByRole('button',{name:'Edit card',exact:true})).toBeVisible();expect(backend.rows[0].front_image_url).toBe(url);expect(backend.rows[0].back_image_url).not.toBe(url);
 });

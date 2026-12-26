@@ -1,4 +1,5 @@
-import { imageObjectPath, IMAGE_TYPES, MAX_IMAGE_BYTES } from './images';
+import { readCardPhoto } from "./card-photo";
+import { imageObjectPath } from './images';
 import { collectionBackup, parseCollectionBackup, MAX_BACKUP_BYTES, MAX_BACKUP_CARDS } from './collection-backup';
 import type { BackupSections } from './backup-sections';
 import type { CardRecord } from './types';
@@ -17,8 +18,7 @@ export async function downloadCollectionBackup(cards: CardRecord[], ownerId: str
     if(photos) for(const side of ['frontImage','backImage'] as const) {
       const url=card[side];if(!url)continue;
       if(!imageObjectPath(url,ownerId,projectUrl) && !isCommonsImageUrl(url)) throw new Error(`Could not include a photo for ${card.player}. Download without photos or replace the photo and retry.`);
-      const response=await fetch(url,{signal,cache:'no-store'});if(!response.ok)throw new Error(`Could not download a photo for ${card.player}. Try again, or turn off photos.`);
-      const blob=await response.blob();if(!IMAGE_TYPES.includes(blob.type)||blob.size>MAX_IMAGE_BYTES)throw new Error(`Unsupported photo for ${card.player}. Download without photos or replace it.`);
+      const blob=await readCardPhoto(url,ownerId,signal);
       next[side]=await dataUrl(blob);
     }
     bytes+=new TextEncoder().encode(JSON.stringify(next)).byteLength;

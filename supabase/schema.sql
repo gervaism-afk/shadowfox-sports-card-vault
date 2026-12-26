@@ -60,7 +60,7 @@ drop policy if exists "users delete own cards" on public.cards;
 create policy "users delete own cards" on public.cards for delete using (auth.uid() = user_id);
 
 insert into storage.buckets (id, name, public)
-values ('card-images', 'card-images', true)
+values ('card-images', 'card-images', false)
 on conflict (id) do nothing;
 
 drop policy if exists "users read own card images" on storage.objects;

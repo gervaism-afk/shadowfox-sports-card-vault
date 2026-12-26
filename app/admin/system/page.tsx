@@ -69,7 +69,7 @@ export default function SystemStatus() {
             </p>
             <p className="helperText">
               {data.storage.public
-                ? "Images use public URLs. Collection records remain private."
+                ? "Warning: Anyone with a card photo link can view it."
                 : "Bucket is private or could not be checked."}
             </p>
           </section>

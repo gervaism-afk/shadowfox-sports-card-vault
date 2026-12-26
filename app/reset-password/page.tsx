@@ -17,7 +17,7 @@ export default function ResetPasswordPage() {
     try {
       setBusy(true);
       setStatus("Updating password…");
-      if (password.length < 6) throw new Error("Password must be at least 6 characters.");
+      if (password.length < 12) throw new Error("Password must be at least 12 characters.");
       if (password !== confirm) throw new Error("Passwords do not match.");
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
@@ -39,9 +39,10 @@ export default function ResetPasswordPage() {
         </div>
         <form className="authForm" onSubmit={(event) => { event.preventDefault(); void handleUpdatePassword(); }}>
           <label className="label" htmlFor={`${id}-password`}>New Password</label>
-          <PasswordInput id={`${id}-password`} className="input" autoComplete="new-password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
+          <PasswordInput id={`${id}-password`} className="input" autoComplete="new-password" minLength={12} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 12 characters" />
+          <small>Use at least 12 characters.</small>
           <label className="label" htmlFor={`${id}-confirm`}>Confirm New Password</label>
-          <PasswordInput id={`${id}-confirm`} className="input" autoComplete="new-password" minLength={6} required value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Re-enter password" />
+          <PasswordInput id={`${id}-confirm`} className="input" autoComplete="new-password" minLength={12} required value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Re-enter password" />
           <button className="btn primary" type="submit" disabled={busy}>Update Password</button>
         </form>
         {status ? <div className="helperText" role="status" style={{ marginTop: 12 }}>{status}</div> : null}

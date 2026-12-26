@@ -12,7 +12,7 @@ await db.exec(`
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
   $$;
-  create table storage.buckets (id text primary key, name text, public boolean);
+  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
   create table storage.objects (id uuid default gen_random_uuid(), bucket_id text, name text);
   alter table storage.objects enable row level security;
   create function storage.foldername(text) returns text[] language sql as $$ select string_to_array($1, '/') $$;
@@ -331,4 +331,24 @@ assert.deepEqual((await db.query("select entries from tims_inventory")).rows[0].
 await db.exec("reset role; update card_history set happened_at=now()-interval '31 days';select vault_internal.expire_cards()");
 assert.equal((await db.query('select * from card_history')).rows.length,0);
 console.log('PASS owner-only history, guarded undo, photo and link recovery, Tim Horton changes and expiry');
+await db.exec(await readFile(new URL('../supabase/migrations/20261226035314_launch_access_controls.sql',import.meta.url),'utf8'));
+await db.exec(await readFile(new URL('../supabase/migrations/20261226035322_private_card_photos.sql',import.meta.url),'utf8'));
+assert.equal((await db.query("select public from storage.buckets where id='card-images'")).rows[0].public,false);
+assert.equal((await db.query("select has_table_privilege('anon','cards','select') as allowed")).rows[0].allowed,false);
+for(const fn of ['is_admin(uuid)','admin_dashboard()','admin_users_overview()']){
+  assert.equal((await db.query("select has_function_privilege('authenticated',$1,'execute') as allowed",[fn])).rows[0].allowed,false);
+}
+await db.exec("grant select,insert,update,delete on storage.objects to authenticated");
+await asUser(a);
+const addPhoto="insert into storage.objects(bucket_id,name) values ('card-images','"+a+"/front/example.png')";
+await db.exec(addPhoto);
+const photos=async()=> (await db.query("select name from storage.objects")).rows;
+assert.equal((await photos()).length,1);
+await asUser(b);
+assert.deepEqual(await photos(),[]);
+await assert.rejects(db.exec(addPhoto),/row-level security/);
+await db.exec("update storage.objects set name='other'; delete from storage.objects");
+await asUser(a);
+assert.deepEqual(await photos(),[{name:a+'/front/example.png'}]);
+console.log('PASS private photo isolation, anonymous card grants and admin permissions');
 await db.close();

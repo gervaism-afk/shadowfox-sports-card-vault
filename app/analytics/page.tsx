@@ -1,5 +1,6 @@
 "use client";
 
+import CardPhoto from "@/components/CardPhoto";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
@@ -72,7 +73,7 @@ export default function AnalyticsPage() {
       <section className="analyticsHighlights" aria-label="Card attributes"><div><strong>{gradedQty}</strong><span>Graded</span></div><div><strong>{rookieQty}</strong><span>Rookies</span></div><div><strong>{autoQty}</strong><span>Autographs</span></div><div><strong>{relicQty}</strong><span>Relic / Patch</span></div></section>
       <div className="analyticsBand"><section className="chartPanel"><h2>{content.sectionSport}</h2><BarList items={sportCounts} /></section><section className="chartPanel"><h2>{content.sectionPlayers}</h2><BarList items={playerCounts} /></section></div>
       <div className="analyticsBand"><section className="chartPanel"><h2>{content.sectionBrand}</h2><BarList items={brandValues} currency /></section><section className="chartPanel"><h2>{content.sectionTeam}</h2><BarList items={teamValues} currency /></section></div>
-      <div className="analyticsBand"><section className="chartPanel"><h2>{content.sectionYear}</h2><BarList items={yearCounts} /></section><section className="chartPanel"><h2>{content.sectionTopCards}</h2><div className="analyticsCardList">{topCards.map((c) => <Link className="analyticsCardItem" href={`/card/${c.id}`} key={c.id}><div className="analyticsThumb">{c.frontImage ? <img src={c.frontImage} alt={`${c.player || "Card"} front`} /> : <span>No photo</span>}</div><div><strong>{c.player || "Untitled Card"}</strong><p className="helperText">{[c.year, c.brand, c.set, c.cardNumber ? `#${c.cardNumber}` : ""].filter(Boolean).join(" · ")}</p><p className="helperText">Qty {c.quantity} · ${Number(c.estimatedValueCad || 0).toFixed(2)} each</p></div><span className="analyticsCardValue">${recordTotal(c).toFixed(2)}<small>CAD total</small></span></Link>)}</div></section></div>
+      <div className="analyticsBand"><section className="chartPanel"><h2>{content.sectionYear}</h2><BarList items={yearCounts} /></section><section className="chartPanel"><h2>{content.sectionTopCards}</h2><div className="analyticsCardList">{topCards.map((c) => <Link className="analyticsCardItem" href={`/card/${c.id}`} key={c.id}><div className="analyticsThumb">{c.frontImage ? <CardPhoto src={c.frontImage} alt={`${c.player || "Card"} front`} /> : <span>No photo</span>}</div><div><strong>{c.player || "Untitled Card"}</strong><p className="helperText">{[c.year, c.brand, c.set, c.cardNumber ? `#${c.cardNumber}` : ""].filter(Boolean).join(" · ")}</p><p className="helperText">Qty {c.quantity} · ${Number(c.estimatedValueCad || 0).toFixed(2)} each</p></div><span className="analyticsCardValue">${recordTotal(c).toFixed(2)}<small>CAD total</small></span></Link>)}</div></section></div>
     </>}
   </PageShell></AuthGate>;
 }
