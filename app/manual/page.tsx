@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
+import { disconnected, enqueue } from "@/lib/offline-cards";
 import { useRouter } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import AuthGate from "@/components/AuthGate";
@@ -10,6 +12,7 @@ import { findDuplicate, increaseQuantity, saveCard } from "@/lib/storage";
 import type { CardRecord } from "@/lib/types";
 
 export default function ManualPage() {
+  const {user}=useAuth();
   const router = useRouter();
   const [card, setCard] = useState<CardRecord>(emptyCard);
   const [content, setContent] = useState(PAGE_CONTENT_DEFAULTS.manual);
@@ -24,16 +27,30 @@ export default function ManualPage() {
     setBusy(true); setStatus("");
     try {
       if (!card.player.trim()) throw new Error("Enter the player's name.");
+      if (!navigator.onLine) throw Error("Reconnect to increase an existing card’s quantity.");
       if (addQuantity && duplicate) await increaseQuantity(duplicate.id, card.quantity);
       else {
         if (!separate) {
           const match = await findDuplicate(card);
           if (match) { setDuplicate(match); return; }
         }
-        await saveCard(card);
+        if(!user)throw Error("Please sign in.");
+        await saveCard(card,{expectedUserId:user.id,insertOnly:true});
       }
       router.push("/collection");
-    } catch (error: any) { setStatus(error.message || "Could not save card."); }
+    } catch (error: any) {
+      if (!addQuantity && user && card.player.trim() && disconnected(error)) {
+        try {
+          await enqueue(user.id, card);
+          setCard(emptyCard()); setDuplicate(null);
+          
+          setStatus("Saved on this device. You can add another card.");
+          window.scrollTo({top:0});
+        } catch (localError) {
+          setStatus(localError instanceof Error ? localError.message : "Device storage unavailable. Keep this page open.");
+        }
+      } else setStatus(error.message || "Could not save card.");
+    }
     finally { setBusy(false); }
   }
   return <AuthGate><PageShell>

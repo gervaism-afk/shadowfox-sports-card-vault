@@ -17,6 +17,15 @@ const cad = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" 
 
 export default function HomePage() {
   const { user, loading } = useAuth();
+  const [refresh, setRefresh]=useState(0);
+  useEffect(()=>{
+    function reload(){setRefresh(n=>n+1);}
+    function storage(event:StorageEvent){if(event.key==="shadowfox-upload-event")reload();}
+    window.addEventListener("vault-uploaded",reload);
+    window.addEventListener("storage",storage);
+    window.addEventListener("online",reload);
+    return ()=>{window.removeEventListener("vault-uploaded",reload);window.removeEventListener("storage",storage);window.removeEventListener("online",reload);};
+  },[]);
   const [cards, setCards] = useState<CardRecord[]>([]);
   const [error, setError] = useState("");
   const [cardsLoading, setCardsLoading] = useState(true);
@@ -39,7 +48,7 @@ export default function HomePage() {
         .finally(() => { if (active) setCardsLoading(false); });
     }
     return () => { active = false; };
-  }, [user?.id]);
+  }, [user?.id,refresh]);
 
   const recentCards = useMemo(() => sortCards(cards, "newest").slice(0, 6), [cards]);
   const valuedEntries = cards.filter((card) => Number(card.estimatedValueCad) > 0).length;

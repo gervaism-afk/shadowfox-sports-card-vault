@@ -23,6 +23,15 @@ const cad = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" 
 
 export default function CollectionPage() {
   const { user } = useAuth();
+  const [refresh, setRefresh]=useState(0);
+  useEffect(()=>{
+    function reload(){setRefresh(n=>n+1);}
+    function storage(event:StorageEvent){if(event.key==="shadowfox-upload-event")reload();}
+    window.addEventListener("vault-uploaded",reload);
+    window.addEventListener("storage",storage);
+    window.addEventListener("online",reload);
+    return ()=>{window.removeEventListener("vault-uploaded",reload);window.removeEventListener("storage",storage);window.removeEventListener("online",reload);};
+  },[]);
   const [cards, setCards] = useState<CardRecord[]>([]);
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [valueFilter, setValueFilter] = useState("all");
@@ -43,7 +52,7 @@ export default function CollectionPage() {
         .finally(() => { if (active) setCardsLoading(false); });
     }
     return () => { active = false; };
-  }, [user?.id]);
+  }, [user?.id,refresh]);
   useEffect(() => {
     fetch("/api/content/collection", { cache: "no-store" })
       .then((r) => r.json())

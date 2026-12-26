@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import AppHeader, { isVaultRouteActive } from "@/components/AppHeader";
 import { useAuth } from "@/components/AuthProvider";
 import { useCardSize } from "@/lib/preferences/card-size";
+import OfflineCards from "./OfflineCards";
 import VaultIcon from "@/components/VaultIcon";
 
 const sidebarLinks = [
@@ -40,6 +41,7 @@ export default function PageShell({ title, children }: { title?: string; childre
         </aside> : null}
         <main className="appMain" id="main-content" tabIndex={-1}>
           <div className="container vaultContent">
+            {user && <OfflineCards key={user.id} owner={user.id}/>}
             {title ? <h1 className="pageTitle">{title}</h1> : null}
             {children}
           </div>

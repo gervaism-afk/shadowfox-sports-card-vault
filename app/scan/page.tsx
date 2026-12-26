@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
+import { disconnected, enqueue } from "@/lib/offline-cards";
 import { useRouter } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import AuthGate from "@/components/AuthGate";
@@ -39,6 +41,7 @@ export default function ScanPage() {
   }, [scanning]);
   const running = useRef(false);
   const controller = useRef<AbortController | null>(null);
+  const {user}=useAuth();
   const router = useRouter();
   useEffect(() => () => { controller.current?.abort(); }, []);
 
@@ -63,6 +66,7 @@ export default function ScanPage() {
 
   async function rescan() {
     if (running.current || !card.frontImage) return;
+    if(!navigator.onLine){setStatus("Photos are ready. Enter card details manually while offline.");return;}
     running.current = true; setBusy(true);
     const task = new AbortController(); controller.current = task;
     setScanning(true);
@@ -127,13 +131,15 @@ export default function ScanPage() {
     running.current = true; setBusy(true);
     try {
       if (!card.player.trim()) throw new Error("Enter the player's name before saving.");
+      if (!navigator.onLine) throw Error("Reconnect to increase an existing card’s quantity.");
       if (addQuantity && duplicate) await increaseQuantity(duplicate.id, card.quantity);
       else {
         if (!duplicate) {
           const match = await findDuplicate(card);
           if (match) { setDuplicate(match); setStatus("A matching card is already in your vault. Save separately or add its quantity."); return; }
         }
-        await saveCard(card);
+        if(!user)throw Error("Please sign in.");
+        await saveCard(card,{expectedUserId:user.id,insertOnly:true});
       }
       if (batchMode) {
         setSavedCount(count => count + 1);
@@ -141,7 +147,19 @@ export default function ScanPage() {
         setStatus("Card saved. Add the next front photo.");
         document.getElementById("card-photos")?.scrollIntoView({behavior:"smooth",block:"start"});
       } else router.push("/collection");
-    } catch (error: any) { setStatus(error.message || "Could not save card."); }
+    } catch (error: any) {
+      if (!addQuantity && user && card.player.trim() && disconnected(error)) {
+        try {
+          await enqueue(user.id, card);
+          setCard(emptyCard()); setDuplicate(null);
+          setReviewFields([]);setAiWarnings([]);setOcrText("");setConfidence(null);
+          setStatus("Saved on this device. You can add another card.");
+          window.scrollTo({top:0});
+        } catch (localError) {
+          setStatus(localError instanceof Error ? localError.message : "Device storage unavailable. Keep this page open.");
+        }
+      } else setStatus(error.message || "Could not save card.");
+    }
     finally { running.current = false; setBusy(false); }
   }
 

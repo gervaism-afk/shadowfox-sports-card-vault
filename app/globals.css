@@ -1040,3 +1040,9 @@ summary::marker { color: var(--accent); }
   .vaultAppShell :is(.organizeNav,.workflowPageHeader) > a:is([href="/collection"],[href="/want-list"],[href="/binders"],[href="/transactions"],[href="/analytics"]) { display: none; }
   .vaultAppShell .organizeNav:not(:has(button, a[href="/account"],details)) { margin: 0; padding: 0; }
 }
+
+.vaultAppShell .offlineCards {display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:14px}
+.offlineCards div {flex:1 1 230px}
+.offlineCards p {margin:4px 0 0;color:var(--muted)}
+.offlineCards a,.offlineCards strong {color:var(--accent)}
+.offlineCards a {text-decoration:underline;text-underline-offset:3px}

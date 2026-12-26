@@ -986,3 +986,41 @@ test('Sync Centre confirms device acknowledgements and safely recovers missing e
   await page.setViewportSize({width:375,height:810});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
+
+test('offline manual cards survive navigation and upload once on reconnect',async({page,context})=>{
+  const db=await fixture(page);
+  await page.goto('/manual');
+  const player=page.getByLabel('Player',{exact:true});
+  await player.fill('First Offline');
+  await context.setOffline(true);
+  await page.getByRole('button',{name:'Save Card',exact:true}).click();
+  await expect(page.getByText(/1 entry saved on this device/)).toBeVisible();
+  await expect(player).toHaveValue('');
+  await player.fill('Second Offline');
+  await page.getByRole('button',{name:'Save Card',exact:true}).click();
+  await expect(page.getByText(/2 entries saved on this device/)).toBeVisible();
+  expect(db.rows).toHaveLength(0);
+  await context.setOffline(false);
+  await expect.poll(()=>db.rows.length).toBe(2);
+  await expect(page.getByText('Offline cards synced.')).toBeVisible();
+  await page.reload();
+  await expect(player).toBeVisible();
+  await context.setOffline(true);
+  await context.setOffline(false);
+  await page.goto('/collection');
+  await expect(page.locator('.vaultCollectionCard')).toHaveCount(2);
+  expect(db.rows.map(c=>c.player).sort()).toEqual(['First Offline','Second Offline']);
+});
+test('a lost save response never inserts a second copy',async({page})=>{
+  const db=await fixture(page);
+  await page.route('**/rest/v1/cards?*',async route=>{
+    if(route.request().method()!=='POST')return route.fallback();
+    db.rows.push(route.request().postDataJSON());
+    return route.abort('failed');
+  });
+  await page.goto('/manual');
+  await page.getByLabel('Player',{exact:true}).fill('Saved Already');
+  await page.getByRole('button',{name:'Save Card',exact:true}).click();
+  await expect(page.getByText('Offline cards synced.')).toBeVisible();
+  expect(db.rows).toHaveLength(1);
+});

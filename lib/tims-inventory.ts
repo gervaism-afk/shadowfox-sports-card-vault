@@ -34,6 +34,15 @@ async function run(account: string, request: Request) {
 export function bindInventory(account: string, port: MessagePort, report?: (state:SyncState|"unreported")=>void) {
   let previous="", last=0;
   port.onmessage = async ({ data }) => {
+    if(data?.action==="queue"||data?.action==="device"){
+      try{
+        const key="vault-tims-pending-"+account;
+        if(data.state==="synced")localStorage.removeItem(key);
+        else localStorage.setItem(key,data.state==="conflict"?"conflict":"pending");
+        window.dispatchEvent(new Event("vault-tims-state"));
+      }catch{}
+      if(data.action==="queue")return;
+    }
     if(data?.action==="device" && ["synced","pending","conflict"].includes(data.state)){
       const key=data.state+":"+data.revision;
       if(!report && key===previous && Date.now()-last<45000)return;
