@@ -14,10 +14,9 @@ test('Tim Hortons is a private sidebar section with a mobile menu entry', async 
   const frame = page.getByTitle('Tim Hortons hockey card tracker');
   await expect(frame).toBeVisible();
   await expect(frame).toHaveAttribute('src', /^https:\/\/shadowfox-tims-tracker\.vercel\.app\/\?accountSync=1&vault=[a-f0-9]{64}$/);
-  await expect(page.getByLabel('Vault sidebar').getByRole('link',{name:'Tim Hortons'})).toHaveAttribute('aria-current','page');
+  await expect(page.getByLabel('Vault sidebar').getByRole('link',{name:'Tim Horton Collections'})).toHaveAttribute('aria-current','page');
   await page.setViewportSize({width:375,height:820});
-  await page.getByRole('button',{name:'Account menu'}).click();
-  await expect(page.locator('#account-dropdown a[href="/tim-hortons"]')).toBeVisible();
+  await expect(page.getByLabel('Mobile navigation').getByRole('link',{name:'Tim Horton Collections'})).toBeVisible();
 });
 const user = { id: userId, email: 'collector@example.test', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} };
 function row(patch: Record<string, unknown> = {}) {
@@ -349,7 +348,7 @@ test('gallery filters and card display preserve edits, cancel, and saved values 
     await page.setViewportSize({ width, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (width <= 900) await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
-    else await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+    else await expect(page.getByRole('navigation', { name: 'Vault navigation' })).toBeVisible();
     if (width === 1280) await page.screenshot({ path: '/tmp/shadowfox-redesign-collection-desktop.png', fullPage: true });
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -930,4 +929,16 @@ test('AI service outages use both photos and distinguish read details from actua
  await expect(page.getByRole('region',{name:'Scan fields to review'})).toContainText('1 detail could not be read');
  await expect(page.getByRole('region',{name:'Scan fields to review'})).toContainText('SetText recognition could not read');
  await expect(page.getByRole('region',{name:'Scan fields to review'})).toContainText('Card numberRead from the photo');
+});
+
+test('overview and collection fit phone and desktop widths',async({page})=>{
+  await fixture(page,['Gretzky','Roy','Crosby','Price','McDavid','Suzuki'].map(player=>row({player,estimated_value_cad:55})));
+  for(const url of ['collection','vault']){
+    await page.goto('/'+url);
+    await page.locator('.vaultCollectionCard').first().waitFor();
+    for(const width of [1290,375]){
+      await page.setViewportSize({width,height:800});
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
 });

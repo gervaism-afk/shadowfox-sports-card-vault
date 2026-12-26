@@ -69,18 +69,18 @@ export default function HomePage() {
 
   return (
     <PageShell>
-      <section className="vaultWelcome">
-        <div><div className="vaultEyebrow">A place for everything you collect</div><h1 className="vaultDisplayTitle">Your cards.<br /><em>Your story.</em></h1><p className="vaultWelcomeCopy">{content.heroSubtitle}</p></div>
-        {!cardsLoading && !error ? <div className="vaultWelcomeStats" aria-label="Vault totals"><div className="vaultStat"><strong className="kpiValue">{totalCards(cards)}</strong><span>Total cards</span></div><div className="vaultStat"><strong>{uniqueCards(cards)}</strong><span>Unique cards</span></div></div> : null}
-      </section>
+      <h1 className="pageTitle">Overview</h1>
       {error ? <section className="panel" role="alert">{error}</section> : null}
-      <div className="vaultDashboardActions">
-        <Link className="vaultActionLink" href="/scan"><VaultIcon name="scan" size={22} /><div><strong>{content.feature1Title}</strong><span>{content.feature1Text}</span></div><VaultIcon name="arrow" size={18} /></Link>
-        <Link className="vaultActionLink" href="/analytics"><VaultIcon name="chart" size={22} /><div><strong>{content.feature2Title}</strong><span>{valuedEntries ? `${cad.format(totalValue(cards))} CAD in saved estimates · ${valuedEntries} of ${cards.length} entries valued` : "No estimates yet. Add confirmed prices to track your vault."}</span></div><VaultIcon name="arrow" size={18} /></Link>
-      </div>
-      <div className="vaultSectionHeading"><div><h2>Recently added</h2><p className="vaultResultsLabel">Your latest additions, all in one place.</p></div><Link className="vaultTextLink" href="/collection">View all <VaultIcon name="arrow" size={16} /></Link></div>
+      {!cardsLoading && !error && <section className="overviewNumbers" aria-label="Vault totals">
+        <div><span><VaultIcon name="stack" size={17} />Total cards</span><strong className="kpiValue">{totalCards(cards)}</strong></div>
+        <div><span><VaultIcon name="grid" size={17} />Unique cards</span><strong>{uniqueCards(cards)}</strong></div>
+        <Link href="/analytics"><span><VaultIcon name="trend" size={17} />Saved estimates (CAD) <VaultIcon name="arrow" size={15} /></span>
+          <strong>{valuedEntries ? cad.format(totalValue(cards)) : "—"}</strong>
+          <small>{valuedEntries} of {cards.length} entries valued</small>
+        </Link>
+      </section>}
+      <div className="vaultSectionHeading"><h2>Recently added</h2><Link className="vaultTextLink" href="/collection">View all <VaultIcon name="arrow" size={16} /></Link></div>
       {!error && (cardsLoading ? <section className="panel" role="status">Loading your cards…</section> : recentCards.length ? <CollectionGrid cards={recentCards} /> : <section className="vaultEmptyState"><VaultIcon name="binder" size={34} /><h2>Your collection starts here.</h2><p>Scan a card or enter the details yourself. Every card has a place.</p><div className="buttonRow"><Link className="btn primary" href="/scan"><VaultIcon name="scan" size={18} />Scan a card</Link><Link className="btn secondary" href="/manual">Add manually</Link></div></section>)}
-      <footer className="vaultGalleryFooter"><span>{content.feature3Text}</span><Link href="/collection">{content.feature3Title} <VaultIcon name="arrow" size={14} /></Link></footer>
     </PageShell>
   );
 }

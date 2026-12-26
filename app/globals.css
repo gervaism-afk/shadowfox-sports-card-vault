@@ -124,8 +124,6 @@ summary::marker { color: var(--accent); }
 .sidebarNavLink { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 47px; margin-bottom: 4px; color: var(--muted); border-radius: 8px; font-size: 14px; }
 .sidebarNavLink:hover { background: var(--panel); color: var(--text); }
 .sidebarNavLinkActive { background: var(--accent-soft); color: var(--accent); }
-.sidebarNavLink[href="/tim-hortons"] { margin: -2px 0 6px 20px; padding-left: 14px; min-height: 40px; border-left: 2px solid var(--line); border-radius: 0 8px 8px 0; }
-.sidebarNavLinkActive[href="/tim-hortons"] { border-left-color: var(--accent); }
 .accountDropdown { max-height: calc(100dvh - 112px); overflow-y: auto; }
 .sidebarNote { margin: 65px 12px 0; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.8; }
 .sidebarNote .vaultIcon { margin-bottom: 12px; color: var(--accent); }
@@ -926,3 +924,119 @@ summary::marker { color: var(--accent); }
 .adminAccountDialog { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; margin: 0; color: var(--text); }
 .adminAccountDialog .field { display: grid; gap: 8px; margin: 16px 0; }
 .adminAccountDialog h3 { margin-top: 24px; }
+
+/* Shared vault workspace */
+.vaultAppShell, .vaultGuestShell {
+  --bg: #101216;
+  --panel: #181b21;
+  --panel2: #252931;
+  --input: #14171d;
+  --line: #30343d;
+  --text: #f6f5f2;
+  --muted: #aeb5c0;
+  --accent: #efc484;
+  --accent-soft: #efc48416;
+  color: var(--text);
+}
+.compactHeaderInner { min-height: 72px; }
+.compactHeader .brandRealLogo { width: 48px; height: 48px; }
+.compactHeader .brandTitle { line-height: 1.15; }
+.vaultAppShell .compactHeader { background: var(--panel); }
+.vaultAppShell .appLayout { min-height: calc(100dvh - 72px); }
+.vaultAppShell :is(.workflowPageHeader h1,.pageTitle,.workflowTitle,.vaultTitle,.sfPageHeading,.addCardHeader h1) {
+  line-height: 1.2;
+  font-family: inherit;
+  font-size: clamp(25px,3vw,32px);
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+.vaultAppShell .workflowPageHeader { margin-bottom: 22px; gap: 12px; }
+.vaultAppShell .workflowPageHeader p { margin-top: 6px; }
+.vaultAppShell :is(.panel,.softPanel,.btn,.input) { box-shadow: none; }
+.sidebarGroup {
+  margin: 18px 8px 8px;
+  padding: 18px 4px 0;
+  border-top: 1px solid var(--line);
+  color: #9199a7;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.appSidebar .sidebarNavLink { min-height: 42px; margin: 2px 0; padding: 10px 12px; font-weight: 500; }
+.appSidebar .sidebarNavLinkActive { box-shadow: inset 3px 0 var(--accent); }
+.overviewNumbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 18px 0;
+  margin-bottom: 32px;
+  background: linear-gradient(115deg,var(--panel),#1b1e25 60%,#292521);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px 0;
+}
+.overviewNumbers > * { padding: 0 clamp(15px,2vw,32px); min-width: 0; }
+.overviewNumbers > * + * { border-left: 1px solid var(--line); }
+.overviewNumbers span { color: var(--muted); display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.overviewNumbers :is(svg,a strong),.overviewNumbers a:hover span { color: var(--accent); }
+.overviewNumbers strong { display: block; margin: 8px 0 0; font-size: clamp(24px,2.4vw,34px); font-weight: 600; line-height: 1.2; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.overviewNumbers small { color: var(--muted); }
+.collectionHeading,.collectionActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; color: var(--muted); }
+.collectionHeading { justify-content: space-between; margin-bottom: 20px; }
+.collectionHeading .pageTitle { color: var(--text); margin: 0; }
+.collectionHeading .kpiValue { font: inherit; color: var(--text); }
+.vaultAppShell .vaultToolbar { border: 0; padding: 0; gap: 10px; }
+.vaultAppShell .vaultControlRow { margin: 12px 0; gap: 10px; justify-content: flex-start; }
+.vaultControlRow #value-filter { width: auto; max-width: 200px; font-size: 14px; }
+.vaultControlRow .vaultViewSwitcher { margin-left: auto; }
+.vaultControlRow .vaultViewSwitcher button { min-height: 36px; padding: 6px 11px; }
+.collectionActions { font-size: 13px; border-top: 1px solid var(--line); padding: 8px 0 14px; }
+.collectionActions > span { margin-right: auto; }
+.collectionActions .bulkCollection { margin: 0; }
+.collectionActions .bulkCollection:has(.bulkPanel) { flex-basis: 100%; min-width: 0; }
+.collectionActions .vaultExport > div { right: -90px; max-width: calc(100vw - 44px); }
+@media (min-width: 901px) {
+  .vaultAppShell .appLayout { grid-template-columns: 244px minmax(0, 1fr); }
+  .appSidebar { position: sticky; top: 0; align-self: start; height: 100dvh; overflow-y: auto; padding: 24px 14px 36px 0; }
+  .accountDropdown a.mobileTool { display: none; }
+  .vaultAppShell .container.vaultContent { padding-top: 28px; }
+}
+@media (max-width: 900px) {
+  .vaultAppShell .mobileNav { background: var(--panel); grid-template-columns: repeat(5,minmax(0,1fr)); padding-inline: 4px; }
+  .mobileNav .mobileNavLink { padding-inline: 0; font-size: clamp(10px,2.9vw,12px); }
+  .vaultAppShell .compactHeaderInner { min-height: 64px; }
+  .vaultAppShell .container.vaultContent { padding-top: 20px; }
+  .mobileNavLinkActive { background: var(--accent-soft); border-radius: 10px; }
+}
+@media (max-width: 650px) {
+  .overviewNumbers { grid-template-columns: 1fr 1fr; padding: 16px 0; }
+  .overviewNumbers a { grid-column: 1/-1; border: 0; padding-top: 14px; border-top: 1px solid var(--line); }
+  .collectionHeading { margin-bottom: 14px; }
+  .vaultControlRow #value-filter { flex: 1 1 160px; max-width: none; min-width: 0; }
+  .vaultControlRow .vaultViewSwitcher { margin-left: 0; }
+  .bulkCollection > button span { display: none; }
+  .vaultControlRow .vaultSortControl { font-size: 0; gap: 0; }
+  .vaultControlRow .vaultSortControl { flex: 1; min-width: 120px; }
+  .vaultSortControl select { min-width: 0; width: 100%; }
+  .collectionActions { gap: 4px; }
+  .collectionActions .vaultExport summary, .collectionActions .btn { padding: 8px; font-size: 13px; }
+  .collectionActions .vaultExport > div { position: static; width: 100%; }
+  .collectionActions .vaultExport[open] { flex-basis: 100%; }
+}
+
+.vaultAppShell .vaultCardWell { background: linear-gradient(145deg,#242933,#181b21); }
+.vaultAppShell .vaultCollectionCard:hover .vaultCardWell { border-color: var(--accent); }
+.vaultNoPhoto strong {
+  display: grid;
+  place-items: center;
+  width: clamp(64px,7vw,96px);
+  aspect-ratio: 1;
+  border: 1px solid #efc48445;
+  border-radius: 50%;
+  color: var(--accent);
+  font: 500 clamp(24px,3vw,38px) Georgia, serif;
+}
+@media(min-width:901px) {
+  .vaultAppShell :is(.organizeNav,.workflowPageHeader) > a:is([href="/collection"],[href="/want-list"],[href="/binders"],[href="/transactions"],[href="/analytics"]) { display: none; }
+  .vaultAppShell .organizeNav:not(:has(button, a[href="/account"],details)) { margin: 0; padding: 0; }
+}

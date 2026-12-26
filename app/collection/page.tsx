@@ -58,22 +58,19 @@ export default function CollectionPage() {
   return (
     <AuthGate>
       <PageShell>
-        <section className="vaultWelcome">
-          <div><div className="vaultEyebrow">Built around your collection</div><h1 className="vaultDisplayTitle">{content.title}<br /><em>Your story.</em></h1><p className="vaultWelcomeCopy">{content.subtitle}</p></div>
-          {!cardsLoading && !error ? <div className="vaultWelcomeStats" aria-label="Collection totals">
-            <div className="vaultStat"><strong className="kpiValue">{totalCards(filtered)}</strong><span>Total cards</span></div>
-            <div className="vaultStat"><strong>{uniqueCards(filtered)}</strong><span>Unique cards</span></div>
-          </div> : null}
-        </section>
-        {error ? <section className="panel" role="alert">{error}</section> : null}
-        <div className="buttonRow organizeNav"><Link className="btn ghost" href="/sets">Set completion</Link><Link className="btn ghost" href="/binders">Binders</Link><Link className="btn ghost" href="/want-list">Want list</Link><Link className="btn ghost" href="/backup">Backup &amp; restore</Link></div>
-        <CollectionControls cards={cards} filters={filters} setFilters={setFilters} sortKey={sortKey} setSortKey={setSortKey} viewMode={viewMode} setViewMode={setViewMode} />
-        <section className="softPanel" style={{marginTop:12}}><label className="label" htmlFor="value-filter">Quick collection views</label><select id="value-filter" className="input" value={valueFilter} onChange={e=>setValueFilter(e.target.value)}><option value="all">All matching cards</option><option value="unpriced">Needs pricing</option><option value="priced">Priced cards</option><option value="premium">Premium cards — $50+ CAD each</option><option value="duplicates">Multiple copies</option></select></section>
-        <div className="vaultSectionHeading">
-          <div><h2>{hasFilters ? "Matching cards" : "All cards"}</h2><p className="vaultResultsLabel">{cardsLoading ? "Loading your collection…" : `${filtered.length} ${filtered.length === 1 ? "entry" : "entries"}${hasFilters ? ` of ${cards.length}` : ""} in your vault`}</p></div>
-          <CollectionExport cards={cards} filtered={filtered} disabled={cardsLoading || !!error} description={filterDescription(filters)+(valueFilter==="all"?"":" · Quick view: "+valueFilter)}/>
+        <div className="collectionHeading">
+          <h1 className="pageTitle">{content.title}</h1>
+          {!cardsLoading && !error && <span><strong className="kpiValue">{totalCards(filtered)}</strong> total · {uniqueCards(filtered)} unique</span>}
         </div>
-        {!cardsLoading&&!error?<BulkCollectionActions cards={filtered} scopeKey={JSON.stringify([filters,valueFilter])} onSaved={async()=>setCards(await loadCards())}/>:null}
+        {error ? <section className="panel" role="alert">{error}</section> : null}
+        <CollectionControls cards={cards} filters={filters} setFilters={setFilters} sortKey={sortKey} setSortKey={setSortKey} viewMode={viewMode} setViewMode={setViewMode}>
+          <select id="value-filter" aria-label="Quick collection views" className="input" value={valueFilter} onChange={e=>setValueFilter(e.target.value)}><option value="all">All matching cards</option><option value="unpriced">Needs pricing</option><option value="priced">Priced cards</option><option value="premium">Premium cards — $50+ CAD each</option><option value="duplicates">Multiple copies</option></select>
+        </CollectionControls>
+        <div className="collectionActions">
+          <span>{filtered.length} {hasFilters ? "matching " : ""}{filtered.length === 1 ? "entry" : "entries"}</span>
+          <CollectionExport cards={cards} filtered={filtered} disabled={cardsLoading || !!error} description={filterDescription(filters)+(valueFilter==="all"?"":" · Quick view: "+valueFilter)}/>
+          {!cardsLoading&&!error?<BulkCollectionActions cards={filtered} scopeKey={JSON.stringify([filters,valueFilter])} onSaved={async()=>setCards(await loadCards())}/>:null}
+        </div>
         {!error && (cardsLoading ? <section className="panel" role="status">Loading cards…</section> : !filtered.length ? <section className="vaultEmptyState"><VaultIcon name="binder" size={32} /><h2>{content.emptyTitle}</h2><p>{content.emptyText}</p>{hasFilters ? <button className="btn secondary" type="button" onClick={() => {setFilters({ ...defaultFilters });setValueFilter("all");}}>Clear filters</button> : <Link className="btn primary" href="/scan"><VaultIcon name="scan" size={18} />Scan your first card</Link>}</section> : viewMode === "list" ? <CollectionTable cards={filtered} /> : <CollectionGrid cards={filtered} />)}
         {!cardsLoading && !error && filtered.length > 0 ? <footer className="vaultGalleryFooter"><span>{valuedEntries ? `Saved estimates: ${cad.format(totalValue(filtered))} CAD · ${valuedEntries} of ${filtered.length} entries valued` : "No estimates saved yet."}</span><Link href="/analytics">View insights <VaultIcon name="arrow" size={14} /></Link></footer> : null}
       </PageShell>

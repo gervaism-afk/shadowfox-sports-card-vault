@@ -60,7 +60,7 @@ export default function AnalyticsPage() {
   const rawValue = totalValue(cards.filter(c=>!c.gradingCompany));
   const topShare = total>0 ? topCards.slice(0,5).reduce((sum,c)=>sum+recordTotal(c),0)/total*100 : 0;
   return <AuthGate><PageShell>
-    <section className="workflowPageHeader"><div><div className="vaultEyebrow">A closer look at your collection</div><h1 className="workflowTitle">{content.title}</h1><p className="workflowIntro">{content.subtitle}</p></div><Link className="btn ghost" href="/collection">View Collection</Link><Link className="btn ghost" href="/transactions">Purchases &amp; sales</Link></section>
+    <section className="workflowPageHeader"><div><h1 className="workflowTitle">{content.title}</h1><p className="workflowIntro">{content.subtitle}</p></div><Link className="btn ghost" href="/collection">View Collection</Link><Link className="btn ghost" href="/transactions">Purchases &amp; sales</Link></section>
     {error ? <section className="workflowNotice" role="alert">{error}</section> : null}
     {!loading && !error ? <PortfolioHistory key={user?.id} /> : null}
     {loading ? <section className="panel" role="status">Putting your collection in perspective…</section> : !cards.length ? <section className="panel emptyState"><div className="emptyStateTitle">{content.emptyTitle}</div><p className="emptyStateText">{content.emptyText}</p><Link className="btn primary" href="/scan">Add your first card</Link></section> : <>

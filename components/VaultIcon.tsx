@@ -7,6 +7,14 @@ type VaultIconProps = {
 export default function VaultIcon({ name, size = 20, className }: VaultIconProps) {
   const paths = (() => {
     switch (name) {
+      case "cup":
+        return <path d="M4 7h16l-2-4H6L4 7ZM6 7l2 14h8l2-14M7 11h10M8 16h8" />;
+      case "stack":
+        return <path d="m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5M2 16l10 5 10-5" />;
+      case "trend":
+        return <path d="m3 18 7-7 4 4 7-9M15 6h6v6" />;
+      case "receipt":
+        return <path d="M5 3h14v18l-4-2-3 2-3-2-4 2ZM9 8h6M9 13h4" />;
       case "home":
         return <><path d="m3 10 9-7 9 7" /><path d="M5 9v12h5v-7h4v7h5V9" /></>;
       case "grid":

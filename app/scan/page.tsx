@@ -148,7 +148,7 @@ export default function ScanPage() {
   return <AuthGate><PageShell>
     {cropDialog}
     <div className="addCardExperience">
-    <header className="addCardHeader"><div><div className="vaultEyebrow">YOUR VAULT, ONE CARD AT A TIME</div><h1>Add a card</h1><p>Snap it. Check the details. Make it yours.</p></div><a className="addCardExit" href="/collection">Close <span aria-hidden="true">×</span></a></header>
+    <header className="addCardHeader"><div><h1>Add a card</h1></div><a className="addCardExit" href="/collection">Close <span aria-hidden="true">×</span></a></header>
     <nav className="addCardModes" aria-label="How to add a card"><span aria-current="page">Scan a card</span><a href="/manual">Enter manually</a></nav>
     <ol className="addCardProgress" aria-label="Add a card steps"><li className={card.frontImage ? "done" : "active"}><a href="#card-photos"><span>1</span> Photos</a></li><li className={card.frontImage ? "active" : ""}><a href={card.frontImage ? "#card-details" : "/manual"}><span>2</span> Details</a></li><li><a href={card.frontImage ? "#card-save" : "/manual"}><span>3</span> Save</a></li></ol>
     <div className={`addCardLayout ${card.frontImage ? "hasDetails" : "photosOnly"}`}>

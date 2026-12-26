@@ -38,7 +38,7 @@ export default function ManualPage() {
   }
   return <AuthGate><PageShell>
     <div className="addCardExperience addCardManual">
-    <header className="addCardHeader"><div><div className="vaultEyebrow">YOUR VAULT, ONE CARD AT A TIME</div><h1>Add a card</h1><p>No photo? No problem. Start with what you know.</p></div><a className="addCardExit" href="/collection">Close <span aria-hidden="true">×</span></a></header>
+    <header className="addCardHeader"><div><h1>Add a card</h1></div><a className="addCardExit" href="/collection">Close <span aria-hidden="true">×</span></a></header>
     <nav className="addCardModes" aria-label="How to add a card"><a href="/scan">Scan a card</a><span aria-current="page">Enter manually</span></nav>
     <section className="addCardDetailsPanel">
       <div className="workflowPanelHeading"><h2>Card details</h2><span className="helperText">Enter what you know</span></div>

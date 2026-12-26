@@ -26,7 +26,7 @@ export default function BulkCollectionActions({cards,scopeKey,onSaved}:{cards:Ca
   }catch(e:any){setMessage(e.message||'Could not update the selected cards.');}finally{setBusy(false);}
  }
  return <section className="bulkCollection">
-  <button type="button" className="btn ghost" disabled={busy} aria-expanded={open} onClick={()=>{setOpen(!open);setReview(false);setSelected([]);setMessage('');}}>Bulk edit / add to binder</button>
+  <button type="button" className="btn ghost" disabled={busy} aria-expanded={open} onClick={()=>{setOpen(!open);setReview(false);setSelected([]);setMessage('');}} aria-label="Bulk edit / add to binder">Bulk edit<span> / add to binder</span></button>
   {open?<div className="panel bulkPanel">
    <h2>Work with several cards</h2><p className="helperText">Select from the cards matching your collection filters. Choose only the fields you want to change, or add the selection to a binder.</p>
    <fieldset disabled={busy} style={{border:0,padding:0,minWidth:0}}>

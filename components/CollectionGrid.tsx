@@ -19,7 +19,7 @@ export default function CollectionGrid({ cards }: { cards: CardRecord[] }) {
         return (
           <Link key={card.id} href={`/card/${card.id}`} className="vaultCollectionCard" aria-label={`View ${card.player || "untitled card"}`}>
             <div className="vaultCardWell">
-              {image ? <img src={image} alt={`${card.player || "Card"} ${card.frontImage ? "front" : "back"}`} loading="lazy" decoding="async" /> : <div className="vaultNoPhoto"><VaultIcon name="binder" size={32} /><span>No photo yet</span></div>}
+              {image ? <img src={image} alt={`${card.player || "Card"} ${card.frontImage ? "front" : "back"}`} loading="lazy" decoding="async" /> : <div className="vaultNoPhoto">{card.player?.trim() ? <strong aria-hidden="true">{card.player.trim().split(/\s+/).filter((_,i,parts)=>i===0 || i===parts.length-1).map(word=>word[0]).join("").toUpperCase()}</strong> : <VaultIcon name="binder" size={32} />}<span>No photo yet</span></div>}
             </div>
             <div className="vaultCardInfo">
               <div className="vaultCardTitleRow"><h3>{card.player || "Untitled card"}</h3><span className="vaultSportTag">{card.sport}</span></div>

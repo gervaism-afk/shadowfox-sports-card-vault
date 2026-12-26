@@ -6,7 +6,7 @@ import { normalizeOption, optionValues } from "@/lib/catalog/types";
 import { filterCards } from "@/lib/utils";
 import { CardRecord, Filters, SortKey, ViewMode } from "@/lib/types";
 
-export default function CollectionControls({ cards, filters, setFilters, sortKey, setSortKey, viewMode, setViewMode }: { cards: CardRecord[]; filters: Filters; setFilters: (next: Filters) => void; sortKey: SortKey; setSortKey: (next: SortKey) => void; viewMode: ViewMode; setViewMode: (next: ViewMode) => void; }) {
+export default function CollectionControls({ children, cards, filters, setFilters, sortKey, setSortKey, viewMode, setViewMode }: { children?: React.ReactNode; cards: CardRecord[]; filters: Filters; setFilters: (next: Filters) => void; sortKey: SortKey; setSortKey: (next: SortKey) => void; viewMode: ViewMode; setViewMode: (next: ViewMode) => void; }) {
   const patch = (key: keyof Filters, value: string) => setFilters({ ...filters, [key]: value });
   const activeAdvanced = Object.entries(filters).filter(([key, value]) => key !== "sport" && key !== "search" && !!value).length;
   const hasFilters = Object.values(filters).some(Boolean);
@@ -22,7 +22,6 @@ export default function CollectionControls({ cards, filters, setFilters, sortKey
           {(["", "Hockey", "Baseball"] as const).map((sport) => <button className={`vaultSportChip${filters.sport === sport ? " active" : ""}`} key={sport || "all"} type="button" aria-pressed={filters.sport === sport} onClick={() => patch("sport", sport)}>{sport || "All sports"}</button>)}
         </div>
       </div>
-      <p className="helperText">Combine player, team, brand, year, set and variation filters. Print and export can use only the matching cards.</p>
       <div className="vaultControlRow">
         <details className="vaultAdvancedFilters">
           <summary><VaultIcon name="filter" size={16} />Filters{activeAdvanced ? ` (${activeAdvanced})` : ""}</summary>
@@ -42,6 +41,7 @@ export default function CollectionControls({ cards, filters, setFilters, sortKey
           </div>
         </details>
         {hasFilters ? <button className="vaultTextButton" type="button" onClick={() => setFilters({ ...defaultFilters })}>Clear filters</button> : null}
+        {children}
         <div className="vaultViewSwitcher" role="group" aria-label="Collection view">
           <button className={viewMode === "grid" ? "active" : ""} type="button" aria-pressed={viewMode === "grid"} onClick={() => setViewMode("grid")}><VaultIcon name="grid" size={16} />Gallery</button>
           <button className={viewMode === "list" ? "active" : ""} type="button" aria-pressed={viewMode === "list"} onClick={() => setViewMode("list")}>List</button>

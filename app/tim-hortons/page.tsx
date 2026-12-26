@@ -50,16 +50,16 @@ function Tracker({ account }: { account: string }) {
 
   return <section className={styles.section} aria-labelledby="tims-heading">
     <div className={styles.heading}>
-      <div><span className="eyebrow">Hockey checklists</span><h1 id="tims-heading">Tim Hortons</h1></div>
-      <a href={tracker + "/"} target="_blank" rel="noopener noreferrer">Separate tracker ↗</a>
+      <h1 id="tims-heading">Tim Horton Collections</h1>
     </div>
     <details className={styles.help}>
       <summary>Automatic account sync</summary>
       <p>Open Tim Hortons under the same Vault account on each device. Card quantities and hidden collections and subsets sync here automatically. Photos, sales and custom lists stay in this browser. The separate tracker still uses its own private key.</p>
+      <a href={tracker + "/"} target="_blank" rel="noopener noreferrer">Separate tracker ↗</a>
     </details>
     {status === "loading" && <p role="status">Opening your tracker…</p>}
     {status === "unavailable" ? <div className="panel" role="alert">
-      <p>The tracker could not open here. Your browser may block embedded storage. Open it separately or retry.</p>
+      <p>The tracker could not open here. Your browser may block embedded storage. Open the separate tracker through the sync menu above or retry.</p>
       <button onClick={() => { setScope(""); setStatus("loading"); setAttempt(n => n + 1); }}>Try again</button>
     </div> : scope && <iframe ref={frame} title="Tim Hortons hockey card tracker"
       className={styles.tracker} src={tracker + "/?accountSync=1&vault=" + scope}
