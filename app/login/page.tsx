@@ -11,7 +11,10 @@ export default function LoginPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && user) router.replace("/collection");
+    if (!loading && user) {
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(next === "tim-hortons" ? "/tim-hortons" : "/collection");
+    }
   }, [loading, user, router]);
 
   return <PageShell>

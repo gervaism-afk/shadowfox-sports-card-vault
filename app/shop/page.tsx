@@ -6,7 +6,7 @@ import { readPageContent } from "@/lib/content/server";
 import { PAGE_CONTENT_DEFAULTS } from "@/lib/content/defaults";
 export const dynamic = "force-dynamic";
 
-const vaultUrl = "https://shadowfox-sports-card-vault.vercel.app/login";
+const vaultUrl = "/login";
 
 export const metadata: Metadata = {
   title: "ShadowFox Cards | Hockey & Baseball Cards",

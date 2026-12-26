@@ -8,14 +8,14 @@ import VaultIcon from "@/components/VaultIcon";
 import { getMyRole } from "@/lib/admin";
 
 const navigation = [
-  { href: "/", label: "Home", icon: "home" },
+  { href: "/vault", label: "Home", icon: "home" },
   { href: "/collection", label: "Collection", icon: "grid" },
   { href: "/scan", label: "Scan", icon: "scan" },
   { href: "/analytics", label: "Insights", icon: "chart" },
 ];
 
 export function isVaultRouteActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
+  if (href === "/vault" || href === "/") return pathname === "/" || pathname === "/vault";
   if (href === "/collection") return pathname === "/collection" || pathname.startsWith("/card/");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -82,7 +82,7 @@ export default function AppHeader() {
       <a className="skipLink" href="#main-content">Skip to content</a>
       <header className="compactHeader">
         <div className="compactHeaderInner">
-          <Link href="/" className="brandWordmark" aria-label="ShadowFox home">
+          <Link href="/vault" className="brandWordmark" aria-label="ShadowFox home">
             <img className="brandRealLogo" src="/shadowfox-logo.png" width={64} height={64} alt="" />
             <span>
               <span className="brandTitle">ShadowFox<span className="brandDot">.</span></span>

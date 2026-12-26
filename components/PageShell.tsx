@@ -8,7 +8,7 @@ import { useCardSize } from "@/lib/preferences/card-size";
 import VaultIcon from "@/components/VaultIcon";
 
 const sidebarLinks = [
-  { href: "/", label: "Overview", icon: "home" },
+  { href: "/vault", label: "Overview", icon: "home" },
   { href: "/collection", label: "All cards", icon: "grid" },
   { href: "/sets", label: "Set completion", icon: "grid" },
   { href: "/tim-hortons", label: "Tim Hortons", icon: "binder" },

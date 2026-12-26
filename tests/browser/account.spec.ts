@@ -3,6 +3,21 @@ const user = { id: '11111111-1111-4111-8111-111111111111', email: 'collector@exa
 const token = [Buffer.from('{"alg":"HS256"}').toString('base64url'), Buffer.from(JSON.stringify({ sub: user.id, exp: Math.floor(Date.now()/1000)+3600, role: 'authenticated' })).toString('base64url'), 'fixture'].join('.');
 const session = { access_token: token, refresh_token: 'fixture-refresh', expires_at: Math.floor(Date.now()/1000)+3600, expires_in: 3600, token_type: 'bearer', user };
 
+test('Tim Hortons sign-in returns to the tracker on the same domain', async ({page}) => {
+  await page.route('http://127.0.0.1:54321/**', route => {
+    const path=new URL(route.request().url()).pathname;
+    const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+    return route.fulfill({headers,json:route.request().method()==='OPTIONS'?{}:path==='/auth/v1/token'?session:path==='/auth/v1/user'?user:[]});
+  });
+  await page.route('https://shadowfox-tims-tracker.vercel.app/**', route => route.abort());
+  await page.goto('/tim-hortons');
+  await expect(page).toHaveURL(/\/login\?next=tim-hortons$/);
+  await page.getByLabel('Email',{exact:true}).fill(user.email);
+  await page.getByLabel('Password',{exact:true}).fill('fixture-password');
+  await page.locator('form').getByRole('button',{name:'Log In',exact:true}).click();
+  await expect(page).toHaveURL('http://127.0.0.1:3001/tim-hortons');
+});
+
 test('password visibility and remember me choose tab storage or persistent storage', async ({ page, browser }) => {
   await page.route('http://127.0.0.1:54321/**', route => {
     const path = new URL(route.request().url()).pathname;
