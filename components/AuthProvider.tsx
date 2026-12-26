@@ -46,7 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     session,
     user: session?.user ?? null,
     loading,
-    signOut: async () => { if (supabase) await supabase.auth.signOut(); },
+    signOut: async () => { if (supabase) await supabase.auth.signOut({ scope: "local" }); },
   }), [session, loading]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -9,6 +9,38 @@ import CardDisplaySettings from "@/components/CardDisplaySettings";
 import PasswordInput from "@/components/PasswordInput";
 import { supabase } from "@/lib/supabase";
 
+import { currentSessionRemembered, rememberCurrentSession } from "@/lib/session-storage";
+
+function DeviceSignIn() {
+  const [remember, setRemember] = useState<boolean | null>(null);
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    function read() {
+      try { setRemember(currentSessionRemembered()); }
+      catch { setMessage("Browser storage is unavailable."); }
+    }
+    read();
+    window.addEventListener("storage", read);
+    return () => window.removeEventListener("storage", read);
+  }, []);
+  function change(enabled: boolean) {
+    try {
+      rememberCurrentSession(enabled);
+      setRemember(enabled);
+      setMessage(enabled ? "Sign-in saved in this browser." : "Sign-in limited to this tab.");
+    } catch {
+      setMessage("Couldn’t save your choice. Check browser storage and try again.");
+    }
+  }
+  return <section className="panel">
+    <h2>Sign-in on this device</h2>
+    <label className="checkRow"><input type="checkbox" disabled={remember === null} checked={remember === true}
+      onChange={event => change(event.target.checked)} />Stay signed in on this device</label>
+    <p className="helperText">Keep your Vault open between visits in this browser. Turn this off on shared devices.</p>
+    {message && <p role="status">{message}</p>}
+  </section>;
+}
+
 export default function AccountPage() {
   const { user } = useAuth();
   const router = useRouter();
@@ -67,6 +99,7 @@ export default function AccountPage() {
     else router.replace("/login");
   }
   return <AuthGate><PageShell title="Account settings"><div className="accountSettings">
+    <DeviceSignIn/>
     <CardDisplaySettings/>
     <section className="panel"><h2>Your profile</h2><p className="helperText">Your email: {user?.email}</p>
       <form className="authForm" onSubmit={e => { e.preventDefault(); void saveName(); }}>

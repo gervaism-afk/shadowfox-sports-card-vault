@@ -39,6 +39,18 @@ test('password visibility and remember me choose tab storage or persistent stora
   expect(await page.evaluate(() => sessionStorage.getItem('sb-127-auth-token'))).toBeTruthy();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
+  await page.goto('/account');
+  const stay = page.getByLabel('Stay signed in on this device');
+  await expect(stay).toBeEnabled();
+  await expect(stay).not.toBeChecked();
+  await stay.check();
+  expect(await page.evaluate(() => !!localStorage.getItem('sb-127-auth-token'))).toBe(true);
+  expect(await page.evaluate(() => sessionStorage.getItem('sb-127-auth-token'))).toBeNull();
+  await page.reload();
+  await expect(stay).toBeChecked();
+  await stay.uncheck();
+  expect(await page.evaluate(() => localStorage.getItem('sb-127-auth-token'))).toBeNull();
+  expect(await page.evaluate(() => !!sessionStorage.getItem('sb-127-auth-token'))).toBe(true);
   await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill(user.email);
