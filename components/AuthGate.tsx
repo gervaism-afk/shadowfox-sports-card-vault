@@ -10,7 +10,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!loading && !user) router.replace(pathname === "/tim-hortons" ? "/login?next=tim-hortons" : "/login");
+    if (!loading && !user) router.replace(pathname === "/tim-hortons" ? "/login?next=tim-hortons" : pathname === "/admin/beta" ? "/login?next=beta-admin" : "/login");
   }, [loading, user, router, pathname]);
 
   if (loading) return <section className="panel">Checking sign-in…</section>;

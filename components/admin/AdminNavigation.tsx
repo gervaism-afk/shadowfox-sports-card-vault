@@ -9,6 +9,7 @@ export default function AdminNavigation() {
       <nav className="adminToolNav" aria-label="Admin tools">
         {[
           ["/admin", "Users & collections"],
+          ["/admin/beta", "Beta Management Centre"],
           ["/admin/content", "Site content"],
           ["/admin/tools", "Catalogue tools"],
           ["/admin/system", "System status"],

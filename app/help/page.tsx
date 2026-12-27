@@ -10,6 +10,7 @@ const links=[
  ["shield","Sync and recovery","Check devices, find missing cards and restore changes.","/faq#sync"],
  ["stack","Install Card Vault","Add the Vault to your home screen, taskbar or Dock.","/install"],
  ["grid","Frequently asked questions","Search all answers, including sign-in and account help.","/faq"],
+ ["arrow","Feedback & bugs","Suggest a change, report a problem or check your reports.","/beta"],
  ["arrow","Contact support","Send a private question or request access, correction or deletion.","/help/contact"]
 ];
 export default function Help(){

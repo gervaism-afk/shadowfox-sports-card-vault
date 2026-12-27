@@ -16,6 +16,20 @@ export default function LoginPanel() {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [gate, setGate] = useState("loading");
+  const [code, setCode] = useState("");
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (mode !== "signup") return;
+    let current = true;
+    setGate("loading");
+    void (async () => {
+      const result = await supabase?.rpc("beta_registration");
+      if (current) setGate(result?.data?.mode || "error");
+    })().catch(() => { if (current) setGate("error"); });
+    return () => { current = false; };
+  }, [mode, retry]);
+
   const [remember, setRemember] = useState(true);
   useEffect(() => { setRemember(remembersSession()); }, []);
 
@@ -40,6 +54,12 @@ export default function LoginPanel() {
     if (!supabase || !isSupabaseConfigured()) return setStatus("Supabase is not configured.");
     try {
       setBusy(true);
+      setStatus("Checking registration…");
+      const { data: check, error: checkError } = await supabase.rpc("beta_registration", { invitation: code.trim() });
+      if (checkError || !check?.mode) throw new Error("Registration unavailable. Try again shortly.");
+      setGate(check.mode);
+      if (check.mode === "closed") throw new Error("Registration is paused.");
+      if (!check.valid) throw new Error("Enter an unused invitation code that has not expired.");
       setStatus("Creating account…");
       const name = username.trim();
       if (!name) throw new Error("Username is required.");
@@ -50,11 +70,12 @@ export default function LoginPanel() {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { username: name } },
+        options: { data: { username: name, ...(check.mode === "invite" ? { beta_code: code.trim() } : {}) } },
       });
       if (error) throw error;
 
       setStatus(data.session ? "Account created. Opening your vault…" : "Account created. Check your email to confirm, then log in.");
+      setCode("");
       setMode("login");
       setIdentifier(email.trim());
       setPassword("");
@@ -88,7 +109,7 @@ export default function LoginPanel() {
       <div className="authLoginBadge">Your private vault</div>
       <div className="authTabs">
         <button type="button" aria-pressed={mode === "login"} className={mode === "login" ? "authTab active" : "authTab"} onClick={() => setMode("login")}>Log In</button>
-        <button type="button" aria-pressed={mode === "signup"} className={mode === "signup" ? "authTab active" : "authTab"} onClick={() => setMode("signup")}>Create Account</button>
+        <button type="button" aria-pressed={mode === "signup"} className={mode === "signup" ? "authTab active" : "authTab"} onClick={() => { setStatus(""); setMode("signup"); }}>Create Account</button>
         <button type="button" aria-pressed={mode === "forgot"} className={mode === "forgot" ? "authTab active" : "authTab"} onClick={() => setMode("forgot")}>Forgot Password</button>
       </div>
 
@@ -102,9 +123,20 @@ export default function LoginPanel() {
           <p className="helperText">Leave unchecked to keep your login in this tab only.</p>
           <button type="submit" className="btn primary" disabled={busy}>Log In</button>
         </form>
+      ) : mode === "signup" && !["open","invite"].includes(gate) ? (
+        <div role="status">
+          {gate === "loading" ? "Checking registration…" : gate === "closed" ?
+            <p>Registration is paused. Existing collectors can still log in.</p> :
+            <p>Registration is unavailable right now.</p>}
+          {gate !== "loading" && <button className="btn secondary" onClick={() => setRetry(n => n+1)}>Check again</button>}
+        </div>
       ) : mode === "signup" ? (
         <form className="authForm" onSubmit={(event) => { event.preventDefault(); void handleSignup(); }}>
-          <label className="label" htmlFor={`${id}-username`}>Username</label>
+          {gate === "invite" && <>
+            <label className="label" htmlFor={id+"-code"}>Invitation code</label>
+            <input id={id+"-code"} className="input" required autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64} value={code} onChange={e=>setCode(e.target.value)} />
+          </>}
+          <label className="label" htmlFor={id+"-username"}>Username</label>
           <input id={`${id}-username`} className="input" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Choose a username" />
           <label className="label" htmlFor={`${id}-email`}>Email</label>
           <input id={`${id}-email`} className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />

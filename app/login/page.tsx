@@ -13,7 +13,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (!loading && user) {
       const next = new URLSearchParams(window.location.search).get("next");
-      router.replace(next === "tim-hortons" ? "/tim-hortons" : "/collection");
+      router.replace(next === "tim-hortons" ? "/tim-hortons" : next === "beta" ? "/beta" : next === "beta-admin" ? "/admin/beta" : "/collection");
     }
   }, [loading, user, router]);
 
