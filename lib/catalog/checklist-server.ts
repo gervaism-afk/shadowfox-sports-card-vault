@@ -1,6 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { load } from "cheerio";
+import { documentFrom, nodeText, elements } from "./html";
 import {
   parseUpperDeckChecklist,
   parseBaseballChecklist,
@@ -79,9 +79,9 @@ export const getPublishedChecklist = unstable_cache(
       groups;
     if (url.hostname === "www.tcdb.com") {
       try {
-      const html = await fetchText(url.href), $ = load(html);
-      const title = $("title").text().replace(/ (?:Hockey|Baseball) Checklist \| Trading Card Database$/, "").trim();
-      if (!$("title").text().includes(`${sport} Checklist | Trading Card Database`)) throw new Error("This checklist does not match the selected sport.");
+      const html = await fetchText(url.href), doc = documentFrom(html);
+      const title = nodeText(elements(doc, "title")[0]).replace(/ (?:Hockey|Baseball) Checklist \| Trading Card Database$/, "").trim();
+      if (!nodeText(elements(doc, "title")[0]).includes(`${sport} Checklist | Trading Card Database`)) throw new Error("This checklist does not match the selected sport.");
       const product = tcdbProduct(title);
       if (!product) throw new Error("Could not verify this set's year and brand.");
       ({ year, brand, set } = product);
@@ -105,11 +105,10 @@ export const getPublishedChecklist = unstable_cache(
       }
     } else if (sport === "Hockey") {
       const html = await fetchText(url.href);
-      const $ = load(html);
+      const doc = documentFrom(html);
       const title =
-        $("h1").first().text() ||
-        $("title")
-          .text()
+        nodeText(elements(doc, "h1")[0]) ||
+        nodeText(elements(doc, "title")[0])
           .replace(/ - Upper Deck$/, "");
       const product = parseHockeySets([
         {

@@ -1,4 +1,4 @@
-import { load } from "cheerio";
+import { documentFrom, nodeText, elements, attr, hasClass, children } from "./html";
 import { normalizeOption } from "./types";
 import type { ChecklistEntry } from "../set-completion";
 export type PublishedGroup = {
@@ -55,13 +55,10 @@ function unique(entries: ChecklistEntry[]) {
   });
 }
 export function parseUpperDeckChecklist(html: string): PublishedGroup[] {
-  const $ = load(html);
+  const doc = documentFrom(html);
   const rows = new Map<string, ChecklistEntry[]>();
-  $("table.csv-table").each((_, table) => {
-    const headers = $(table)
-      .find("thead th")
-      .map((_, e) => text($(e).text()))
-      .get();
+  elements(doc, "table").filter(t => hasClass(t, "csv-table")).forEach(table => {
+    const headers = elements(table, "thead").flatMap(h => elements(h, "th")).map(e => text(nodeText(e)));
     const indexes = [
       "Set Name",
       "Card",
@@ -75,13 +72,8 @@ export function parseUpperDeckChecklist(html: string): PublishedGroup[] {
       ),
     );
     if (indexes.slice(0, 3).some((i) => i < 0)) return;
-    $(table)
-      .find("tbody tr")
-      .each((_, row) => {
-        const cells = $(row)
-          .find("td")
-          .map((_, e) => text($(e).text()))
-          .get();
+    elements(table, "tbody").flatMap(body => elements(body, "tr")).forEach(row => {
+        const cells = elements(row, "td").map(e => text(nodeText(e)));
         const [label, number, player] = indexes
           .slice(0, 3)
           .map((i) => cells[i] || "");
@@ -131,15 +123,17 @@ export function parseUpperDeckChecklist(html: string): PublishedGroup[] {
   return groups;
 }
 export function parseBaseballChecklist(html: string): PublishedGroup[] {
-  const $ = load(html);
+  const doc = documentFrom(html);
   let category='', parent='', child='';
   const groups = new Map<string, PublishedGroup>();
   const base:ChecklistEntry[]=[];
-  const nodes = $(".mw-parser-output").length ? $(".mw-parser-output").find("h2,h3,h4,ul[style]") : $("h2,h3,h4,ul[style]");
-  nodes.each((_,node)=>{
-    const element=$(node),tag=node.tagName;
+  const containers = elements(doc, "div", "main", "section", "article").filter(e => hasClass(e, "mw-parser-output"));
+  const nodes = (containers.length ? containers : [doc]).flatMap(root => elements(root, "h2", "h3", "h4", "ul"));
+  nodes.forEach(node => {
+    const tag=node.tagName;
+    if (tag === "ul" && attr(node, "style") === undefined) return;
     if(/^h[234]$/.test(tag)){
-      const label=text(element.clone().find('.mw-editsection').remove().end().text());
+      const label=text(nodeText(node, "mw-editsection"));
       if(tag==='h2'){category=label;parent='';child='';}else if(tag==='h3'){parent=label;child='';}else child=label;
       return;
     }
@@ -156,8 +150,8 @@ export function parseBaseballChecklist(html: string): PublishedGroup[] {
       subset=child?parent:'';parallel=child||parent;
     }else if(isBase&&special){subset='';parallel=[parent,child].filter(Boolean).join(' ');}
     const entries:ChecklistEntry[]=[];
-    element.children('li').each((_,li)=>{
-      const raw=text($(li).text());const m=/^([A-Za-z0-9][A-Za-z0-9.\-]{0,39})\s+(.+)$/.exec(raw);
+    children(node).filter(e => e.tagName === "li").forEach(li => {
+      const raw=text(nodeText(li));const m=/^([A-Za-z0-9][A-Za-z0-9.\-]{0,39})\s+(.+)$/.exec(raw);
       if(!m||(!/\d/.test(m[1])&&!/^[A-Z0-9]+-[A-Z0-9]+$/i.test(m[1])))return;
       const player=m[2].replace(/\s+(?:RC|LL|TC|SP|CL)(?:\s+(?:RC|LL|TC|SP|CL))*\s*$/,'').trim();
       if(!player)return;

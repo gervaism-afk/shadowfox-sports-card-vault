@@ -7,5 +7,5 @@ export async function GET(){
     const {incidents,problems}=await inspect();
     state=problems.length||incidents.some(i=>i.code!=="test"&&!i.acknowledged)?"VAULT_ATTENTION":"VAULT_OK";
   }catch{}
-  return new Response(state,{headers:{"Content-Type":"text/plain","Cache-Control":"public, max-age=0, s-maxage=60"}});
+  return new Response(state,{status:state==="VAULT_UNAVAILABLE"?503:200,headers:{"Content-Type":"text/plain","Cache-Control":state==="VAULT_UNAVAILABLE"?"no-store":"public, max-age=0, s-maxage=60"}});
 }

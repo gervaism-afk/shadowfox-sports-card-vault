@@ -1,4 +1,4 @@
-import { load } from "cheerio";
+import { documentFrom, nodeText, links, attr, ancestor, elements } from "./html";
 import type { CatalogSet } from "./types";
 import type { PublishedGroup } from "./checklist-parser";
 import type { ChecklistEntry } from "../set-completion";
@@ -15,11 +15,11 @@ export function tcdbProduct(title: string): Omit<CatalogSet, "url"> | null {
   return { year: match[2] ? `${match[1]}-${match[2].slice(-2)}` : match[1], brand, set };
 }
 export function parseTcdbSets(html: string): CatalogSet[] {
-  const $ = load(html), sets = new Map<string, CatalogSet>();
-  $('a[href^="/ViewSet.cfm/sid/"]').each((_, element) => {
-    const href = $(element).attr("href") || "";
+  const doc = documentFrom(html), sets = new Map<string, CatalogSet>();
+  links(doc, "/ViewSet.cfm/sid/").forEach(element => {
+    const href = attr(element, "href") || "";
     if (!/^\/ViewSet\.cfm\/sid\/\d+\/[A-Za-z0-9%_.-]+$/.test(href)) return;
-    const product = tcdbProduct($(element).text());
+    const product = tcdbProduct(nodeText(element));
     if (!product) return;
     const url = "https://www.tcdb.com" + href.replace("/ViewSet.cfm/", "/Checklist.cfm/");
     sets.set(url, { ...product, url });
@@ -27,26 +27,28 @@ export function parseTcdbSets(html: string): CatalogSet[] {
   return [...sets.values()];
 }
 export function parseTcdbChecklist(html: string, sid: string) {
-  const $ = load(html), entries = new Map<string, ChecklistEntry>();
-  $(`a[href^="/ViewCard.cfm/sid/${sid}/cid/"]`).each((_, element) => {
-    const number = $(element).text().trim();
+  const doc = documentFrom(html), entries = new Map<string, ChecklistEntry>();
+  links(doc, "/ViewCard.cfm/sid/" + sid + "/cid/").forEach(element => {
+    const number = nodeText(element).trim();
     if (!number || number.length > 40 || !/^[A-Za-z0-9][A-Za-z0-9.\/-]*$/.test(number)) return;
-    const row = $(element).closest("tr");
-    const names = [...new Set(row.find('a[href^="/Person.cfm/"]').map((_, e) => $(e).text().trim()).get())];
+    const row = ancestor(element, "tr");
+    if (!row) return;
+    const names = [...new Set(links(row, "/Person.cfm/").map(e => nodeText(e).trim()))];
     if (!names.length) {
-      const description = row.find('td[width="45%"],td[width="50%"]').first().text().replace(/\s+/g, " ").trim();
+      const description = nodeText(elements(row, "td").find(e => ["45%", "50%"].includes(attr(e, "width") || ""))).replace(/\s+/g, " ").trim();
       if (description) names.push(description.replace(/\s+(RC|AU|MEM)\b.*$/, ""));
     }
-    const teams = [...new Set(row.find('a[href^="/Team.cfm/"]').map((_, e) => $(e).text().trim()).get())];
+    const teams = [...new Set(links(row, "/Team.cfm/").map(e => nodeText(e).trim()))];
     if (!names.length || names.join(" / ").length > 150 || teams.join(" / ").length > 150) return;
-    const flags = row.find("td").map((_, cell) => $(cell).text()).get().join(" ");
+    const flags = elements(row, "td").map(cell => nodeText(cell)).join(" ");
     entries.set(number.toUpperCase(), { number, player: names.join(" / "), team: teams.join(" / "), subset: "", parallel: "", rookie: /\bRC\b/.test(flags), autograph: /\bAU\b/.test(flags), relicPatch: /\bMEM\b/.test(flags) });
   });
-  const pages = $('a[href]').map((_, e) => {
-    const href = $(e).attr("href") || "";
-    return /^\?PageIndex=\d+$/.test(href) ? Number(href.slice(11)) : 1;
-  }).get();
-  return { entries: [...entries.values()], pages: Math.max(1, ...pages) };
+  let pages = 1;
+  for (const a of links(doc, "?PageIndex=")) {
+    const value = attr(a, "href")!.slice(11);
+    if (/^\d+$/.test(value)) pages = Math.max(pages, Number(value));
+  }
+  return { entries: [...entries.values()], pages };
 }
 export function tcdbGroups(entries: ChecklistEntry[]): PublishedGroup[] {
   const numbers = new Set(entries.map(entry => entry.number.toUpperCase()));

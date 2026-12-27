@@ -3,7 +3,7 @@
 const prefix="shadowfox-entry-";
 const version=new URL(self.location.href).searchParams.get("build")||"1";
 const name=prefix+version;
-const images=["/shadowfox-logo.png","/icons/shadowfox-192.png"];
+const images=["/icons/shadowfox-192.png"];
 const pages=["/manual","/scan","/tim-hortons"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(name);

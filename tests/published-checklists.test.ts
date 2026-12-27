@@ -112,3 +112,9 @@ test('baseball inserts, alphabetic autograph numbers and explicit parallel lists
  const html='<h2>Base Set</h2><ul style="list-style:none"><li>1 Aaron Judge</li></ul><h2>Inserts</h2><h3>Future Stars</h3><ul style="list-style:none"><li>FS-1 Gunnar Henderson</li></ul><h2>Autographs</h2><h3>Rookie Autographs</h3><ul style="list-style:none"><li>RA-AA Andrew Abbott</li></ul><h2>Parallels</h2><h3>Gold Refractor</h3><ul style="list-style:none"><li>1 Aaron Judge</li><li>Gold serial numbered to 50</li></ul>';
  const groups=parseBaseballChecklist(html);assert.equal(groups.find(g=>g.id==='base-complete')?.entries.length,1);assert.equal(groups.find(g=>g.subset==='Future Stars')?.entries[0].number,'FS-1');assert.equal(groups.find(g=>g.subset==='Rookie Autographs')?.entries[0].autograph,true);assert.equal(groups.find(g=>g.parallel==='Gold Refractor')?.entries.length,1);
 });
+
+test("published checklist parsing limits nesting and omits edit controls", () => {
+  assert.throws(() => parseUpperDeckChecklist("<div>".repeat(300)), /deeply nested/);
+  const groups = parseBaseballChecklist('<div class="mw-parser-output"><h2>Base Set<span class="mw-editsection">Edit</span></h2><ul style=""><li>1 A &amp; B</li></ul></div>');
+  assert.equal(groups[0].entries[0].player, "A & B");
+});

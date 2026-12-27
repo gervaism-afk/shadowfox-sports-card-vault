@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { parseTcdbSets, parseTcdbChecklist, tcdbGroups, tcdbProduct } from '../lib/catalog/tcdb-parser';
-import { load } from 'cheerio';
+import { documentFrom, elements, nodeText } from '../lib/catalog/html';
 const output='data/community-checklists.json';
 const existing=existsSync(output)?JSON.parse(readFileSync(output,'utf8')):{checklists:{}};
 const current = new Date().getUTCFullYear();
@@ -26,7 +26,7 @@ for(const yearNumber of [...new Set(years)]) for(const sport of ['Hockey','Baseb
   for(const product of selected){
    if(requests>=requestLimit)break;
    try{
-    const firstHtml=await html(product.url),title=load(firstHtml)('title').text();
+    const firstHtml=await html(product.url),title=nodeText(elements(documentFrom(firstHtml), 'title')[0]);
     if(!title.endsWith(`${sport} Checklist | Trading Card Database`))throw new Error('Source does not match sport.');
     const verified=tcdbProduct(title.replace(/ (?:Hockey|Baseball) Checklist \| Trading Card Database$/,''));
     if(!verified||verified.year!==product.year||verified.brand!==product.brand||verified.set!==product.set)throw new Error('Product identity mismatch.');

@@ -36,7 +36,7 @@ export default async function ShopLandingPage() {
       <header className="storeHeader">
         <a className="storeBrand" href="#" aria-label="ShadowFox Cards home">
           <Image
-            src="/shadowfox-logo.png"
+            src="/icons/shadowfox-192.png"
             width={54}
             height={54}
             alt=""
@@ -85,7 +85,7 @@ export default async function ShopLandingPage() {
           <div className="storeBrandDisplay" aria-hidden="true">
             <div className="storeBrandRing">
               <Image
-                src="/shadowfox-logo.png"
+                src="/icons/shadowfox-512.png"
                 width={400}
                 height={400}
                 priority
