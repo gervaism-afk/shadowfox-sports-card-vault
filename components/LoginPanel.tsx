@@ -19,6 +19,24 @@ export default function LoginPanel() {
   const [gate, setGate] = useState("loading");
   const [code, setCode] = useState("");
   const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    function openInvitation() {
+      if (window.location.pathname !== "/login") return;
+      // Only handle our own fragment. Leave Auth recovery and confirmation links alone.
+      const match = /^#invite=([0-9a-f]{32})$/i.exec(window.location.hash);
+      if (!match) return;
+      setCode(match[1]);
+      setRetry(n => n + 1);
+      setStatus("");
+      setMode("signup");
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+    openInvitation();
+    window.addEventListener("hashchange", openInvitation);
+    return () => window.removeEventListener("hashchange", openInvitation);
+  }, []);
+
   useEffect(() => {
     if (mode !== "signup") return;
     let current = true;

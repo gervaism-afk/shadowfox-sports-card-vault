@@ -96,12 +96,21 @@ function Workspace({admin}:{admin:boolean}){
       </section>
       <section className={css.panel}>
         <div className={css.row}><h2>Invitation codes</h2><button className="btn primary" disabled={busy} onClick={()=>run("issue")}>Generate code</button></div>
-        <p>Each code lasts 14 days and works once in invitation-only mode. Send it privately with the <Link href="/login">sign-up page</Link> and ask the tester to choose Create Account.</p>
+        <p>Each code lasts 14 days and works once in invitation-only mode. Copy a private invite link for each tester. It opens Create Account with their code filled in. Anyone with the link can use it until the code expires or is revoked.</p>
         <p>{available.length} available · {invites.filter(i=>i.redeemed).length} used</p>
         {(showHistory?invites:available).map(i=><div key={i.code} className={css.item}>
           <span className={css.tag}>{state(i)}</span> · {i.redeemed ? (i.username||"Collector")+" · "+date(i.redeemed) : i.revoked ? date(i.revoked) : "Expiry "+date(i.expires)}
           <code>{i.code}</code>
           {state(i)==="Available"&&<div className={css.row}>
+            <button className="btn primary" onClick={async()=>{
+              const link="https://www.shadowfoxcards.ca/login#invite="+i.code;
+              try{
+                await navigator.clipboard.writeText(link);
+                setMessage("Invite link copied. Send it privately to one tester.");
+              }catch{
+                window.prompt("Copy this private invite link",link);
+              }
+            }}>Copy invite link</button>
             <button className="btn secondary" onClick={async()=>{
               try{await navigator.clipboard.writeText(i.code);setMessage("Invitation code copied.")}
               catch{setMessage("Select the code above and copy it manually.")}

@@ -134,8 +134,13 @@ test('beta registration checks invitation before signup and keeps login open',as
   await expect(page.getByLabel('Username')).toBeVisible();
   await expect(page.getByLabel('Invitation code')).toHaveCount(0);
   mode='invite';
-  await page.reload();
-  await page.locator('.authTabs').getByText('Create Account').click();
+  const code='abcd'.repeat(8);
+  await page.goto('/login#invite='+code);
+  await expect(page.getByLabel('Invitation code')).toHaveValue(code);
+  await expect(page).toHaveURL(/\/login$/);
+  expect(signup).toBe('');
+  await page.goto('/login#invite='+'1234'.repeat(8));
+  await expect(page.getByLabel('Invitation code')).toHaveValue('1234'.repeat(8));
   await page.getByLabel('Invitation code').fill('bad');
   await page.getByLabel('Username').fill('Collector');
   await page.getByLabel('Email',{exact:true}).fill(user.email);
@@ -191,10 +196,16 @@ test('beta mobile feedback, triage and invitation controls',async({page})=>{
   await expect(page.getByText('Live · Invitation only')).toBeVisible();
   await page.getByText('Generate code').click();
   await expect(page.getByText('Copy code')).toBeVisible();
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{
+    writeText:async(text:string)=>{document.body.dataset.copied=text}
+  }}));
+  await page.getByText('Copy invite link').click();
+  await expect(page.locator('body')).toHaveAttribute('data-copied','https://www.shadowfoxcards.ca/login#invite='+'abcd'.repeat(8));
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.getByText('Revoke',{exact:true}).click();
   await page.getByText('Show history').click();
   await expect(page.getByText('Revoked',{exact:true})).toBeVisible();
+  await expect(page.getByText('Copy invite link')).toHaveCount(0);
   await page.getByLabel('Show reports').selectOption('bug');
   await page.locator('summary').filter({hasText:'Photo preview'}).click();
   await page.getByLabel('Report status').selectOption('Resolved');
