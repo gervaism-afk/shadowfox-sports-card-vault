@@ -192,6 +192,7 @@ test("regular users cannot render admin tools and unsigned admin APIs reject req
   request,
 }) => {
   await fixture(page, "user");
+  expect((await request.post("/api/admin/beta-email")).status()).toBe(401);
   await page.goto("/admin/tools");
   await expect(page).toHaveURL(/\/$/);
   await expect(
@@ -200,6 +201,7 @@ test("regular users cannot render admin tools and unsigned admin APIs reject req
   for (const path of [
     "/api/admin/system",
     "/api/admin/catalog?sport=Hockey&year=2026",
+    "/api/admin/beta-email",
   ])
     expect((await request.get(path)).status()).toBe(401);
   expect(

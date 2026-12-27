@@ -4,6 +4,7 @@ import {useEffect, useState} from "react";
 import Link from "next/link";
 import {useAuth} from "./AuthProvider";
 import {supabase} from "@/lib/supabase";
+import BetaEmail,{DeliveryStatus,type Mailbox} from "./BetaEmail";
 import Guide from "./Guide";
 import guide from "./guide.module.css";
 import css from "./beta.module.css";
@@ -32,6 +33,7 @@ export default function Beta({admin=false}:{admin?:boolean}){
 }
 
 function Workspace({admin}:{admin:boolean}){
+  const [box,setBox]=useState<Mailbox>();
   const [data,setData]=useState<Data>();
   const [busy,setBusy]=useState(true);
   const [message,setMessage]=useState("");
@@ -94,6 +96,7 @@ function Workspace({admin}:{admin:boolean}){
           if(window.confirm(descriptions[choice]+" Apply this change to the live Vault?"))void run("mode",{mode:choice,previous:data.mode});
         }}>Save registration</button>
       </section>
+      <BetaEmail codes={available} mode={data.mode} box={box} setBox={setBox} revision={data}/>
       <section className={css.panel}>
         <div className={css.row}><h2>Invitation codes</h2><button className="btn primary" disabled={busy} onClick={()=>run("issue")}>Generate code</button></div>
         <p>Each code lasts 14 days and works once in invitation-only mode. Copy a private invite link for each tester. It opens Create Account with their code filled in. Anyone with the link can use it until the code expires or is revoked.</p>
@@ -101,6 +104,7 @@ function Workspace({admin}:{admin:boolean}){
         {(showHistory?invites:available).map(i=><div key={i.code} className={css.item}>
           <span className={css.tag}>{state(i)}</span> · {i.redeemed ? (i.username||"Collector")+" · "+date(i.redeemed) : i.revoked ? date(i.revoked) : "Expiry "+date(i.expires)}
           <code>{i.code}</code>
+          <DeliveryStatus delivery={box?.history.find(d=>d.code===i.code)}/>
           {state(i)==="Available"&&<div className={css.row}>
             <button className="btn primary" onClick={async()=>{
               const link="https://www.shadowfoxcards.ca/login#invite="+i.code;

@@ -189,6 +189,19 @@ test('beta mobile feedback, triage and invitation controls',async({page})=>{
   await page.locator('textarea').fill('Please add an export format.');
   await page.getByText('Send feedback').click();
   await expect(page.locator('summary').filter({hasText:'Export'})).toBeVisible();
+  let from='',sent=0;
+  const history:any[]=[];
+  await page.route('**/api/admin/beta-email',async route=>{
+    const req=route.request();
+    if(req.method()==='GET')return route.fulfill({json:{from,history}});
+    const body=req.postDataJSON();
+    if(body.action==='configure')from=body.from;
+    if(body.action==='send'){
+      sent++;
+      history.push({...body,state:'sent',started:new Date().toISOString()});
+    }
+    return route.fulfill({json:{ok:true}});
+  });
   await page.goto('/admin/beta');
   page.on('dialog',d=>d.accept());
   await page.getByLabel('New accounts').selectOption('invite');
@@ -202,6 +215,19 @@ test('beta mobile feedback, triage and invitation controls',async({page})=>{
   await page.getByText('Copy invite link').click();
   await expect(page.locator('body')).toHaveAttribute('data-copied','https://www.shadowfoxcards.ca/login#invite='+'abcd'.repeat(8));
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.getByRole('button',{name:'Set up sender'}).click();
+  await page.getByLabel('Sender email').fill('admin@example.test');
+  await page.getByLabel('Resend API key').fill('re_test_dummy_key');
+  await page.getByText('Save sender').click();
+  await page.getByLabel('Tester name').fill('Alice');
+  await page.getByLabel('Tester email').fill('alice@example.test');
+  await page.getByText('Preview invitation').click();
+  await expect(page.getByText(/Hi Alice/)).toContainText('/login#invite='+'abcd'.repeat(8));
+  expect(sent).toBe(0);
+  await page.getByRole('button',{name:'Send invitation'}).click();
+  await expect(page.getByText(/Accepted by email service/)).toBeVisible();
+  expect(sent).toBe(1);
+  await expect(page.getByText('Preview invitation')).toHaveCount(0);
   await page.getByText('Revoke',{exact:true}).click();
   await page.getByText('Show history').click();
   await expect(page.getByText('Revoked',{exact:true})).toBeVisible();
