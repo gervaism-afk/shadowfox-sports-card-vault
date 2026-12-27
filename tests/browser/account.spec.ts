@@ -222,7 +222,10 @@ test('beta mobile feedback, triage and invitation controls',async({page})=>{
   await page.getByLabel('Tester name').fill('Alice');
   await page.getByLabel('Tester email').fill('alice@example.test');
   await page.getByText('Preview invitation').click();
-  await expect(page.getByText(/Hi Alice/)).toContainText('/login#invite='+'abcd'.repeat(8));
+  const preview=page.frameLocator('iframe[title="Invitation email preview"]');
+  await expect(preview.getByText("Hi Alice,")).toBeVisible();
+  await expect(preview.getByRole("link",{name:"Join the Beta"})).toHaveAttribute("href","https://www.shadowfoxcards.ca/login#invite="+"abcd".repeat(8));
+  await expect(preview.locator("body")).not.toContainText("#invite=");
   expect(sent).toBe(0);
   await page.getByRole('button',{name:'Send invitation'}).click();
   await expect(page.getByText(/Accepted by email service/)).toBeVisible();

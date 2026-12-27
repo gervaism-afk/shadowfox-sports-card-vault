@@ -2,7 +2,7 @@
 
 import {useEffect,useState} from "react";
 import {supabase} from "@/lib/supabase";
-import {invitationSubject,invitationText,validInvitation} from "@/lib/beta-email";
+import {invitationHtml,invitationSubject,invitationText,validInvitation} from "@/lib/beta-email";
 import css from "./beta.module.css";
 
 type Delivery={code:string;tester:string;email:string;started:string;state:"sent"|"sending"|"failed"|"unknown"};
@@ -94,7 +94,8 @@ export default function BetaEmail({codes,mode,box,setBox,revision}:{
           {preview&&selected?<div className={css.item}>
             <strong>To {recipient.email}</strong>
             <p>{invitationSubject}</p>
-            <p>{text}</p>
+            {box.from ? <iframe title="Invitation email preview" sandbox="" tabIndex={-1}
+              className={css.emailPreview} srcDoc={invitationHtml(recipient.tester,selected.code,selected.expires)}/> : <p>{text}</p>}
             <div className={css.row}>
               <button className="btn secondary" type="button" onClick={()=>setPreview(false)}>Edit invitation</button>
               {box.from?<button className="btn primary" type="submit">{busy?"Sending…":"Send invitation"}</button>:

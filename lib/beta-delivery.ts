@@ -1,5 +1,5 @@
 import {createCipheriv, createDecipheriv, randomBytes} from "node:crypto";
-import {invitationSubject,invitationText} from "./beta-email";
+import {invitationHtml,invitationSubject,invitationText} from "./beta-email";
 
 export type Sender = {from:string;key:string};
 function secret(){
@@ -26,7 +26,8 @@ export async function deliver(sender:Sender,recipient:{tester:string;email:strin
       method:"POST", redirect:"error", cache:"no-store", signal:AbortSignal.timeout(12000),
       headers:{"Content-Type":"application/json",Authorization:"Bearer "+sender.key,"Idempotency-Key":"vault-invite/"+reservation.attempt},
       body:JSON.stringify({from:"ShadowFox Card Vault <"+sender.from+">",to:[recipient.email],
-        subject:invitationSubject,text:invitationText(recipient.tester,recipient.code,reservation.expires)})
+        subject:invitationSubject,html:invitationHtml(recipient.tester,recipient.code,reservation.expires),
+        text:invitationText(recipient.tester,recipient.code,reservation.expires)})
     });
     if(response.ok && (await response.json())?.id)return "sent";
     if(response.status>=400 && response.status<500 && ![408,409].includes(response.status))return "failed";
