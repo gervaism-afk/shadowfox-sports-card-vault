@@ -4,6 +4,33 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 const userId = '11111111-1111-4111-8111-111111111111';
+for (const status of [503, 403, 504, 0]) {
+  test('overview recovery for status '+status, async ({page}) => {
+    await fixture(page,[row({quantity:7})]);
+    let attempts=0, reports=0;
+    await page.route('**/api/incidents',route=>{
+      if(route.request().headers()['x-vault-event']==='overview') reports++;
+      return route.fulfill({status:204});
+    });
+    await page.route('**/rpc/vault_overview',route=>{
+      if(route.request().method()==='OPTIONS') return route.fallback();
+      attempts++;
+      if(status===503 && attempts===1) return route.fulfill({status,headers:{'access-control-allow-origin':'*'},json:{message:'Unavailable'}});
+      if(status===0 && attempts===1) return route.abort('failed');
+      if(status===403 || status===504) return route.fulfill({status,headers:{'access-control-allow-origin':'*'},json:{message:'Unavailable'}});
+      return route.fallback();
+    });
+    await page.goto('/');
+    if(status===403 || status===504){
+      await expect(page.getByText('Retry loading overview')).toBeVisible();
+      await expect.poll(()=>reports).toBe(1);
+    }else{
+      await expect(page.getByLabel('Vault totals')).toContainText('7');
+      expect(reports).toBe(0);
+    }
+    expect(attempts).toBe(status===403 ? 1 : 2);
+  });
+}
 test('Tim Hortons is a private sidebar section with a mobile menu entry', async ({page}) => {
   await fixture(page);
   await page.route('https://shadowfox-tims-tracker.vercel.app/**', route => route.fulfill({

@@ -167,7 +167,19 @@ async function uploadDataUrl(
 export async function loadOverview(signal:AbortSignal){
   const user=await requireUser();
   signal.throwIfAborted();
-  const {data,error}=await supabase!.rpc("vault_overview").abortSignal(signal);
+  // This read-only RPC uses POST, so the SDK won't retry transient failures.
+  const read = () => supabase!.rpc("vault_overview").abortSignal(signal);
+  let result = await read();
+  signal.throwIfAborted();
+  if (result.error && [0,408,502,503,504].includes(result.status) && navigator.onLine) {
+    await new Promise(resolve => setTimeout(resolve, 750 + Math.random()*500));
+    signal.throwIfAborted();
+    if ((await requireUser()).id !== user.id) throw Error("Account changed. Reload your vault.");
+    signal.throwIfAborted();
+    result = await read();
+  }
+  signal.throwIfAborted();
+  const {data,error}=result;
   if(error)throw error;
   if(!data||!Array.isArray(data.recent)||data.recent.some((row:CardRow)=>row.user_id!==user.id)||
     ![data.total,data.entries,data.value,data.valued].every(Number.isFinite))
