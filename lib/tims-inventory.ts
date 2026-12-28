@@ -1,3 +1,4 @@
+import { inventoryReader } from "./inventory-reader";
 import { recordSync, type SyncState } from "./vault-sync";
 import { supabase } from "./supabase";
 
@@ -5,17 +6,24 @@ import { supabase } from "./supabase";
 // or receives a Supabase session. RLS checks the account on every request.
 type Request = { id: number; action: "read" | "save"; revision?: string | null; entries?: Record<string, number> };
 
-async function run(account: string, request: Request) {
+function createReader(account:string) {
+  return inventoryReader(async()=>{
+    const {data,error}=await supabase!.from("tims_inventory").select("revision").eq("user_id",account).maybeSingle();
+    if(error)throw error;
+    return data?.revision ?? null;
+  },async()=>{
+    const {data,error}=await supabase!.from("tims_inventory").select("revision,entries").eq("user_id",account).maybeSingle();
+    if(error)throw error;
+    return data ?? {revision:null,entries:{}};
+  });
+}
+
+async function run(account: string, request: Request, read:ReturnType<typeof createReader>) {
   if (!supabase) throw Error();
   const db = supabase;
   const session = await db.auth.getSession();
   if (session.error || session.data.session?.user.id !== account) throw Error();
-  if (request.action === "read") {
-    const { data, error } = await db.from("tims_inventory").select("revision,entries")
-      .eq("user_id", account).maybeSingle();
-    if (error) throw error;
-    return data ?? { revision: null, entries: {} };
-  }
+  if (request.action === "read") return read();
   const { entries, revision } = request;
   if (request.action !== "save" || !entries || typeof entries !== "object" || Array.isArray(entries)
       || Object.keys(entries).length > 15000 || Object.entries(entries).some(([k,n]) =>
@@ -32,6 +40,7 @@ async function run(account: string, request: Request) {
 }
 
 export function bindInventory(account: string, port: MessagePort, report?: (state:SyncState|"unreported")=>void) {
+  const read=createReader(account);
   let previous="", last=0;
   port.onmessage = async ({ data }) => {
     if(data?.action==="queue"||data?.action==="device"){
@@ -45,7 +54,7 @@ export function bindInventory(account: string, port: MessagePort, report?: (stat
     }
     if(data?.action==="device" && ["synced","pending","conflict"].includes(data.state)){
       const key=data.state+":"+data.revision;
-      if(!report && key===previous && Date.now()-last<45000)return;
+      if(!report && key===previous && Date.now()-last<75000)return;
       try{
         await recordSync(account,data.state,data.revision??null);
         previous=key;last=Date.now();report?.(data.state);
@@ -54,7 +63,7 @@ export function bindInventory(account: string, port: MessagePort, report?: (stat
     }
     if (!Number.isSafeInteger(data?.id)) return;
     try {
-      port.postMessage({ id: data.id, ...await run(account, data) });
+      port.postMessage({ id: data.id, ...await run(account, data, read) });
     } catch {
       port.postMessage({ id: data.id, failed: true });
     }

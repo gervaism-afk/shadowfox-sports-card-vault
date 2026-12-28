@@ -52,7 +52,11 @@ async function run(){
       const {data,error}=await db.storage.from("card-images").download(photo.name,{}, {cache:"no-store"});
       if(error||!data)throw Error("Image failed");
       return Buffer.from(await data.arrayBuffer());
-    },value=>{phase=value;});
+    },value=>{phase=value;},async()=>{
+      const {data,error}=await db.rpc("vault_backup_photo_versions");
+      if(error||!Array.isArray(data))throw Error("Photo verification failed");
+      return data;
+    });
     phase="verified";
     await control("complete",counts);
     console.info("Recovery complete",counts);

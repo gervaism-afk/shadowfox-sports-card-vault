@@ -9,7 +9,8 @@ type Snapshot={at:string;tables:Record<string,unknown[]>;photos:Photo[];accounts
 type Item={pathname:string;size:number;uploadedAt:Date};
 type Index=Record<string,{digest:string;size:number}>;
 type Archive={format:1;commit:string;source:string;database:Snapshot;files:Index};
-export const key=(p:Photo)=>prefix+"photos/"+hash(JSON.stringify([p.name,p.version,p.etag]));
+type Version=Pick<Photo,"name"|"version"|"etag">;
+export const key=(p:Version)=>prefix+"photos/"+hash(JSON.stringify([p.name,p.version,p.etag]));
 export function decode(data:Buffer,path:string):Archive{
   if(!path.endsWith("-"+hash(data)+".json.gz"))throw Error("Archive integrity");
   const result=JSON.parse(gunzipSync(data).toString()) as Archive;
@@ -22,7 +23,7 @@ export interface Store{
   write:(path:string,bytes:Buffer)=>Promise<void>;
   remove:(paths:string[])=>Promise<void>;
 }
-export async function backup(store:Store,exportRows:()=>Promise<string>,download:(p:Photo)=>Promise<Buffer>,stage:(s:string)=>void){
+export async function backup(store:Store,exportRows:()=>Promise<string>,download:(p:Photo)=>Promise<Buffer>,stage:(s:string)=>void,photoVersions:()=>Promise<Version[]>){
   stage("database");
   const raw=await exportRows();
   const db:Snapshot=JSON.parse(raw);
@@ -56,8 +57,7 @@ export async function backup(store:Store,exportRows:()=>Promise<string>,download
   const results=await Promise.allSettled(Array.from({length:8},copy));
   if(results.some(r=>r.status==="rejected"))throw Error("Photo copy failed");
   stage("consistency");
-  const after:Snapshot=JSON.parse(await exportRows());
-  const versions=new Set(after.photos.map(key));
+  const versions=new Set((await photoVersions()).map(key));
   if(db.photos.some(p=>!versions.has(key(p))))throw Error("Photo changed during copy");
   stage("verification");
   const meta=JSON.stringify({format:1,commit:process.env.VERCEL_GIT_COMMIT_SHA,source:process.env.NEXT_PUBLIC_SUPABASE_URL,files});

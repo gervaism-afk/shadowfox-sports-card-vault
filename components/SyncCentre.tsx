@@ -18,16 +18,21 @@ export default function SyncCentre({uid,preview,busy,refreshCards}:{
   const [error,setError]=useState(""),[note,setNote]=useState(""),[point,setPoint]=useState("");
   const [syncing,setSyncing]=useState(false),[reading,setReading]=useState(false);
   const seq=useRef(0),alive=useRef(true);
+  // Restore points are created daily. Keep live device checks independent.
+  const pointCache=useRef<{uid:string;until:number;data:Point[]} | null>(null);
   const refresh=useCallback(async()=>{
+    if(document.hidden||!navigator.onLine)return;
     const request=++seq.current;
+    const cached=pointCache.current;
     try{
       const [devices,points,inventory]=await Promise.all([
         supabase!.from("vault_devices").select("*").eq("user_id",uid).order("last_seen",{ascending:false}),
-        supabase!.from("vault_recovery").select("saved_on,saved_at").eq("user_id",uid).order("saved_on",{ascending:false}).limit(30),
+        cached?.uid===uid && cached.until>Date.now()?{data:cached.data,error:null}:supabase!.from("vault_recovery").select("saved_on,saved_at").eq("user_id",uid).order("saved_on",{ascending:false}).limit(30),
         supabase!.from("tims_inventory").select("revision").eq("user_id",uid).maybeSingle()
       ]);
       if(devices.error||points.error||inventory.error)throw Error();
       if(seq.current!==request)return;
+      if(points.data!==cached?.data)pointCache.current={uid,until:Date.now()+300000,data:points.data};
       setView({devices:devices.data,points:points.data,revision:inventory.data?.revision??null,id:deviceId()});
       setError("");
     }catch{if(request===seq.current)setError("Unable to check cloud status. Check your connection and try again.");}
@@ -38,7 +43,8 @@ export default function SyncCentre({uid,preview,busy,refreshCards}:{
     const check=()=>{if(!document.hidden)void refresh();};
     const timer=setInterval(check,20000);
     document.addEventListener("visibilitychange",check);
-    return ()=>{alive.current=false;seq.current++;clearInterval(timer);document.removeEventListener("visibilitychange",check);};
+    window.addEventListener("online",check);
+    return ()=>{alive.current=false;seq.current++;clearInterval(timer);window.removeEventListener("online",check);document.removeEventListener("visibilitychange",check);};
   },[refresh]);
   const report=useCallback((state:SyncState|"unreported")=>{
     if(!alive.current)return;

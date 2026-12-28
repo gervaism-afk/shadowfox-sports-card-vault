@@ -11,8 +11,17 @@ export default function AutomaticSoldPrices({cardId,onApply,researchOnly=false}:
  let estimate:number|null=null;
  try{if(sales.length)estimate=estimateConfirmedSales(sales.map((item,i)=>({id:String(i),amount:item.amount!,currency:item.currency as 'CAD'|'USD',context:item.title})),result.fx?.rate).estimateCad;}catch{}
  useEffect(()=>{setSelected([]);setResult({status:'pending'});const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;let attempts=0;
-  async function load(){try{const {data}=await supabase!.auth.getSession();if(controller.signal.aborted)return;const response=await fetch('/api/pricing/sold?cardId='+encodeURIComponent(cardId),{headers:{Authorization:`Bearer ${data.session?.access_token||''}`},signal:controller.signal,cache:'no-store'});const json=await response.json();if(!response.ok)throw Error(json.error||'Could not load sold prices.');setResult(json);if(json.status==='pending'&&++attempts<24)timer=setTimeout(load,5000);else if(json.status==='pending')setResult({status:'pending-later',message:'The lookup is still running. Reopen this card in a moment to see the result.'});}catch{if(!controller.signal.aborted)setResult({status:'unavailable',message:'Sold prices are temporarily unavailable. You can still use manual price review.'});}}
-  void load();return()=>{controller.abort();if(timer)clearTimeout(timer);};
+  let waiting=false;
+  function resume(){
+    if(waiting&&!document.hidden&&navigator.onLine&&!controller.signal.aborted)void load();
+  }
+  document.addEventListener('visibilitychange',resume);
+  window.addEventListener('online',resume);
+  async function load(){
+    waiting=document.hidden||!navigator.onLine;
+    if(waiting||controller.signal.aborted)return;
+    try{const {data}=await supabase!.auth.getSession();if(controller.signal.aborted)return;const response=await fetch('/api/pricing/sold?cardId='+encodeURIComponent(cardId),{headers:{Authorization:`Bearer ${data.session?.access_token||''}`},signal:controller.signal,cache:'no-store'});const json=await response.json();if(!response.ok)throw Error(json.error||'Could not load sold prices.');setResult(json);if(json.status==='pending'&&++attempts<12)timer=setTimeout(load,attempts<=2?5000:12000);else if(json.status==='pending')setResult({status:'pending-later',message:'The lookup is still running. Reopen this card in a moment to see the result.'});}catch{if(!controller.signal.aborted)setResult({status:'unavailable',message:'Sold prices are temporarily unavailable. You can still use manual price review.'});}}
+  void load();return()=>{controller.abort();document.removeEventListener('visibilitychange',resume);window.removeEventListener('online',resume);if(timer)clearTimeout(timer);};
  },[cardId]);
  return <section className="softPanel automaticSoldPrices" style={{marginTop:16,overflowWrap:'anywhere'}} aria-label="Automatic sold prices">
  <h3>Recent sold prices</h3>

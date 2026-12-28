@@ -9,13 +9,14 @@ async function handle(request:Request){
  const token=request.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];if(!token)return NextResponse.json({error:'Sign in to view sold prices.'},{status:401,headers});
  const db=createAdminClient();const {data:auth,error:authError}=await db.auth.getUser(token);if(authError||!auth.user)return NextResponse.json({error:'Please sign in again.'},{status:401,headers});
  const id=new URL(request.url).searchParams.get('cardId');if(!id||! /^[a-f0-9-]{36}$/i.test(id))return NextResponse.json({error:'Invalid card.'},{status:400,headers});
- const {data:row,error}=await db.from('cards').select('*').eq('id',id).eq('user_id',auth.user.id).maybeSingle();if(error||!row)return NextResponse.json({error:'Card unavailable.'},{status:404,headers});
+ const {data:row,error}=await db.from('cards').select('sport,team,player,year,brand,set_name,subset,parallel,card_number,grading_company,grade,autograph,relic_patch,serial_number').eq('id',id).eq('user_id',auth.user.id).maybeSingle();if(error||!row)return NextResponse.json({error:'Card unavailable.'},{status:404,headers});
  if(!process.env.APIFY_API_TOKEN)return NextResponse.json({status:'unavailable',message:'Automatic sold prices are not configured.'},{headers});
  const card={sport:row.sport,team:row.team,player:row.player,year:row.year,brand:row.brand,set:row.set_name,subset:row.subset,parallel:row.parallel,cardNumber:row.card_number,gradingCompany:row.grading_company,grade:row.grade,autograph:row.autograph,relicPatch:row.relic_patch,serialNumber:row.serial_number} as CardRecord;
  if([card.player,card.year,card.brand,card.set,card.cardNumber].some(v=>!v?.trim()))return NextResponse.json({status:'incomplete',message:'Add player, year, brand, set and card number to look up sold prices.'},{headers});
  const key=createHash('sha256').update(JSON.stringify(card)).digest('hex');
  const {data:reservation,error:reserveError}=await db.rpc('reserve_sold_price_lookup',{cache_key:key});if(reserveError)return NextResponse.json({status:'unavailable',message:'Sold-price lookup is temporarily unavailable.'},{headers});
- let {data:cache}=await db.from('sold_price_cache').select('*').eq('query_key',key).maybeSingle();
+ const {data:cache}=reservation==='start'||reservation==='failed'?{data:null}:
+   await db.from('sold_price_cache').select('run_id,result').eq('query_key',key).maybeSingle();
  if(reservation==='budget')return NextResponse.json({status:'budget',message:'The monthly automatic lookup allowance is used. Free manual sold-price review is still available.',...(cache?.result?{previous:cache.result}:{})},{headers});
  if(reservation==='failed')return NextResponse.json({status:'unavailable',message:'The last lookup was unavailable. It will retry after six hours.'},{headers});
  try {

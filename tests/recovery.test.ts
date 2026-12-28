@@ -11,11 +11,14 @@ test("restore, reuse, version changes, retention and corruption detection",async
   };
   const tables=Object.fromEntries(requiredTables.map(t=>[t,[{id:1}]]));
   let n=0,copies=0;
-  const run=async(version="1")=>{
-    const raw=JSON.stringify({at:new Date(86400000*(++n)),tables,accounts:[],photos:[{name:"a/front/test",version,size:3}]});
-    await backup(store,async()=>raw,async()=>{copies++;return Buffer.from("abc");},()=>{});
+  let exports=0;
+  const run=async(version="1",verified=version)=>{
+    const raw=JSON.stringify({at:new Date(86400000*(++n)),tables,accounts:[],photos:[{name:"a/front/test",version,size:3,etag:"tag"}]});
+    await backup(store,async()=>{exports++;return raw;},async()=>{copies++;return Buffer.from("abc");},()=>{},async()=>[{name:"a/front/test",version:verified,etag:"tag"}]);
   };
   await run();await run();
+  assert.equal(exports,2);
+  await assert.rejects(run("1","changed"),/Photo changed/);
   assert.equal(copies,1);
   const [photo,path]=[...data.keys()];
   assert.deepEqual(decode(data.get(path)!,path).database.tables,tables);
