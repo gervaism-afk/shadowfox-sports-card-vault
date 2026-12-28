@@ -50,3 +50,17 @@ test("failed-save compensation preserves images from a committed save", async ()
   assert.equal(await removeUnreferencedCardImage(f.client, "owner", f.image, f.origin), false);
   assert.deepEqual(f.removed, []);
 });
+
+test("overlapping cleanup jobs remove an object only once",async()=>{
+  const f=fixture();
+  await Promise.all(Array.from({length:50},()=>cleanupCardImages(f.client,"owner",f.origin)));
+  assert.equal(f.removed.length,1);
+  assert.equal(f.deleted.length,1);
+});
+test("empty scans are scoped to the owner, and errors can retry",async()=>{
+  const calls:string[]=[];
+  const client={from:()=>({select(){return this},eq(_:string,id:string){calls.push(id);return this},order(){return this},
+    async limit(){return {data:[],error:calls.length===1?Error("offline"):null}}})} as unknown as SupabaseClient;
+  for(const id of ["a","a","a","b","b"])await cleanupCardImages(client,id,"project");
+  assert.deepEqual(calls,["a","a","b"]);
+});

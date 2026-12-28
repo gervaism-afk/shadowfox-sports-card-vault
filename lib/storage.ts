@@ -270,11 +270,29 @@ export async function saveCard(
 export async function findDuplicate(
   card: CardRecord,
 ): Promise<CardRecord | null> {
-  const data = await loadCards();
-  const existing = data.find(
-    (x) => duplicateKey(x) === duplicateKey(card) && x.id !== card.id,
-  );
-  return existing || null;
+  const user = await requireUser();
+  const key = duplicateKey(card);
+  // Narrow candidates without changing JS whitespace, accent or alias rules.
+  type Candidate = Omit<CardRow,"notes"|"estimated_value_cad"|"front_image_url"|"back_image_url"|"price_evidence">;
+  const rows = await fetchAllRows<Candidate>((from,to)=>{
+    let query=supabase!.from("cards")
+      .select("id,user_id,created_at,updated_at,sport,player,year,brand,set_name,subset,card_number,team,rookie,autograph,relic_patch,serial_number,parallel,grading_company,grade,quantity",{count:"exact"})
+      .eq("user_id",user.id).eq("rookie",card.rookie).eq("autograph",card.autograph).eq("relic_patch",card.relicPatch);
+    const year=card.year.trim(), number=card.cardNumber.trim();
+    if(/^\d{4}(-\d{2,4})?$/.test(year))query=query.like("year","%"+year+"%");
+    if(/^\d{1,10}$/.test(number))query=query.like("card_number","%"+number+"%");
+    return query.order("created_at",{ascending:false}).order("id").range(from,to);
+  },row=>row.id);
+  for(const row of rows){
+    if(row.id===card.id)continue;
+    const candidate=rowToCard({...row,notes:"",estimated_value_cad:0,front_image_url:"",back_image_url:""});
+    if(duplicateKey(candidate)!==key)continue;
+    // Only fetch the full record for a match, and verify it is still current.
+    const match=await getCard(row.id);
+    if(!match||duplicateKey(match)!==key)throw Error("The matching card changed. Please try again.");
+    return match;
+  }
+  return null;
 }
 
 export async function increaseQuantity(id: string, addQty: number) {

@@ -22,7 +22,8 @@ const user = { id: userId, email: 'collector@example.test', aud: 'authenticated'
 function row(patch: Record<string, unknown> = {}) {
   return { id: randomUUID(), user_id: userId, sport: 'Hockey', player: 'Test Player', year: '2023', brand: 'Upper Deck', set_name: '', subset: '', card_number: '', team: '', rookie: false, autograph: false, relic_patch: false, serial_number: '', parallel: '', grading_company: '', grade: '', quantity: 1, estimated_value_cad: 0, notes: '', front_image_url: '', back_image_url: '', created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...patch };
 }
-async function fixture(page: Page, initial: ReturnType<typeof row>[] = []) {
+async function fixture(page: Page, initial: ReturnType<typeof row>[] = [], account = user) {
+  const userId=account.id;
   await page.route('**/api/incidents',route=>route.fulfill({status:204}));
   await page.route('**/api/identify', route => route.fulfill({ status: 503, json: { error: 'AI identification is not configured.' } }));
   await page.route('**/api/catalog?**', route => { const sport=new URL(route.request().url()).searchParams.get('sport');return route.fulfill({json:{sport,teams:sport==='Hockey'?['Montréal Canadiens']:['Toronto Blue Jays'],players:[{name:sport==='Hockey'?'Nick Suzuki':'Vladimir Guerrero Jr.',team:''}],sets:[...(sport==='Hockey'?[{year:'2025-26',brand:'Upper Deck',set:'Series 1',url:'https://upperdeck.com/checklist/2025-26-ud-series-1-checklist/'},{year:'2025-26',brand:'Upper Deck',set:'Series 2',url:'https://example.test/series-2'}]:[{year:'2026',brand:'Topps',set:'Base',url:'https://baseballcardpedia.com/index.php/2026_Topps'}]),{year:sport==='Hockey'?'2026-27':'2026',brand:sport==='Hockey'?'Upper Deck':'Topps',set:sport==='Hockey'?'Tim Hortons':'Chrome',url:'https://example.test/checklist'}],sources:[]}}); });
@@ -32,14 +33,14 @@ async function fixture(page: Page, initial: ReturnType<typeof row>[] = []) {
   const token = [Buffer.from('{"alg":"HS256"}').toString('base64url'), Buffer.from(JSON.stringify({ sub: userId, exp: Math.floor(Date.now() / 1000) + 3600, role: 'authenticated' })).toString('base64url'), 'test-only-signature'].join('.');
   await page.addInitScript(({ token, user }) => {
     localStorage.setItem('sb-127-auth-token', JSON.stringify({ access_token: token, refresh_token: 'fixture-refresh-token', expires_at: Math.floor(Date.now() / 1000) + 3600, expires_in: 3600, token_type: 'bearer', user }));
-  }, { token, user });
+  }, { token, user:account });
   await page.route('http://127.0.0.1:54321/**', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     const headers = { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 200, headers, body: '{}' });
     calls.push(`${request.method()} ${url.pathname}`);
-    if (url.pathname === '/auth/v1/user') return route.fulfill({ headers, json: user });
+    if (url.pathname === '/auth/v1/user') return route.fulfill({ headers, json: account });
     if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers, body: '' });
     if (['/rest/v1/card_history','/rest/v1/vault_devices','/rest/v1/vault_recovery','/rest/v1/tims_inventory'].includes(url.pathname)) return route.fulfill({headers,json:[]});
     if(url.pathname==='/rest/v1/rpc/vault_overview')return route.fulfill({headers,json:{
@@ -1221,6 +1222,11 @@ test('welcome scanner includes photo tips and manual alternative',async({page})=
 
 test('guided entry checks duplicates and preserves a draft when saving fails',async({page})=>{
   const db=await fixture(page,[row({player:'Known Player',year:'2023',card_number:'42'})]);
+  const requests:URL[]=[];
+  page.on('request',req=>{
+    const url=new URL(req.url());
+    if(req.method()==="GET"&&url.pathname==="/rest/v1/cards")requests.push(url);
+  });
   await page.goto('/manual?guide=1');
   await page.getByLabel('Player or team',{exact:true}).fill('Known Player');
   await page.getByRole('button',{name:'Continue',exact:true}).click();
@@ -1230,9 +1236,48 @@ test('guided entry checks duplicates and preserves a draft when saving fails',as
   await page.getByRole('button',{name:'Review card'}).click();
   await page.getByRole('button',{name:'Save card',exact:true}).click();
   await expect(page.getByRole('button',{name:'Add to existing quantity'})).toBeVisible();
+  const candidates=requests.find(u=>u.searchParams.get("card_number")==="like.%42%")?.searchParams;
+  expect(candidates?.get("year")).toBe("like.%2023%");
+  expect(candidates?.get("user_id")).toBe("eq."+userId);
+  expect(candidates?.get("select")).not.toMatch(/[*]|notes|image_url|price_evidence/);
   await page.route('**/rest/v1/cards?*',route=>route.request().method()==='POST'?route.fulfill({status:400,headers:{'access-control-allow-origin':'*'},json:{message:'Please retry this save'}}):route.fallback());
   await page.getByRole('button',{name:'Save separately'}).click();
   await expect(page.getByText('Please retry this save')).toBeVisible();
   await expect(page.getByText('Known Player',{exact:true})).toBeVisible();
   expect(db.rows.length).toBe(1);
+});
+
+test('simultaneous collector reconnects upload once and share empty cleanup checks',async({browser})=>{
+  test.setTimeout(120000);
+  const sessions=await Promise.all(Array.from({length:6},async(_,i)=>{
+    const page=await browser.newPage({viewport:{width:i%2?390:1280,height:840}});
+    const account={...user,id:randomUUID(),email:'collector'+i+'@example.test'};
+    const db=await fixture(page,[],account);
+    return {page,account,db};
+  }));
+  try {
+    await Promise.all(sessions.map(async({page,db},i)=>{
+      await page.goto('/manual');
+      const player=page.getByLabel('Player',{exact:true});
+      await expect(player).toBeVisible({timeout:45000});
+      await page.context().setOffline(true);
+      for(let j=0;j<5;j++){
+        await player.fill('Collector '+i+' Player '+j);
+        await page.getByRole('button',{name:'Save Card',exact:true}).click();
+        await expect(player).toHaveValue('');
+      }
+      expect(db.rows).toHaveLength(0);
+    }));
+    await Promise.all(sessions.map(({page})=>page.context().setOffline(false)));
+    await Promise.all(sessions.map(async({page,account,db},i)=>{
+      await expect(page.getByText('Offline cards synced.')).toBeVisible({timeout:30000});
+      expect(db.rows).toHaveLength(5);
+      expect(db.rows.every(r=>r.user_id===account.id && r.player.startsWith('Collector '+i+' '))).toBe(true);
+      expect(new Set(db.rows.map(r=>r.id)).size).toBe(5);
+      expect(db.calls.filter(c=>c==='POST /rest/v1/cards')).toHaveLength(5);
+    }));
+    const checks=sessions.map(({db})=>db.calls.filter(c=>c==='GET /rest/v1/card_image_cleanup').length);
+    console.log('Cleanup requests per collector',checks);
+    expect(checks).toEqual(sessions.map(()=>1));
+  }finally{await Promise.all(sessions.map(({page})=>page.close()));}
 });
