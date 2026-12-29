@@ -1341,7 +1341,12 @@ for(const action of ['Got it','Report a bug','Give feedback']){
   test('private beta welcome '+action,async({page})=>{
     await page.setViewportSize({width:360,height:720});
     await fixture(page,[row({quantity:1})]);
-    let pending=true,checks=0;
+    let pending=true,checks=0,displays=0;
+    await page.route('**/rpc/beta_welcome_seen',route=>{
+      if(route.request().method()==='OPTIONS')return route.fallback();
+      displays++;
+      return route.fulfill({status:204,headers:{'access-control-allow-origin':'*'}});
+    });
     await page.route('**/rpc/beta_welcome',route=>{
       if(route.request().method()==='OPTIONS')return route.fallback();
       if(route.request().postDataJSON().dismiss)pending=false;
@@ -1351,6 +1356,9 @@ for(const action of ['Got it','Report a bug','Give feedback']){
     await page.route('**/rpc/beta_reports',route=>route.request().method()==='OPTIONS'?route.fallback():route.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));
     await page.goto('/');
     const dialog=page.getByRole('dialog',{name:/private beta/i});
+    await expect(dialog).toBeVisible();
+    await expect.poll(()=>displays).toBe(1);
+    expect(pending).toBe(true);
     await dialog.getByRole('button',{name:action}).click();
     await expect(dialog).toBeHidden();
     expect(pending).toBe(false);

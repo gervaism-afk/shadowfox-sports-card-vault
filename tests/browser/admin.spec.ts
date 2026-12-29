@@ -58,7 +58,7 @@ test("existing users can join and leave beta without an invitation",async({page}
   await page.route("**/api/health",r=>r.fulfill({body:"VAULT_OK"}));
   await page.route("**/rest/v1/rpc/beta_command",r=>r.fulfill({headers,json:{
     checked:now,mode:"invite",sent:0,accepted:0,started:person.joined,pending:0,available:10,failed:0,
-    bugs:0,feedback:0,dbBytes:52428800,backup:now,people:[person],roster:person.joined?[person]:[]
+    bugs:0,feedback:0,dbBytes:52428800,backup:now,people:[{...person,welcome_status:person.joined?"seen":null,welcome_seen_at:now}],roster:person.joined?[{...person,welcome_status:"seen",welcome_seen_at:now}]:[]
   }}));
   let writes=0;
   await page.route("**/rest/v1/rpc/beta_participation",r=>{
@@ -80,6 +80,10 @@ test("existing users can join and leave beta without an invitation",async({page}
   }
   await panel.getByRole("button",{name:/Include ExistingCollector/}).click();
   await expect(panel).toContainText("1 of 5 testers joined");
+  await expect(panel.getByText("Seen by 1 of 1")).toBeVisible();
+  await expect(panel.getByText("Welcome · Seen").first()).toBeVisible();
+  await panel.getByText("Tester activity (1)").click();
+  await expect(panel.getByText("Welcome · Seen").last()).toBeVisible();
   await expect(panel).toContainText("0 accepted");
   expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   await panel.getByRole("button",{name:/Exclude ExistingCollector/}).click();

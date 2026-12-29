@@ -5,7 +5,7 @@ import {useEffect,useState} from "react";
 import {supabase} from "@/lib/supabase";
 import css from "./beta-command.module.css";
 
-type Tester={id:string;username:string; joined:string|null; seen:string|null; cards:number; saved:number; scans:number; feedback:number; bugs:number};
+type Tester={welcome_status?:"pending"|"seen"|"dismissed"|null; welcome_seen_at?:string|null; id:string;username:string; joined:string|null; seen:string|null; cards:number; saved:number; scans:number; feedback:number; bugs:number};
 type Snapshot={
   mode:"invite"|"open"|"closed"; checked:string; started:string|null;
   accepted:number;sent:number;failed:number;available:number;pending:number;
@@ -15,6 +15,12 @@ const date=(value:string)=>new Date(value).toLocaleString("en-CA",{month:"short"
 const days=86400000;
 const goal=5;
 const count=(n:number,label:string)=>n.toLocaleString()+" "+label+(n===1?"":"s");
+
+function WelcomeStatus({tester:r}:{tester:Tester}){
+ if(!r.welcome_status)return null;
+ return r.welcome_status==="pending" ? <small>Welcome · Pending</small> :
+   <small><b className={css.ok}>Welcome · Seen</b>{r.welcome_seen_at && <> · <time dateTime={r.welcome_seen_at}>{date(r.welcome_seen_at)}</time></>}</small>;
+}
 
 export default function BetaCommand({refresh}:{refresh:number}) {
  const [report,setReport]=useState<Snapshot>();
@@ -63,6 +69,8 @@ export default function BetaCommand({refresh}:{refresh:number}) {
  const now=Date.parse(d.checked);
  const active=(r:Tester)=>r.seen!==null&&now-Date.parse(r.seen)<7*days;
  const joined=d.roster.length;
+ const welcomes=d.roster.filter(r=>r.welcome_status);
+ const seenCount=welcomes.filter(r=>r.welcome_status!=="pending").length;
  const people=d.people?.filter(r=>r.username.toLowerCase().includes(search.trim().toLowerCase()));
  const recent=d.roster.filter(active).length;
  const shown=d.roster.filter(r=>filter==="All"||(filter==="Active")===active(r));
@@ -93,6 +101,10 @@ export default function BetaCommand({refresh}:{refresh:number}) {
      <span>Last backup · {d.backup?date(d.backup):"None recorded"}</span>
      <strong>System status →</strong>
    </Link>
+   {welcomes.length>0&&<div className={css.row}>
+     <strong>Welcome message</strong>
+     <span>Seen by {seenCount} of {welcomes.length}</span>
+   </div>}
    {people&&<details className={css.details}>
      <summary>Existing Users ({d.people!.length})</summary>
      <p>Include a collector without sending an invitation or changing their account. Excluding them stops beta tracking and removes them from the totals. Administrators are always excluded.</p>
@@ -101,6 +113,7 @@ export default function BetaCommand({refresh}:{refresh:number}) {
      {people.map(r=><div className={css.person} key={r.id}>
        <div>
          <strong>{r.username}</strong> <span className={r.joined?css.ok:""}>{r.joined?"In beta":"Outside beta"}</span>
+         <WelcomeStatus tester={r}/>
          <small>{active(r)?"Active":"Inactive"} · {r.seen?date(r.seen):"No activity recorded"}</small>
          <small>{count(r.saved,"saved card")} · Feedback {r.feedback} · Bugs {r.bugs}</small>
          <small>Beta · {count(r.cards,"card")} · {count(r.scans,"scan")}</small>
@@ -117,6 +130,7 @@ export default function BetaCommand({refresh}:{refresh:number}) {
      {joined>0?<><label>Show testers <select className="input" value={filter} onChange={e=>setFilter(e.target.value)}>{["All","Active","Inactive"].map(v=><option key={v}>{v}</option>)}</select></label>
        {shown.map(r=><div key={r.username} className={css.tester}>
          <strong>{r.username}</strong><span className={active(r)?css.ok:""}>{active(r)?"Active":"Inactive"}</span>
+         <WelcomeStatus tester={r}/>
          <span>{count(r.cards,"card")} · {count(r.scans,"scan")}</span><span>{r.seen?"Last activity "+date(r.seen):"No recorded activity"}</span>
        </div>)}
        {!shown.length&&<p>No testers match this filter.</p>}</>:<p>Include an existing collector or send an invitation to add a tester.</p>}

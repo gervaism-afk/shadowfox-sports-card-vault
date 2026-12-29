@@ -29,7 +29,28 @@ export default function BetaWelcome(){
     const el=dialog.current;
     if(visible && el){
       el.showModal();
-      return ()=>el.close();
+      let frame=0, recorded=false;
+      function record(){
+        cancelAnimationFrame(frame);
+        if(recorded || document.hidden)return;
+        frame=requestAnimationFrame(async ()=>{
+          if(!supabase || document.hidden || !el?.open || !navigator.onLine || recorded)return;
+          recorded=true;
+          try{
+            const {error}=await supabase.rpc("beta_welcome_seen");
+            if(error)recorded=false;
+          }catch{recorded=false}
+        });
+      }
+      document.addEventListener("visibilitychange",record);
+      window.addEventListener("online",record);
+      record();
+      return ()=>{
+        cancelAnimationFrame(frame);
+        document.removeEventListener("visibilitychange",record);
+        window.removeEventListener("online",record);
+        el.close();
+      };
     }
   },[visible]);
 
