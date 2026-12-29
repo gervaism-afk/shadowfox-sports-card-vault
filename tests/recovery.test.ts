@@ -1,6 +1,16 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {backup,decode,requiredTables,type Store} from "../lib/vault-recovery";
+import {backup,decode,requiredTables,legacyTables,hash,type Store} from "../lib/vault-recovery";
+import {gzipSync} from "node:zlib";
+test("legacy snapshots are readable but cannot pass as expanded backups",()=>{
+  const tables=Object.fromEntries(legacyTables.map(t=>[t,[]]));
+  const check=(format:number)=>{
+    const bytes=gzipSync(JSON.stringify({format,database:{tables,photos:[]},files:{}}));
+    return decode(bytes,"snapshot-"+hash(bytes)+".json.gz");
+  };
+  assert.equal(check(1).format,1);
+  assert.throws(()=>check(2),/Incomplete/);
+});
 test("restore, reuse, version changes, retention and corruption detection",async()=>{
   const data=new Map<string,Buffer>();
   const store:Store={
