@@ -592,4 +592,17 @@ const betaExport=JSON.parse((await db.query('select public.vault_backup_export()
 assert.equal(betaExport.tables.beta_periods.filter(p=>p.collector===betaUser).length,2);
 assert.equal(betaExport.tables.beta_scans.find(p=>p.collector===betaUser).scans,1);
 console.log('PASS private backup includes participation periods and counters');
+await db.exec('reset role');
+await db.exec(await readFile(new URL('../supabase/migrations/20261229200000_beta_welcome.sql',import.meta.url),'utf8'));
+const welcome=async (dismiss=false)=>(await db.query("select public.beta_welcome($1) pending",[dismiss])).rows[0].pending;
+await actAs(betaUser);
+assert.equal(await welcome(),false);
+await db.exec('reset role;update vault_internal.beta_periods set welcome_pending=true where ended is null');
+await actAs(a);
+assert.equal(await welcome(true),false);
+await actAs(betaUser);
+assert.equal(await welcome(),true);
+assert.equal(await welcome(true),false);
+assert.equal(await welcome(),false);
+console.log("PASS beta welcome targeting, isolation and dismissal");
 await db.close();

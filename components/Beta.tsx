@@ -75,7 +75,10 @@ function Workspace({admin}:{admin:boolean}){
       return false;
     }finally{setBusy(false)}
   }
-  useEffect(()=>{void run()},[]);
+  useEffect(()=>{
+    if(!admin && new URLSearchParams(window.location.search).get("type")==="bug")setKind("bug");
+    void run();
+  },[]);
   const invites=data?.invites??[];
   const available=invites.filter(i=>state(i)==="Available");
   const reports=data?.reports??[];

@@ -1336,3 +1336,28 @@ test('simultaneous collector reconnects upload once and share empty cleanup chec
     expect(checks).toEqual(sessions.map(()=>1));
   }finally{await Promise.all(sessions.map(({page})=>page.close()));}
 });
+
+for(const action of ['Got it','Report a bug','Give feedback']){
+  test('private beta welcome '+action,async({page})=>{
+    await page.setViewportSize({width:360,height:720});
+    await fixture(page,[row({quantity:1})]);
+    let pending=true,checks=0;
+    await page.route('**/rpc/beta_welcome',route=>{
+      if(route.request().method()==='OPTIONS')return route.fallback();
+      if(route.request().postDataJSON().dismiss)pending=false;
+      else checks++;
+      return route.fulfill({json:pending,headers:{'access-control-allow-origin':'*'}});
+    });
+    await page.route('**/rpc/beta_reports',route=>route.request().method()==='OPTIONS'?route.fallback():route.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));
+    await page.goto('/');
+    const dialog=page.getByRole('dialog',{name:/private beta/i});
+    await dialog.getByRole('button',{name:action}).click();
+    await expect(dialog).toBeHidden();
+    expect(pending).toBe(false);
+    if(action!=='Got it')await expect(page.getByLabel('Report type')).toHaveValue(action==='Report a bug'?'bug':'feedback');
+    const before=checks;
+    await page.reload();
+    await expect.poll(()=>checks).toBeGreaterThan(before);
+    await expect(dialog).toBeHidden();
+  });
+}

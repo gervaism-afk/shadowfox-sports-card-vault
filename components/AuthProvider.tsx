@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import BetaWelcome from "./BetaWelcome";
 import {usePathname} from "next/navigation";
 
 type AuthContextType = {
@@ -20,7 +21,8 @@ const AuthContext = createContext<AuthContextType>({
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const recovery = usePathname() === "/reset-password";
+  const path = usePathname();
+  const recovery = path === "/reset-password";
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -47,7 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signOut: async () => { if (supabase) await supabase.auth.signOut({ scope: "local" }); },
   }), [session, loading]);
 
-  return <AuthContext.Provider key={recovery ? "recovery" : session?.user.id ?? "guest"} value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider key={recovery ? "recovery" : session?.user.id ?? "guest"} value={value}>{children}{session && !recovery && path!=="/login" && <BetaWelcome key={session.user.id}/>}</AuthContext.Provider>;
 }
 
 export function useAuth() {
