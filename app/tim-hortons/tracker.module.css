@@ -10,5 +10,17 @@
 @media(max-width:600px) {
   .help a { padding:10px 8px; font-size:12px; }
   .help { font-size:13px; }
-  .tracker { height:calc(100dvh - 235px); min-height:460px; }
+}
+@media(max-width:900px) {
+  /* Reserve space for the header, sync help and fixed bottom navigation. */
+  .tracker { display:block; height:calc(100dvh - 268px - env(safe-area-inset-bottom, 0px)); min-height:300px; }
+  .tracker[hidden] { display:none; }
+  .help a { display:inline-block; }
+}
+@media(max-width:900px) and (max-height:540px) and (orientation:landscape) {
+  .section { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px; }
+  .heading h1 { font-size:18px; }
+  .help { margin:0; font-size:12px; }
+  .help[open], .section > :is(iframe,p,div:not(.heading)) { grid-column:1/-1; }
+  .tracker { height:calc(100dvh - 216px - env(safe-area-inset-bottom, 0px)); min-height:144px; }
 }

@@ -64,6 +64,13 @@ test('Tim Hortons is a private sidebar section with a mobile menu entry', async 
   await expect(page.getByLabel('Vault sidebar').getByRole('link',{name:'Tim Horton Collections'})).toHaveAttribute('aria-current','page');
   await page.setViewportSize({width:375,height:820});
   await expect(page.getByLabel('Mobile navigation').getByRole('link',{name:'Tim Horton Collections'})).toBeVisible();
+  for (const [width,height] of [[384,730],[360,640],[412,850],[730,384],[640,360]]) {
+    await page.setViewportSize({width,height});
+    const tracker=await frame.boundingBox();
+    const nav=await page.getByLabel('Mobile navigation').boundingBox();
+    expect(tracker!.y+tracker!.height, `tracker bottom at ${width}x${height}`).toBeLessThanOrEqual(nav!.y);
+    expect(tracker!.x+tracker!.width).toBeLessThanOrEqual(width);
+  }
 });
 const user = { id: userId, email: 'collector@example.test', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} };
 function row(patch: Record<string, unknown> = {}) {
