@@ -21,5 +21,10 @@
 .details select{width:auto;margin:6px}
 .tester{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
 .tester strong{color:var(--text)}
+.person{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:15px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.person>div{min-width:0}
+.person span{font-size:12px;margin-left:5px}
+.person small{display:block;margin-top:3px}
+.person button{min-width:96px;min-height:44px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>*{padding:12px}.health{align-items:flex-start;flex-direction:column;gap:5px}}
 @media(max-width:430px){.grid{gap:7px}.grid>*{padding:10px}.grid small{font-size:12px}.grid span{font-size:10px;letter-spacing:.04em}.panel{gap:12px}.panel>*{min-width:0;overflow-wrap:anywhere}}

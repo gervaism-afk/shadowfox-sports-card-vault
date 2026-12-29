@@ -5,11 +5,11 @@ import {useEffect,useState} from "react";
 import {supabase} from "@/lib/supabase";
 import css from "./beta-command.module.css";
 
-type Tester={username:string; joined:string; seen:string|null; cards:number; scans:number};
+type Tester={id:string;username:string; joined:string|null; seen:string|null; cards:number; saved:number; scans:number; feedback:number; bugs:number};
 type Snapshot={
   mode:"invite"|"open"|"closed"; checked:string; started:string|null;
   accepted:number;sent:number;failed:number;available:number;pending:number;
-  bugs:number;feedback:number;dbBytes:number;backup:string|null;roster:Tester[];
+  bugs:number;feedback:number;dbBytes:number;backup:string|null;roster:Tester[];people?:Tester[];
 };
 const date=(value:string)=>new Date(value).toLocaleString("en-CA",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 const days=86400000;
@@ -21,6 +21,22 @@ export default function BetaCommand({refresh}:{refresh:number}) {
  const [health,setHealth]=useState("Checking");
  const [error,setError]=useState(false);
  const [filter,setFilter]=useState("All");
+ const [search,setSearch]=useState("");
+ const [busy,setBusy]=useState("");
+ const [message,setMessage]=useState("");
+ const [revision,setRevision]=useState(0);
+ async function toggle(person:Tester){
+   if(busy)return;
+   setBusy(person.id);setMessage("");
+   try{
+     const {error}=await supabase!.rpc("beta_participation",{
+       target:person.id, include_tester:!person.joined, previous_joined:person.joined
+     }).abortSignal(AbortSignal.timeout(12000));
+     if(error)throw Error();
+     setMessage(person.username+(person.joined?" excluded from beta testing.":" included in beta testing."));
+   }catch{setMessage("Couldn’t confirm this change. Check the updated list before trying again.")}
+   finally{setRevision(n=>n+1)}
+ }
  useEffect(()=>{
    const ctrl=new AbortController();
    let ended=false;
@@ -36,10 +52,10 @@ export default function BetaCommand({refresh}:{refresh:number}) {
      const value=(await response.text()).trim();
      if(!ended)setHealth(response.ok&&value==="VAULT_OK"?"Healthy":value==="VAULT_ATTENTION"?"Needs attention":"Unavailable");
    }
-   void Promise.all([load().catch(()=>{if(!ended)setError(true)}),inspect().catch(()=>{if(!ended)setHealth("Unavailable")})])
+   void Promise.all([load().catch(()=>{if(!ended)setError(true)}).finally(()=>{if(!ended)setBusy("")}),inspect().catch(()=>{if(!ended)setHealth("Unavailable")})])
      .finally(()=>clearTimeout(timer));
    return ()=>{ended=true;clearTimeout(timer);ctrl.abort()};
- },[refresh]);
+ },[refresh,revision]);
  const d=report;
  if(!d)return <section className={css.panel}><h2>Beta Command Centre</h2>
    <p role="status">{error?"Beta statistics unavailable. Use Refresh to retry.":"Loading beta activity…"}</p>
@@ -47,6 +63,7 @@ export default function BetaCommand({refresh}:{refresh:number}) {
  const now=Date.parse(d.checked);
  const active=(r:Tester)=>r.seen!==null&&now-Date.parse(r.seen)<7*days;
  const joined=d.roster.length;
+ const people=d.people?.filter(r=>r.username.toLowerCase().includes(search.trim().toLowerCase()));
  const recent=d.roster.filter(active).length;
  const shown=d.roster.filter(r=>filter==="All"||(filter==="Active")===active(r));
  const total=(key:"cards"|"scans")=>d.roster.reduce((sum,row)=>sum+row[key],0);
@@ -76,6 +93,25 @@ export default function BetaCommand({refresh}:{refresh:number}) {
      <span>Last backup · {d.backup?date(d.backup):"None recorded"}</span>
      <strong>System status →</strong>
    </Link>
+   {people&&<details className={css.details}>
+     <summary>Existing Users ({d.people!.length})</summary>
+     <p>Include a collector without sending an invitation or changing their account. Excluding them stops beta tracking and removes them from the totals. Administrators are always excluded.</p>
+     {d.people!.length>5&&<input className="input" type="search" placeholder="Find a collector" aria-label="Find a collector" value={search} onChange={e=>setSearch(e.target.value)}/>}
+     {message&&<p role="status">{message}</p>}
+     {people.map(r=><div className={css.person} key={r.id}>
+       <div>
+         <strong>{r.username}</strong> <span className={r.joined?css.ok:""}>{r.joined?"In beta":"Outside beta"}</span>
+         <small>{active(r)?"Active":"Inactive"} · {r.seen?date(r.seen):"No activity recorded"}</small>
+         <small>{count(r.saved,"saved card")} · Feedback {r.feedback} · Bugs {r.bugs}</small>
+         <small>Beta · {count(r.cards,"card")} · {count(r.scans,"scan")}</small>
+       </div>
+       <button className={r.joined?"btn ghost":"btn primary"} disabled={!!busy||error}
+         aria-label={(r.joined?"Exclude ":"Include ")+r.username+(r.joined?" from beta":" in beta")}
+         onClick={()=>toggle(r)}>{busy===r.id?"Updating…":r.joined?"Exclude":"Include"}</button>
+     </div>)}
+     {!people.length&&<p>{search?"No matching collectors.":"No collector accounts yet."}</p>}
+     <p>Saved cards and reports cover the full account history. Beta counts include only saved entries added and scans reported during participation. Previous beta periods are preserved.</p>
+   </details>}
    <details id="tester-list" className={css.details}>
      <summary>Tester activity ({joined})</summary>
      {joined>0?<><label>Show testers <select className="input" value={filter} onChange={e=>setFilter(e.target.value)}>{["All","Active","Inactive"].map(v=><option key={v}>{v}</option>)}</select></label>
@@ -83,9 +119,9 @@ export default function BetaCommand({refresh}:{refresh:number}) {
          <strong>{r.username}</strong><span className={active(r)?css.ok:""}>{active(r)?"Active":"Inactive"}</span>
          <span>{count(r.cards,"card")} · {count(r.scans,"scan")}</span><span>{r.seen?"Last activity "+date(r.seen):"No recorded activity"}</span>
        </div>)}
-       {!shown.length&&<p>No testers match this filter.</p>}</>:<p>No one has joined yet. Send an invitation to start the trial.</p>}
+       {!shown.length&&<p>No testers match this filter.</p>}</>:<p>Include an existing collector or send an invitation to add a tester.</p>}
      <p>Active means a sign-in, card edit, sync check-in, scan or report in the past seven days. Tester cards count retained Vault entries added after joining. Scans count reported AI and text results since tracking began on December 29, 2026.</p>
-     <p>Sent counts successful email requests, including older invitations. Accepted includes shared links. The recruitment goal counts current invited accounts. The 14-day window is for review only and never changes registration.</p>
+     <p>Sent counts successful email requests, including older invitations. Accepted includes shared links. The recruitment goal counts current testers. The 14-day window is for review only and never changes registration.</p>
    </details>
    <small>Updated {date(d.checked)} · Use Refresh above for the latest activity.</small>
  </section>

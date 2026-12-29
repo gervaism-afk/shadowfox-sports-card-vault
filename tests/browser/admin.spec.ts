@@ -49,6 +49,45 @@ async function fixture(page: Page, role = "admin") {
     return route.fulfill({ headers, json: [] });
   });
 }
+test("existing users can join and leave beta without an invitation",async({page})=>{
+  await fixture(page);
+  const now=new Date().toISOString();
+  const person={username:"ExistingCollector",id:"22222222-2222-4222-8222-222222222222",joined:null as string|null,seen:now,cards:0,saved:145,scans:0,feedback:2,bugs:1};
+  const headers={"access-control-allow-origin":"*","access-control-allow-headers":"*"};
+  await page.route("**/api/admin/users?**",r=>r.fulfill({json:{users:[],total:0,stats:{totalUsers:2,totalCards:145,totalValue:0}}}));
+  await page.route("**/api/health",r=>r.fulfill({body:"VAULT_OK"}));
+  await page.route("**/rest/v1/rpc/beta_command",r=>r.fulfill({headers,json:{
+    checked:now,mode:"invite",sent:0,accepted:0,started:person.joined,pending:0,available:10,failed:0,
+    bugs:0,feedback:0,dbBytes:52428800,backup:now,people:[person],roster:person.joined?[person]:[]
+  }}));
+  let writes=0;
+  await page.route("**/rest/v1/rpc/beta_participation",r=>{
+    if(r.request().method()==="OPTIONS")return r.fulfill({headers,body:""});
+    expect(r.request().postDataJSON()).toEqual({target:person.id,include_tester:!person.joined,previous_joined:person.joined});
+    person.joined=person.joined?null:now;writes++;
+    return r.fulfill({headers,status:204});
+  });
+  await page.setViewportSize({width:320,height:780});
+  await page.goto("/admin");
+  const panel=page.getByRole("region",{name:"Beta Command Centre"});
+  await panel.getByText("Existing Users (1)").click();
+  await expect(panel).toContainText("145 saved cards");
+  await expect(panel).toContainText("Feedback 2");
+  if(process.env.BETA_SCREENSHOT){
+    await page.setViewportSize({width:1280,height:1050});
+    await panel.screenshot({path:"../existing-preview.png"});
+    await page.setViewportSize({width:320,height:780});
+  }
+  await panel.getByRole("button",{name:/Include ExistingCollector/}).click();
+  await expect(panel).toContainText("1 of 5 testers joined");
+  await expect(panel).toContainText("0 accepted");
+  expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  await panel.getByRole("button",{name:/Exclude ExistingCollector/}).click();
+  await expect(panel).toContainText("0 of 5 testers joined");
+  await expect(panel).toContainText("145 saved cards");
+  expect(writes).toBe(2);
+});
+
 test("beta command shows verified activity, works on mobile and refreshes",async({page})=>{
   await fixture(page);
   let cold=true;

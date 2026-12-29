@@ -22,7 +22,8 @@ async function main(){
   assert.ok(path);
   const packed=await fetchCopy(path);
   const {database,files,format}=decode(packed,path);
-  const tables=format===1?legacyTables:requiredTables;
+  const enrollment=["beta_periods","beta_scans"].filter(t=>Array.isArray(database.tables[t]));
+  const tables=format===1?legacyTables:[...requiredTables,...enrollment];
   const db=new PGlite();
   const exec=(sql:string)=>db.exec(sql);
   const query=async(sql:string,args:unknown[]=[])=>(await db.query<any>(sql,args)).rows;
@@ -33,7 +34,8 @@ async function main(){
     await exec(read("supabase/schema.sql").replace("create extension if not exists pgcrypto;",""));
     await exec("alter table auth.users add column email_confirmed_at timestamptz; alter table storage.objects add column version text,add column metadata jsonb; grant select on storage.objects to authenticated;create schema cron;create function cron.schedule(text,text,text) returns int language sql as $$select 1$$;");
     for(const file of readdirSync("supabase/migrations").sort()){
-      if(!file.endsWith(".sql")||file.startsWith("202603")||file.includes("improve_card_storage")||file.includes("io_timeline")||file>"20261229045000_expand_recovery.sql")continue;
+      if(!file.endsWith(".sql")||file.startsWith("202603")||file.includes("improve_card_storage")||file.includes("io_timeline")||
+        (file>"20261229045000_expand_recovery.sql" && !["20261229090000_beta_command.sql","20261229185000_existing_beta_users.sql"].includes(file)))continue;
       stage=file;
       await exec(read("supabase/migrations/"+file).replace("create extension if not exists pg_cron;",""));
     }
@@ -44,7 +46,7 @@ async function main(){
     const counts:Record<string,number>={};
     for(const t of tables){
       stage="restore "+t;
-      const dest=(internalTables.includes(t)?"vault_internal.":"public.")+t;
+      const dest=(internalTables.includes(t)||enrollment.includes(t)?"vault_internal.":"public.")+t;
       await exec("alter table "+dest+" disable trigger user");
       const [{cols}]=await query("select string_agg(quote_ident(attname),',') cols from pg_attribute where attrelid=$1::regclass and attnum>0 and not attisdropped and attgenerated=''",[dest]);
       await exec("insert into "+dest+" ("+cols+") overriding system value select "+cols+" from jsonb_populate_recordset(null::"+dest+",(select data->'tables'->'"+t+"' from source_snapshot))");
@@ -53,7 +55,7 @@ async function main(){
     }
     for(const t of tables){
       stage="compare "+t;
-      const dest=(internalTables.includes(t)?"vault_internal.":"public.")+t;
+      const dest=(internalTables.includes(t)||enrollment.includes(t)?"vault_internal.":"public.")+t;
       const [row]=await query("select count(*)::int n from "+dest);
       assert.equal(row.n,database.tables[t].length);
       const extra=await query("select distinct k from source_snapshot,jsonb_array_elements(data->'tables'->$1::text) v,jsonb_object_keys(v) k except select attname from pg_attribute where attrelid=$2::regclass and attnum>0 and not attisdropped",[t,dest]);

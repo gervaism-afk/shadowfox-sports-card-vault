@@ -20,7 +20,7 @@ async function main(){
   if(!path)throw Error("No snapshot for that date");
   const packed=await read(path);
   const {database,files,format}=decode(packed,path);
-  const tables=format===1?legacyTables:requiredTables;
+  const tables=format===1?legacyTables:[...requiredTables,...["beta_periods","beta_scans"].filter(t=>Array.isArray(database.tables[t]))];
   if(format===1)console.warn("Legacy archive: beta, support and incident records not guaranteed.");
   await mkdir(folder,{mode:0o700});
   const save=(name:string,b:Buffer|string)=>writeFile(join(folder,name),b,{flag:"wx",mode:0o600});
