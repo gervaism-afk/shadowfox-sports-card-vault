@@ -253,6 +253,7 @@ test('real local OCR, sold-price estimate, save, and collection navigation', asy
   await page.getByRole('button', { name: 'Identify Card', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Save Card', exact: true })).toBeDisabled();
   await expect(page.getByLabel('Player', { exact: true })).toHaveValue('Connor Mcdavid', { timeout: 60000 });
+  await expect.poll(()=>backend.calls.filter(c=>c.endsWith('/rpc/beta_scan_complete')).length).toBe(1);
   await expect(page.getByLabel('Year', { exact: true })).toHaveValue('2023');
   await expect(page.getByLabel('Brand', { exact: true })).toHaveValue('Upper Deck');
   await expect(page.getByLabel('Card Number', { exact: true })).toHaveValue('201');

@@ -49,6 +49,42 @@ async function fixture(page: Page, role = "admin") {
     return route.fulfill({ headers, json: [] });
   });
 }
+test("beta command shows verified activity, works on mobile and refreshes",async({page})=>{
+  await fixture(page);
+  let cold=true;
+  const now=Date.now();
+  const recent=new Date(now-3600000).toISOString();
+  const old=new Date(now-9*86400000).toISOString();
+  const roster=[{username:"Collector A",seen:recent,joined:old,cards:12,scans:7},{username:"Collector B",seen:old,joined:old,cards:2,scans:1}];
+  await page.route("**/api/admin/users?**",r=>r.fulfill({json:{users:[],total:0,stats:{totalUsers:4,totalCards:14,totalValue:0}}}));
+  await page.route("**/api/health",r=>r.fulfill({body:cold?"VAULT_OK":"VAULT_ATTENTION"}));
+  await page.route("**/rest/v1/rpc/beta_command",r=>r.fulfill({
+    headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*"},
+    json:{checked:new Date(now).toISOString(),mode:"invite",sent:4,accepted:cold?0:2,started:cold?null:old,pending:2,available:6,failed:0,bugs:1,feedback:3,dbBytes:52428800,backup:recent,roster:cold?[]:roster}
+  }));
+  await page.goto("/admin");
+  const panel=page.getByRole("region",{name:"Beta Command Centre"});
+  await expect(panel).toContainText("0 of 5 testers joined");
+  await expect(panel).toContainText("Healthy");
+  cold=false;
+  await page.getByRole("button",{name:"Refresh",exact:true}).first().click();
+  await expect(panel).toContainText("Day 10 of 14");
+  await expect(panel).toContainText("Needs attention");
+  await expect(panel).toContainText("8 completed scans");
+  await expect(panel.getByRole("link",{name:/Open reports/})).toHaveAttribute("href","/admin/beta#inbox");
+  await expect(panel.getByText("Manage invitations")).toHaveAttribute("href","/admin/beta");
+  await panel.getByText("1 active",{exact:true}).click();
+  await expect(panel.getByText("Collector A")).toBeVisible();
+  await panel.getByLabel("Show testers").selectOption("Inactive");
+  await expect(panel.getByText("Collector A")).toHaveCount(0);
+  await expect(panel.getByText("Collector B")).toBeVisible();
+  for(const width of [1280,384,320]){
+    await page.setViewportSize({width,height:820});
+    expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().right<=innerWidth)).toBe(true);
+    if(process.env.BETA_SCREENSHOT)await panel.screenshot({path:"../beta-"+width+".png"});
+  }
+});
+
 test("admin tools navigation exposes content, catalogue and service status on phones", async ({
   page,
 }) => {

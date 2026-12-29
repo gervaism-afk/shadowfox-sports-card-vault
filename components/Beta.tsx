@@ -35,6 +35,10 @@ export default function Beta({admin=false}:{admin?:boolean}){
 function Workspace({admin}:{admin:boolean}){
   const [box,setBox]=useState<Mailbox>();
   const [data,setData]=useState<Data>();
+  useEffect(()=>{
+    if(admin&&data&&window.location.hash==="#inbox")
+      document.getElementById("inbox")?.scrollIntoView({block:"start"});
+  },[admin,!!data]);
   const [busy,setBusy]=useState(true);
   const [message,setMessage]=useState("");
   const [kind,setKind]=useState("feedback");
@@ -149,7 +153,7 @@ function Workspace({admin}:{admin:boolean}){
       </form>
     </section>}
     {data&&<section className={css.panel}>
-      <h2>{admin?"Tester inbox":"My reports"}</h2>
+      <h2 id="inbox" style={{scrollMarginTop:100}}>{admin?"Tester inbox":"My reports"}</h2>
       <p>{reports.filter(r=>r.status==="New").length} new · {reports.filter(r=>r.kind==="bug").length} bugs · {reports.filter(r=>r.kind==="feedback").length} suggestions</p>
       <label>Show reports<select value={filter} onChange={e=>setFilter(e.target.value)}>
         <option>All</option><option value="bug">Bugs</option><option value="feedback">Feedback</option>

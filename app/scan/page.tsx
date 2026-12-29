@@ -47,6 +47,10 @@ export default function ScanPage() {
   const router = useRouter();
   useEffect(() => () => { controller.current?.abort(); }, []);
 
+  function recordScan() {
+    // Metrics never hold up the scan or send image data.
+    void supabase?.rpc("beta_scan_complete").then(()=>{},()=>{});
+  }
   async function identify(value: CardRecord, signal: AbortSignal) {
     setStatus("AI is identifying the card…");
     const { data } = await supabase!.auth.getSession();
@@ -64,6 +68,7 @@ export default function ScanPage() {
     setCard({ ...value, ...cleared, ...identification.fields, estimatedValueCad: 0,priceEvidence:null });
     setReviewFields(identification.reviewFields); setOcrText(identification.evidence); setAiWarnings(identification.warnings); setConfidence(null); setDuplicate(null);
     setStatus("AI details filled in. Review the match and edit any field before saving.");
+    recordScan();
   }
 
   async function rescan() {
@@ -84,6 +89,7 @@ export default function ScanPage() {
         if (task.signal.aborted) return;
         const guess = parseOcrText(text);
         const next=applyOcrGuess(card, guess); setCard(next);
+        if(text.trim()) recordScan();
         setReviewFields((['player','year','brand','set','cardNumber','parallel'] as const).filter(field=>field!== 'parallel' || !!next.parallel).map(field=>({field,reason:next[field]?'Read from the photo with text recognition. Confirm this detail.':'Text recognition could not read this detail. Add the back photo or enter it manually.'})));  setOcrText(text); setConfidence(computeConfidence(guess, text));
         setStatus(text.trim() ? "Text-only scan ready. AI was unavailable; check the details read from your photos." : "No readable text found. Your photos are still here. Try clearer photos or enter the details manually.");
       }

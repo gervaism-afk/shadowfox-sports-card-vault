@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import BetaCommand from "@/components/admin/BetaCommand";
 
 type UserRow = {
   id: string;
@@ -102,6 +103,7 @@ export default function AdminDashboard() {
   const router = useRouter();
   const { user: currentUser } = useAuth();
   const [ready, setReady] = useState(false);
+  const [betaRefresh,setBetaRefresh]=useState(0);
   const [token, setToken] = useState<string | null>(null);
   const [stats, setStats] = useState<Stats>({
     totalUsers: 0,
@@ -463,6 +465,7 @@ export default function AdminDashboard() {
         <button
           className="sfGhostBtn"
           onClick={() => {
+            setBetaRefresh(n=>n+1);
             loadStats();
             loadUsers();
             if (selectedUserId) loadUserCards(selectedUserId);
@@ -484,6 +487,7 @@ export default function AdminDashboard() {
         </div>
       ) : null}
 
+      <BetaCommand key={currentUser?.id} refresh={betaRefresh}/>
       <div className="sfStatGrid">
         <div className="sfStatBox">
           <div className="sfStatLabel">Total Users</div>

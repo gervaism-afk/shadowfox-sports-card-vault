@@ -1,0 +1,25 @@
+.panel{min-width:0;display:grid;gap:16px;padding:clamp(15px,2vw,24px);border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--text)}
+.panel h2{font-size:clamp(21px,2vw,26px);margin:6px 0 0;letter-spacing:-.035em}
+.row,.health,.tester{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.kicker,.grid span{color:var(--accent);font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
+.progress{font-size:13px}
+.panel progress{display:block;margin-top:10px;width:100%;height:6px;border:0;appearance:none;background:var(--line);border-radius:6px;overflow:hidden}
+.panel progress::-webkit-progress-bar{background:var(--line)}
+.panel progress::-webkit-progress-value{background:var(--accent)}
+.panel progress::-moz-progress-bar{background:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.grid>*{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:15px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
+.grid b{font-size:clamp(19px,2vw,25px);letter-spacing:-.04em}
+.panel small,.progress span,.health,.details p,.tester{font-size:13px;color:var(--muted);line-height:1.5}
+.grid a:hover,.grid a:focus-visible{border-color:var(--accent)}
+.health{background:var(--accent-soft);border-radius:9px;padding:12px 14px;text-decoration:none}
+.health strong:last-child,.details summary{color:var(--accent)}
+.panel .warn{color:var(--danger)}
+.ok{color:var(--success)}
+.details{scroll-margin-top:100px;border-bottom:1px solid var(--line);padding-bottom:8px;min-width:0}
+.details summary{cursor:pointer;padding:9px 0;font-weight:650}
+.details select{width:auto;margin:6px}
+.tester{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
+.tester strong{color:var(--text)}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>*{padding:12px}.health{align-items:flex-start;flex-direction:column;gap:5px}}
+@media(max-width:430px){.grid{gap:7px}.grid>*{padding:10px}.grid small{font-size:12px}.grid span{font-size:10px;letter-spacing:.04em}.panel{gap:12px}.panel>*{min-width:0;overflow-wrap:anywhere}}
