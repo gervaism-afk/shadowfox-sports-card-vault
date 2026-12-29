@@ -17,6 +17,6 @@ export default function Help(){
  return <Guide title="Help Centre" intro="Choose a topic to find instructions for your phone or computer. You can read the guides and contact support without signing in.">
    <div className={css.tiles}>{links.map(([icon,title,text,href])=><Link key={href} href={href}><VaultIcon name={icon} size={23}/><strong>{title}</strong><span>{text}</span></Link>)}</div>
    <h2>Can’t get into your account?</h2>
-   <p>Open <Link href="/login">Sign in</Link>, choose <strong>Forgot Password</strong> and enter your account email. Check your spam folder for the reset link. If you no longer have access to that email, <Link href="/help/contact">contact support</Link>.</p>
+   <p>Open <a href="/login?reset=1">Forgot Password</a> and enter your account email. Check your inbox and spam folder. Open the newest link, choose Continue, then enter your new password twice within 15 minutes. Stay in that tab without refreshing. Sign in again on your devices. If you no longer have access to that email, <Link href="/help/contact">contact support</Link>. Never share a reset link.</p>
  </Guide>;
 }

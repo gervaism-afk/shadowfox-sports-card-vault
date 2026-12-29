@@ -6,9 +6,9 @@ import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import PasswordInput from "./PasswordInput";
 import { remembersSession, setRememberSession } from "@/lib/session-storage";
 
-export default function LoginPanel() {
+export default function LoginPanel({resetOnly=false}:{resetOnly?:boolean}={}) {
   const id = useId();
-  const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "forgot">(resetOnly?"forgot":"login");
   const [identifier, setIdentifier] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -111,12 +111,13 @@ export default function LoginPanel() {
       setStatus("Sending reset link…");
       const targetEmail = email.trim();
       if (!targetEmail) throw new Error("Enter your email address first.");
-      const redirectTo = `${window.location.origin}/reset-password`;
-      const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, { redirectTo });
-      if (error) throw error;
-      setStatus("Password reset email sent. Check your inbox.");
-    } catch (e: any) {
-      setStatus(e.message || "Reset request failed");
+      const response=await fetch("/api/recovery",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:targetEmail})});
+      if(response.status===429)return setStatus("Too many requests. Wait before trying again and check your inbox for the latest link.");
+      if(response.status===400)return setStatus("Check your email address.");
+      if(!response.ok)throw Error();
+      setStatus("If this email belongs to a Card Vault account, look for a reset link in your inbox or spam folder. Use the newest email.");
+    } catch {
+      setStatus("We couldn’t request a reset. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -125,11 +126,11 @@ export default function LoginPanel() {
   return (
     <section className="authCard premiumLogin">
       <div className="authLoginBadge">Your private vault</div>
-      <div className="authTabs">
+      {resetOnly?<h1>Forgot password</h1>:<div className="authTabs">
         <button type="button" aria-pressed={mode === "login"} className={mode === "login" ? "authTab active" : "authTab"} onClick={() => setMode("login")}>Log In</button>
         <button type="button" aria-pressed={mode === "signup"} className={mode === "signup" ? "authTab active" : "authTab"} onClick={() => { setStatus(""); setMode("signup"); }}>Create Account</button>
-        <button type="button" aria-pressed={mode === "forgot"} className={mode === "forgot" ? "authTab active" : "authTab"} onClick={() => setMode("forgot")}>Forgot Password</button>
-      </div>
+        <button type="button" aria-pressed={mode === "forgot"} className={mode === "forgot" ? "authTab active" : "authTab"} onClick={() => {setStatus("");setEmail(identifier.trim());setPassword("");setMode("forgot");}}>Forgot Password</button>
+      </div>}
 
       {mode === "login" ? (
         <form className="authForm" onSubmit={(event) => { event.preventDefault(); void handleLogin(); }}>
@@ -174,6 +175,7 @@ export default function LoginPanel() {
       )}
 
       {status ? <div className="helperText" role="status" style={{ marginTop: 12 }}>{status}</div> : null}
+      {resetOnly&&<p><a href="/login">Return to sign in</a></p>}
     </section>
   );
 }

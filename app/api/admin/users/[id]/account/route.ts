@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth/require-admin-api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { validateAccountAction } from "@/lib/admin-account";
+import { recoveryLink, sendReset } from "@/lib/reset-mail";
 export const maxDuration = 60;
 function reply(body: unknown, status = 200) {
   return NextResponse.json(body, {
@@ -44,29 +45,19 @@ export async function POST(
   } catch (error) {
     return reply({ error: (error as Error).message }, 400);
   }
-  // Never accept a redirect supplied by a caller: recovery links belong to the vault.
-  const redirectTo =
-    "https://shadowfox-sports-card-vault.vercel.app/reset-password";
   let link: string | undefined;
   let deletionStarted = false;
   try {
     if (action === "reset_email") {
-      const { error } = await db.auth.resetPasswordForEmail(user.email, {
-        redirectTo,
-      });
-      if (error)
+      if (!(await sendReset(db,user.email)))
         throw new Error(
           "Password reset email could not be sent. Please try again later.",
         );
     } else if (action === "recovery_link") {
-      const { data, error } = await db.auth.admin.generateLink({
-        type: "recovery",
-        email: user.email,
-        options: { redirectTo },
-      });
-      if (error || !data.properties?.action_link)
+      const url = await recoveryLink(db,user.email);
+      if (!url)
         throw new Error("Could not generate a recovery link.");
-      link = data.properties.action_link;
+      link = url;
     } else if (action === "reactivate") {
       const { error } = await db.auth.admin.updateUserById(id, {
         ban_duration: "none",

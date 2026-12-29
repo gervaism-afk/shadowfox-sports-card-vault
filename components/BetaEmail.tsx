@@ -79,8 +79,9 @@ export default function BetaEmail({codes,mode,box,setBox,revision}:{
       <label>Resend API key<input required type="password" name="key" autoComplete="new-password" maxLength={164}/></label>
       <div className={css.row}>
         <button disabled={busy} className="btn primary">Save sender</button>
-        {box?.from&&<button type="button" disabled={busy} className="btn secondary" onClick={()=>{if(confirm("Remove the saved sender for all administrators?"))void act({action:"disconnect"})}}>Disconnect</button>}
+        {box?.from&&<button type="button" disabled={busy} className="btn secondary" onClick={()=>{if(confirm("Disconnect the shared sender? This stops both password reset emails and beta invitations."))void act({action:"disconnect"})}}>Disconnect</button>}
       </div>
+      <p>This sender delivers both beta invitations and password reset emails.</p>
     </form>}
     {box&&!settings&&(mode!=="invite"?<p>Choose Invitation only under Registration to send links.</p>:
       !available.length?<p>Generate a new invitation code below to get started.</p>:

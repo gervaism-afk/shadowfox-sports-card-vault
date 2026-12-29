@@ -514,4 +514,21 @@ for(const t of ["beta_settings","beta_invites","beta_reports","beta_mail","suppo
 assert.ok(expanded.tables.beta_mail.length);
 assert.ok(!('beta_sender' in expanded.tables));
 console.log('PASS expanded service-only recovery data');
+await db.exec('reset role');
+await db.exec(await readFile(new URL('../supabase/migrations/20261229051000_recovery_throttle.sql', import.meta.url),'utf8'));
+const reserveReset=async(source,recipient)=>(await db.query('select public.reserve_vault_reset($1,$2) ok',[source,recipient])).rows[0].ok;
+for(const role of ['anon','authenticated']){
+  await db.exec('set role '+role);
+  await assert.rejects(reserveReset('a','a'),/permission denied/);
+  await assert.rejects(db.query("select * from public.vault_reset_requests"),/permission denied/);
+  await db.exec('reset role');
+}
+await db.exec('set role service_role');
+assert.equal(await reserveReset('a','one'),true);
+assert.equal(await reserveReset('b','one'),false);
+for(let i=0;i<11;i++)assert.equal(await reserveReset('a','another'+i),true);
+assert.equal(await reserveReset('a','extra'),false);
+await db.exec("reset role; update public.vault_reset_requests set requested=now()-interval '2 hours';set role service_role");
+assert.equal(await reserveReset('a','one'),true);
+console.log('PASS account recovery limits, expiry and access controls');
 await db.close();

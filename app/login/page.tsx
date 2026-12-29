@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import LoginPanel from "@/components/LoginPanel";
@@ -9,8 +9,10 @@ import PageShell from "@/components/PageShell";
 export default function LoginPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const [reset,setReset]=useState(false);
 
   useEffect(() => {
+    if(new URLSearchParams(window.location.search).get("reset")==="1"){setReset(true);return;}
     if (!loading && user) {
       const next = new URLSearchParams(window.location.search).get("next");
       router.replace(next === "tim-hortons" ? "/tim-hortons" : next === "beta" ? "/beta" : next === "beta-admin" ? "/admin/beta" : "/collection");
@@ -18,7 +20,7 @@ export default function LoginPage() {
   }, [loading, user, router]);
 
   return <PageShell>
-    {loading || user ? <section className="panel" role="status">Opening your vault…</section> :
+    {reset ? <section className="vaultLoginCard" style={{margin:"32px auto",maxWidth:470}}><LoginPanel resetOnly/></section> : loading || user ? <section className="panel" role="status">Opening your vault…</section> :
       <section className="vaultLoginCard" style={{ margin: "32px auto", maxWidth: 470 }}>
         <div className="vaultEyebrow">ShadowFox Card Vault</div>
         <h1 className="pageTitle">Your collection starts here.</h1>
