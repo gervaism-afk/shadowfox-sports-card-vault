@@ -5,7 +5,7 @@ import {supabase} from "@/lib/supabase";
 import {deviceId,validateInventory,type Device,type SyncState} from "@/lib/vault-sync";
 import {collectionBackup} from "@/lib/collection-backup";
 import {rowToCard} from "@/lib/storage";
-import Tracker from "./Tracker";
+import Tracker, {trackerStartupMs} from "./Tracker";
 import styles from "./SyncCentre.module.css";
 
 const date=(value:string)=>new Date(value).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
@@ -54,7 +54,7 @@ export default function SyncCentre({uid,preview,busy,refreshCards}:{
   },[refresh]);
   useEffect(()=>{
     if(!syncing)return;
-    const timer=setTimeout(()=>report("unreported"),27000);
+    const timer=setTimeout(()=>report("unreported"),2*trackerStartupMs+20000);
     return ()=>clearTimeout(timer);
   },[syncing,report]);
   async function sync(){

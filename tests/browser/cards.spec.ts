@@ -31,6 +31,26 @@ for (const status of [503, 403, 504, 0]) {
     expect(attempts).toBe(status===403 ? 1 : 2);
   });
 }
+for (const scenario of ['slow', 'retry', 'manual'] as const) {
+  test('tracker startup '+scenario, async ({page}) => {
+    await fixture(page);
+    let attempts=0;
+    await page.route('https://shadowfox-tims-tracker.vercel.app/**',route=>{
+      const ready=++attempts >= ({slow:1,retry:2,manual:3})[scenario];
+      return route.fulfill({contentType:'text/html',body:
+        `<script>setTimeout(()=>parent.postMessage({type:"shadowfox-tracker",status:"${ready?'ready':'unavailable'}"},"*"),${scenario==='slow'?21000:50})</script>`});
+    });
+    await page.goto('/tim-hortons');
+    if(scenario==='manual'){
+      await expect(page.getByText(/couldn’t finish starting/)).toBeVisible();
+      expect(attempts).toBe(2);
+      await page.getByRole('button',{name:'Try again',exact:true}).click();
+    }
+    await expect(page.getByTitle('Tim Hortons hockey card tracker')).toBeVisible({timeout:40000});
+    expect(attempts).toBe(({slow:1,retry:2,manual:3})[scenario]);
+  });
+}
+
 test('Tim Hortons is a private sidebar section with a mobile menu entry', async ({page}) => {
   await fixture(page);
   await page.route('https://shadowfox-tims-tracker.vercel.app/**', route => route.fulfill({
