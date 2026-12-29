@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {mockRange} from "./password-range";
 const code="a".repeat(64);
 const user={id:"11111111-1111-4111-8111-111111111111",email:"reset@example.test",aud:"authenticated",role:"authenticated",app_metadata:{},user_metadata:{}};
 const session={user,access_token:"test-session",refresh_token:"test-refresh",token_type:"bearer",expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600};
@@ -52,12 +53,20 @@ test("reset uses a temporary account, checks confirmation, and rejects reused to
   expect(page.url()).not.toContain(code);
   await verify.click();
   await expect(page.getByText(user.email)).toBeVisible();
+  const range=await mockRange(page,"New-Password-123");
   await page.locator("#new-password").fill("New-Password-123");
   await page.locator("#confirm-password").fill("Wrong-Password-123");
   const save=page.getByRole("button",{name:"Update password",exact:true});
   await save.click();await expect(page.getByText("Passwords do not match.")).toBeVisible();
   expect(updates).toBe(0);
   await page.locator("#confirm-password").fill("New-Password-123");
+  expect(range.calls).toBe(0);
+  await save.click();await expect(page.getByText(/appeared in a data breach/)).toBeVisible();
+  expect(updates).toBe(0);
+  range.mode="invalid";
+  await save.click();await expect(page.getByText(/couldn’t check this password/)).toBeVisible();
+  expect(updates).toBe(0);
+  range.mode="safe";
   await save.click();await expect(page.getByText("Password updated",{exact:true})).toBeVisible();
   expect(updates).toBe(1);
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("sb-127-auth-token")!).user.email)).toBe(other.user.email);

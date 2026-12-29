@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import {mockRange} from './password-range';
 const user = { id: '11111111-1111-4111-8111-111111111111', email: 'collector@example.test', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} };
 const token = [Buffer.from('{"alg":"HS256"}').toString('base64url'), Buffer.from(JSON.stringify({ sub: user.id, exp: Math.floor(Date.now()/1000)+3600, role: 'authenticated' })).toString('base64url'), 'fixture'].join('.');
 const session = { access_token: token, refresh_token: 'fixture-refresh', expires_at: Math.floor(Date.now()/1000)+3600, expires_in: 3600, token_type: 'bearer', user };
@@ -98,6 +99,7 @@ test('account settings persist only the name, verify current password, and expos
   expect(writes[0]).toEqual({ username: 'My new name' });
   await page.reload();
   await expect(page.getByLabel('Display name')).toHaveValue('My new name');
+  const range=await mockRange(page,'new-password');
   await page.getByLabel('Current password', { exact: true }).fill('wrong-password');
   await page.getByLabel('New password', { exact: true }).fill('new-password');
   await page.getByLabel('Confirm new password', { exact: true }).fill('new-password');
@@ -105,6 +107,11 @@ test('account settings persist only the name, verify current password, and expos
   await expect(page.getByRole('status').filter({hasText:'current password is incorrect'})).toBeVisible();
   expect(writes).toHaveLength(1);
   await page.getByLabel('Current password', { exact: true }).fill('old-password');
+  expect(range.calls).toBe(0);
+  await page.getByRole('button', { name: 'Update password' }).click();
+  await expect(page.getByText(/appeared in a data breach/)).toBeVisible();
+  expect(writes).toHaveLength(1);
+  range.mode='safe';
   await page.getByRole('button', { name: 'Update password' }).click();
   await expect(page.getByRole('status').filter({hasText:'Password updated.'})).toHaveText('Password updated.');
   expect(writes[1]).toMatchObject({ password: 'new-password' });
@@ -144,11 +151,21 @@ test('beta registration checks invitation before signup and keeps login open',as
   await page.getByLabel('Invitation code').fill('bad');
   await page.getByLabel('Username').fill('Collector');
   await page.getByLabel('Email',{exact:true}).fill(user.email);
+  const range=await mockRange(page,'test-fixture-password');
   await page.locator('input[type=password]').fill('test-fixture-password');
   await page.locator('form button[type=submit]').click();
   await expect(page.getByText(/unused invitation/)).toBeVisible();
   expect(signup).toBe('');
   await page.getByLabel('Invitation code').fill('sample-code');
+  expect(range.calls).toBe(0);
+  await page.locator('form button[type=submit]').click();
+  await expect(page.getByText(/appeared in a data breach/)).toBeVisible();
+  expect(signup).toBe('');
+  range.mode='down';
+  await page.locator('form button[type=submit]').click();
+  await expect(page.getByText(/couldn’t check this password/)).toBeVisible();
+  expect(signup).toBe('');
+  range.mode='safe';
   await page.locator('form button[type=submit]').click();
   await expect.poll(()=>signup).toBe('sample-code');
 });

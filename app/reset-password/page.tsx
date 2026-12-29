@@ -1,4 +1,5 @@
 "use client";
+import { newPasswordProblem } from "@/lib/password-check";
 import {useEffect,useRef,useState} from "react";
 import {createClient,type SupabaseClient} from "@supabase/supabase-js";
 import PasswordInput from "@/components/PasswordInput";
@@ -66,6 +67,10 @@ export default function ResetPasswordPage(){
     if(password!==confirm)return setStatus("Passwords do not match.");
     setBusy(true);setStatus("");
     try{
+      setStatus("Checking password for leaks…");
+      const problem=await newPasswordProblem(password);
+      if(client.current!==temp||Date.now()>=expires.current)return expire();
+      if(problem)return setStatus(problem);
       const {data,error}=await temp.auth.updateUser({password});
       if(error?.status===401||error?.status===403||error?.code==="session_not_found")return expire();
       if(error?.code==="same_password")return setStatus("Choose a different password from your current one.");

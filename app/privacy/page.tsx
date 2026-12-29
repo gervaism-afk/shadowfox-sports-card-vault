@@ -2,8 +2,9 @@ import Link from "next/link";
 import Guide from "@/components/Guide";
 export const metadata={title:"Privacy Policy | ShadowFox Card Vault"};
 export default function Privacy(){
- return <Guide policy title="Privacy Policy" intro="ShadowFox Cards operates Card Vault. This policy covers the Vault web app, its embedded album tracker and the support form. You can read these pages and ask for help without an account.">
+ return <Guide effectiveDate="December 29, 2026" title="Privacy Policy" intro="ShadowFox Cards operates Card Vault. This policy covers the Vault web app, its embedded album tracker and the support form. You can read these pages and ask for help without an account.">
   <h2>Accounts and collections</h2>
+  <p>When you submit a new password during registration, a password change or a reset, your browser checks it against Have I Been Pwned. The service receives your IP address and the first five characters of a password hash. Your browser compares the results locally. We never send the service your password, full hash or email address. Ordinary sign-in skips this check.</p>
   <p>We use your email address, username, account ID and sign-in information to authenticate you, recover access, apply permissions and keep your collection separate from other accounts. Supabase handles password authentication.</p>
   <p>Resend processes the email address and private link needed to deliver a password reset. To limit repeated requests, Card Vault records the request time and keyed hashes of the email and network address. Each new request clears entries older than an hour.</p>
   <p>We store the information you choose to save, including card photos, notes, grades, prices, binders, wish lists, checklists, purchase and sale records, album quantities and visibility settings. We use it to display, organize, sync, export and recover your collection. Collection records and uploaded photos are private to your account under normal use. Authorized administrators can access information needed for support, security, backups and service operation.</p>

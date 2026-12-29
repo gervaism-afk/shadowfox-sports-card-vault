@@ -2,7 +2,7 @@ import Guide from "@/components/Guide";
 import Link from "next/link";
 export const metadata={title:"Terms of Service | ShadowFox Card Vault"};
 export default function Terms(){
- return <Guide policy title="Terms of Service" intro="These terms govern use of the ShadowFox Card Vault web app operated by ShadowFox Cards. By creating an account or using the Vault, you agree to these terms. If you do not agree, do not use the service.">
+ return <Guide effectiveDate="December 26, 2026" title="Terms of Service" intro="These terms govern use of the ShadowFox Card Vault web app operated by ShadowFox Cards. By creating an account or using the Vault, you agree to these terms. If you do not agree, do not use the service.">
   <h2>Your account</h2>
   <p>Use an email address you control. Keep your sign-in details confidential, use a trusted device and tell us if you suspect unauthorized access. If you need permission from a parent or guardian to use the service, obtain it first.</p>
   <h2>Your content</h2>

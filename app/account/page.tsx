@@ -1,4 +1,5 @@
 "use client";
+import { newPasswordProblem } from "@/lib/password-check";
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -85,6 +86,9 @@ export default function AccountPage() {
       if (password !== confirm) throw new Error("New passwords do not match.");
       const verified = await supabase.auth.signInWithPassword({ email: user.email, password: current });
       if (verified.error) throw new Error("Your current password is incorrect. Use Forgot Password if you need a reset.");
+      setStatus("Checking password for leaks…");
+      const problem = await newPasswordProblem(password);
+      if (problem) return setStatus(problem);
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
       setCurrent(""); setPassword(""); setConfirm(""); setStatus("Password updated.");

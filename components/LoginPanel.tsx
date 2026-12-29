@@ -1,4 +1,5 @@
 "use client";
+import { newPasswordProblem } from "@/lib/password-check";
 
 import { useEffect, useId, useState } from "react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
@@ -78,11 +79,13 @@ export default function LoginPanel({resetOnly=false}:{resetOnly?:boolean}={}) {
       setGate(check.mode);
       if (check.mode === "closed") throw new Error("Registration is paused.");
       if (!check.valid) throw new Error("Enter an unused invitation code that has not expired.");
-      setStatus("Creating account…");
       const name = username.trim();
       if (!name) throw new Error("Username is required.");
       if (!email.trim()) throw new Error("Email is required.");
-      if (password.length < 12) throw new Error("Password must be at least 12 characters.");
+      setStatus("Checking password for leaks…");
+      const problem = await newPasswordProblem(password);
+      if (problem) return setStatus(problem);
+      setStatus("Creating account…");
 
       setRememberSession(remember);
       const { data, error } = await supabase.auth.signUp({
