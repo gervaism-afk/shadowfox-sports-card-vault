@@ -1,20 +1,23 @@
 import {createHash} from "node:crypto";
 import {gzipSync,gunzipSync} from "node:zlib";
 
-export const requiredTables=["profiles","cards","binders","binder_cards","want_list","set_checklists","card_transactions","tims_inventory","vault_devices","vault_recovery","card_history","admin_activity","portfolio_snapshots","site_content","card_image_cleanup","pricing_provider_checks","sold_price_cache","sold_price_budget"];
+export const legacyTables=["profiles","cards","binders","binder_cards","want_list","set_checklists","card_transactions","tims_inventory","vault_devices","vault_recovery","card_history","admin_activity","portfolio_snapshots","site_content","card_image_cleanup","pricing_provider_checks","sold_price_cache","sold_price_budget"];
+export const internalTables=["beta_settings","beta_invites","beta_reports","beta_mail","support_requests","incidents"];
+export const requiredTables=[...legacyTables,...internalTables];
 export const prefix="recovery/v1/";
 export const hash=(value:Buffer|string)=>createHash("sha256").update(value).digest("hex");
 export type Photo={name:string;version:string;size:number;mime:string;etag:string};
 type Snapshot={at:string;tables:Record<string,unknown[]>;photos:Photo[];accounts:unknown[]};
 type Item={pathname:string;size:number;uploadedAt:Date};
 type Index=Record<string,{digest:string;size:number}>;
-type Archive={format:1;commit:string;source:string;database:Snapshot;files:Index};
+type Archive={format:1|2;commit:string;source:string;database:Snapshot;files:Index};
 type Version=Pick<Photo,"name"|"version"|"etag">;
 export const key=(p:Version)=>prefix+"photos/"+hash(JSON.stringify([p.name,p.version,p.etag]));
 export function decode(data:Buffer,path:string):Archive{
   if(!path.endsWith("-"+hash(data)+".json.gz"))throw Error("Archive integrity");
   const result=JSON.parse(gunzipSync(data).toString()) as Archive;
-  if(result.format!==1||!result.database.photos.every(p=>result.files[key(p)]?.size===p.size))throw Error("Incomplete archive");
+  if(![1,2].includes(result.format)||!(result.format===1?legacyTables:requiredTables).every(t=>Array.isArray(result.database.tables[t]))||
+    !result.database.photos.every(p=>result.files[key(p)]?.size===p.size))throw Error("Incomplete archive");
   return result;
 }
 export interface Store{
@@ -60,7 +63,7 @@ export async function backup(store:Store,exportRows:()=>Promise<string>,download
   const versions=new Set((await photoVersions()).map(key));
   if(db.photos.some(p=>!versions.has(key(p))))throw Error("Photo changed during copy");
   stage("verification");
-  const meta=JSON.stringify({format:1,commit:process.env.VERCEL_GIT_COMMIT_SHA,source:process.env.NEXT_PUBLIC_SUPABASE_URL,files});
+  const meta=JSON.stringify({format:2,commit:process.env.VERCEL_GIT_COMMIT_SHA,source:process.env.NEXT_PUBLIC_SUPABASE_URL,files});
   const packed=gzipSync(meta.slice(0,-1)+',"database":'+raw+'}');
   const path=prefix+"snapshots/"+new Date(db.at).toISOString().slice(0,10)+"-"+hash(packed)+".json.gz";
   reserve(packed.length);

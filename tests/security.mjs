@@ -501,4 +501,17 @@ await mail('finish',{code:primaryCode,attempt:secondTry.attempt,state:'sent'});
 assert.equal((await mail('reserve',{...recipient,code:secondCode})).error,'duplicate');
 assert.equal((await mail('list'))[0].state,'sent');
 console.log('PASS beta invitation email privacy, duplicate protection, retries and registration checks');
+await db.exec('reset role');
+await db.exec(await readFile(new URL('../supabase/migrations/20261229045000_expand_recovery.sql', import.meta.url),'utf8'));
+for(const role of ['anon','authenticated']){
+  await db.exec('set role '+role);
+  await assert.rejects(db.query('select public.vault_backup_export()'),/permission denied/);
+  await db.exec('reset role');
+}
+await db.exec('set role service_role');
+const expanded=JSON.parse((await db.query('select public.vault_backup_export() data')).rows[0].data);
+for(const t of ["beta_settings","beta_invites","beta_reports","beta_mail","support_requests","incidents"])assert.ok(Array.isArray(expanded.tables[t]));
+assert.ok(expanded.tables.beta_mail.length);
+assert.ok(!('beta_sender' in expanded.tables));
+console.log('PASS expanded service-only recovery data');
 await db.close();
