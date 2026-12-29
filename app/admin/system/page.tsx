@@ -1,6 +1,7 @@
 "use client";
 import SupportInbox from "@/components/admin/SupportInbox";
 import Alerts from "@/components/admin/Alerts";
+import IoTimeline from "@/components/admin/IoTimeline";
 import { useEffect, useState } from "react";
 import { adminRequest } from "@/lib/admin-request";
 type Run={started:string;state:string;stage:string;photos:number;records:number;bytes:number};
@@ -47,6 +48,7 @@ export default function SystemStatus() {
         </button>
       </div>
       <Alerts/>
+      <IoTimeline/>
       <SupportInbox/>
       {message ? (
         <p role="alert" className="workflowNotice">
