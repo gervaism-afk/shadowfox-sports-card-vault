@@ -1,5 +1,17 @@
 import { test, expect } from "@playwright/test";
 
+test("signed-out offline startup waits for connectivity before opening login", async ({page}) => {
+  await page.addInitScript(()=>Object.defineProperty(navigator,"onLine",{configurable:true,value:false}));
+  await page.goto("/manual");
+  await expect(page.getByRole("heading",{name:"You’re offline"})).toBeVisible();
+  await expect(page.getByText("Save Card",{exact:true})).toHaveCount(0);
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,"onLine",{value:true});
+    window.dispatchEvent(new Event("online"));
+  });
+  await expect(page).toHaveURL(/\/login$/);
+});
+
 test("install guide works on phones with or without a browser prompt", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/install");
