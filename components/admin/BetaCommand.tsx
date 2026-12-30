@@ -30,10 +30,11 @@ export default function BetaCommand({refresh}:{refresh:number}) {
  const [search,setSearch]=useState("");
  const [busy,setBusy]=useState("");
  const [message,setMessage]=useState("");
- const [revision,setRevision]=useState(0);
+ const [saving,setSaving]=useState(false);
+ const [offline,setOffline]=useState(false);
  async function toggle(person:Tester){
    if(busy)return;
-   setBusy(person.id);setMessage("");
+   setSaving(true);setBusy(person.id);setMessage("");
    try{
      const {error}=await supabase!.rpc("beta_participation",{
        target:person.id, include_tester:!person.joined, previous_joined:person.joined
@@ -41,30 +42,67 @@ export default function BetaCommand({refresh}:{refresh:number}) {
      if(error)throw Error();
      setMessage(person.username+(person.joined?" excluded from beta testing.":" included in beta testing."));
    }catch{setMessage("Couldn’t confirm this change. Check the updated list before trying again.")}
-   finally{setRevision(n=>n+1)}
+   finally{setSaving(false)}
  }
  useEffect(()=>{
-   const ctrl=new AbortController();
+   if(saving)return;
    let ended=false;
-   setError(false);setHealth("Checking");
-   const timer=setTimeout(()=>ctrl.abort(),15000);
-   async function load(){
-     const result=await supabase!.rpc("beta_command").abortSignal(ctrl.signal);
-     if(result.error||!Array.isArray(result.data?.roster))throw Error();
-     if(!ended)setReport(result.data);
+   let request:AbortController|undefined;
+   let timer:ReturnType<typeof setTimeout>;
+   let lastSuccess=0;
+   const interval=60_000;
+   function schedule(){
+     clearTimeout(timer);
+     setOffline(!navigator.onLine);
+     if(document.hidden || !navigator.onLine || request)return;
+     // Coalesce rapid tab switches while catching up after a longer absence.
+     const age=Date.now()-lastSuccess;
+     if(lastSuccess && age>=0 && age<10_000)timer=setTimeout(update,interval-age);
+     else void update();
    }
-   async function inspect(){
-     const response=await fetch("/api/health",{cache:"no-store",signal:ctrl.signal});
-     const value=(await response.text()).trim();
-     if(!ended)setHealth(response.ok&&value==="VAULT_OK"?"Healthy":value==="VAULT_ATTENTION"?"Needs attention":"Unavailable");
+   async function update(){
+     if(ended || document.hidden || !navigator.onLine || request)return;
+     const ctrl=new AbortController();
+     request=ctrl;
+     const timeout=setTimeout(()=>ctrl.abort(),15_000);
+     async function load(){
+       const result=await supabase!.rpc("beta_command").abortSignal(ctrl.signal);
+       if(result.error||!Array.isArray(result.data?.roster))throw Error();
+       if(!ended){
+         lastSuccess=Date.now();
+         setReport(result.data);
+         setError(false);
+       }
+     }
+     async function inspect(){
+       const response=await fetch("/api/health",{cache:"no-store",signal:ctrl.signal});
+       const value=(await response.text()).trim();
+       if(!ended)setHealth(response.ok&&value==="VAULT_OK"?"Healthy":value==="VAULT_ATTENTION"?"Needs attention":"Unavailable");
+     }
+     await Promise.all([
+       load().catch(()=>{if(!ended)setError(true)}).finally(()=>{if(!ended)setBusy("")}),
+       inspect().catch(()=>{if(!ended)setHealth("Unavailable")})
+     ]);
+     clearTimeout(timeout);
+     request=undefined;
+     if(!ended && !document.hidden && navigator.onLine)timer=setTimeout(update,interval);
    }
-   void Promise.all([load().catch(()=>{if(!ended)setError(true)}).finally(()=>{if(!ended)setBusy("")}),inspect().catch(()=>{if(!ended)setHealth("Unavailable")})])
-     .finally(()=>clearTimeout(timer));
-   return ()=>{ended=true;clearTimeout(timer);ctrl.abort()};
- },[refresh,revision]);
+   document.addEventListener("visibilitychange",schedule);
+   window.addEventListener("online",schedule);
+   window.addEventListener("offline",schedule);
+   schedule();
+   return ()=>{
+     ended=true;
+     clearTimeout(timer);
+     request?.abort();
+     document.removeEventListener("visibilitychange",schedule);
+     window.removeEventListener("online",schedule);
+     window.removeEventListener("offline",schedule);
+   };
+ },[refresh,saving]);
  const d=report;
  if(!d)return <section className={css.panel}><h2>Beta Command Centre</h2>
-   <p role="status">{error?"Beta statistics unavailable. Use Refresh to retry.":"Loading beta activity…"}</p>
+   <p role="status">{offline?"Offline. Updates resume when you reconnect.":error?"Beta statistics unavailable. Retrying automatically.":"Loading beta activity…"}</p>
    <Link href="/admin/beta">Manage invitations and reports</Link></section>;
  const now=Date.parse(d.checked);
  const active=(r:Tester)=>r.seen!==null&&now-Date.parse(r.seen)<7*days;
@@ -118,7 +156,7 @@ export default function BetaCommand({refresh}:{refresh:number}) {
          <small>{count(r.saved,"saved card")} · Feedback {r.feedback} · Bugs {r.bugs}</small>
          <small>Beta · {count(r.cards,"card")} · {count(r.scans,"scan")}</small>
        </div>
-       <button className={r.joined?"btn ghost":"btn primary"} disabled={!!busy||error}
+       <button className={r.joined?"btn ghost":"btn primary"} disabled={!!busy||error||offline}
          aria-label={(r.joined?"Exclude ":"Include ")+r.username+(r.joined?" from beta":" in beta")}
          onClick={()=>toggle(r)}>{busy===r.id?"Updating…":r.joined?"Exclude":"Include"}</button>
      </div>)}
@@ -137,6 +175,6 @@ export default function BetaCommand({refresh}:{refresh:number}) {
      <p>Active means a sign-in, card edit, sync check-in, scan or report in the past seven days. Tester cards count retained Vault entries added after joining. Scans count reported AI and text results since tracking began on December 29, 2026.</p>
      <p>Sent counts successful email requests, including older invitations. Accepted includes shared links. The recruitment goal counts current testers. The 14-day window is for review only and never changes registration.</p>
    </details>
-   <small>Updated {date(d.checked)} · Use Refresh above for the latest activity.</small>
+   <small>Updated {date(d.checked)} · {offline?"Offline · Updates paused":"Updates automatically every minute while visible."}</small>
  </section>
 }

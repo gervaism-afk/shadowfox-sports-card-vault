@@ -544,3 +544,46 @@ test("client error reporting strips raw errors and suppresses repeats",async({pa
   await expect.poll(()=>reports).toBe(1);
   await expect(page.getByText("Administrator alerts")).toHaveCount(0);
 });
+
+test("beta auto refresh preserves filters, pauses in background and catches up online",async({page})=>{
+  await fixture(page);
+  await page.clock.install();
+  let reads=0;
+  const headers={"access-control-allow-origin":"*","access-control-allow-headers":"*"};
+  await page.route("**/api/admin/users?**",r=>r.fulfill({json:{users:[],total:0,stats:{totalUsers:1,totalCards:0,totalValue:0}}}));
+  await page.route("**/api/health",r=>r.fulfill({body:"VAULT_OK"}));
+  await page.route("**/rest/v1/rpc/beta_command",r=>{
+    if(r.request().method()==="OPTIONS")return r.fallback();
+    reads++;
+    const now=new Date().toISOString();
+    const tester={id:"1",username:"Tester",joined:now,seen:now,cards:0,scans:0,welcome_status:reads===1?"pending":"seen"};
+    return r.fulfill({headers,json:{checked:now,mode:"invite",sent:0,accepted:0,started:now,pending:0,available:0,failed:0,bugs:0,feedback:0,dbBytes:1000,backup:now,people:[],roster:[tester]}});
+  });
+  await page.goto("/admin");
+  const panel=page.getByRole("region",{name:"Beta Command Centre"});
+  await expect(panel).toContainText("Seen by 0 of 1");
+  await panel.getByText("Tester activity (1)").click();
+  const filter=panel.getByLabel("Show testers");
+  await filter.selectOption("Active");
+  const start=reads;
+  await page.clock.fastForward(62000);
+  await expect(panel).toContainText("Seen by 1 of 1");
+  await expect(filter).toHaveValue("Active");
+  await expect(filter).toBeVisible();
+  expect(reads).toBe(start+1);
+  const hide=(hidden:boolean)=>page.evaluate(value=>{
+    Object.defineProperty(document,"hidden",{configurable:true,value});
+    document.dispatchEvent(new Event("visibilitychange"));
+  },hidden);
+  await hide(true);
+  await page.clock.fastForward(125000);
+  expect(reads).toBe(start+1);
+  await hide(false);
+  await expect.poll(()=>reads).toBe(start+2);
+  await page.context().setOffline(true);
+  await expect(panel).toContainText("Updates paused");
+  await page.clock.fastForward(125000);
+  expect(reads).toBe(start+2);
+  await page.context().setOffline(false);
+  await expect.poll(()=>reads).toBe(start+3);
+});
