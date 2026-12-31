@@ -1,5 +1,7 @@
 "use client";
 
+import LaunchReadiness from "./LaunchReadiness";
+import type {Readiness} from "@/lib/beta-readiness";
 import Link from "next/link";
 import {useEffect,useState} from "react";
 import {supabase} from "@/lib/supabase";
@@ -7,6 +9,7 @@ import css from "./beta-command.module.css";
 
 type Tester={welcome_status?:"pending"|"seen"|"dismissed"|null; welcome_seen_at?:string|null; id:string;username:string; joined:string|null; seen:string|null; cards:number; saved:number; scans:number; feedback:number; bugs:number};
 type Snapshot={
+  readiness?:Readiness;
   mode:"invite"|"open"|"closed"; checked:string; started:string|null;
   accepted:number;sent:number;failed:number;available:number;pending:number;
   bugs:number;feedback:number;dbBytes:number;backup:string|null;roster:Tester[];people?:Tester[];
@@ -125,6 +128,7 @@ export default function BetaCommand({refresh}:{refresh:number}) {
      <div className={css.row}><strong>{joined} of {goal} testers joined</strong><span>{day===0?"14-day trial starts when the first tester joins":day<=14?"Day "+day+" of 14":"14-day trial complete · Review feedback"}</span></div>
      <progress value={Math.min(joined,goal)} max={goal} aria-label="Initial recruitment goal"/>
    </div>
+   <LaunchReadiness data={d} health={health} goal={goal} stale={error||offline}/>
    <div className={css.grid}>
      <Link href="/admin/beta"><span>Invitations</span><b>{d.sent} sent</b><small>{d.accepted} accepted · {d.pending} pending</small><small>{d.available} available codes</small></Link>
      <a href="#tester-list" onClick={()=>{const el=document.getElementById("tester-list") as HTMLDetailsElement;if(el)el.open=true}}>

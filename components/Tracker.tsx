@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import {useBetaVisit} from "@/lib/beta-visit";
 import { bindInventory } from "@/lib/tims-inventory";
 import type { SyncState } from "@/lib/vault-sync";
 import styles from "@/app/tim-hortons/tracker.module.css";
@@ -11,6 +12,7 @@ export default function Tracker({ account, report }: { account: string; report?:
   const frame = useRef<HTMLIFrameElement>(null);
   const [scope, setScope] = useState("");
   const [status, setStatus] = useState<"loading" | "slow" | "ready" | "unavailable" | "timeout">("loading");
+  useBetaVisit(status==="ready"?account:undefined,true);
   const [attempt, setAttempt] = useState(0);
   const retried = useRef(false);
   function restart(automatic:boolean) {
@@ -100,4 +102,3 @@ export default function Tracker({ account, report }: { account: string; report?:
       hidden={status !== "ready"} />}
   </section>;
 }
-

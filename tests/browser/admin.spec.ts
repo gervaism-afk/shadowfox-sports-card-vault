@@ -103,7 +103,7 @@ test("beta command shows verified activity, works on mobile and refreshes",async
   await page.route("**/api/health",r=>r.fulfill({body:cold?"VAULT_OK":"VAULT_ATTENTION"}));
   await page.route("**/rest/v1/rpc/beta_command",r=>r.fulfill({
     headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*"},
-    json:{checked:new Date(now).toISOString(),mode:"invite",sent:4,accepted:cold?0:2,started:cold?null:old,pending:2,available:6,failed:0,bugs:1,feedback:3,dbBytes:52428800,backup:recent,roster:cold?[]:roster}
+    json:{checked:new Date(now).toISOString(),mode:"invite",readiness:{visitors:2,returning:1,tims:1,reported:3,resolved:2,openBugs:1,alerts:1},sent:4,accepted:cold?0:2,started:cold?null:old,pending:2,available:6,failed:0,bugs:1,feedback:3,dbBytes:52428800,backup:recent,roster:cold?[]:roster}
   }));
   await page.goto("/admin");
   const panel=page.getByRole("region",{name:"Beta Command Centre"});
@@ -112,6 +112,12 @@ test("beta command shows verified activity, works on mobile and refreshes",async
   cold=false;
   await page.getByRole("button",{name:"Refresh",exact:true}).first().click();
   await expect(panel).toContainText("Day 10 of 14");
+  const launch=panel.getByRole("region",{name:"Launch readiness"});
+  await expect(launch).toContainText("Needs attention");
+  await expect(launch).toContainText("2 / 3");
+  await expect(launch).toContainText("5d 0h left");
+  await launch.getByText("View checks and recommended actions").click();
+  await expect(launch).toContainText("Resolve open tester bugs");
   await expect(panel).toContainText("Needs attention");
   await expect(panel).toContainText("8 completed scans");
   await expect(panel.getByRole("link",{name:/Open reports/})).toHaveAttribute("href","/admin/beta#inbox");

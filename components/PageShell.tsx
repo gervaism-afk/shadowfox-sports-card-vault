@@ -1,5 +1,6 @@
 "use client";
 
+import {useBetaVisit} from "@/lib/beta-visit";
 import SupportLinks from "./SupportLinks";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -26,6 +27,7 @@ const sidebarLinks = [
 export default function PageShell({ title, children }: { title?: string; children: React.ReactNode }) {
   const { user } = useAuth();
   const pathname = usePathname();
+  useBetaVisit(pathname.startsWith("/admin") ? undefined : user?.id);
   const { size } = useCardSize(user?.id);
 
   return (
