@@ -1,5 +1,6 @@
 "use client";
 
+import "./collection.css";
 import Welcome from "@/components/Welcome";
 import {notifyFailure} from "@/lib/report-error";
 import Link from "next/link";
@@ -24,6 +25,11 @@ type PageContent = typeof PAGE_CONTENT_DEFAULTS.collection;
 const cad = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
 
 export default function CollectionPage() {
+  const { user } = useAuth();
+  return <PersonalCollection key={user?.id ?? "guest"} />;
+}
+
+function PersonalCollection() {
   const { user } = useAuth();
   const [removed,setRemoved]=useState(false);
   useEffect(()=>{
@@ -81,7 +87,7 @@ export default function CollectionPage() {
         {removed&&<div className="workflowNotice" role="status">Card moved to Recently deleted. <Link className="vaultTextLink" href="/backup#history">Recover card</Link></div>}
         <div className="collectionHeading">
           <h1 className="pageTitle">{content.title}</h1>
-          {!cardsLoading && !error && <span><strong className="kpiValue">{totalCards(filtered)}</strong> total · {uniqueCards(filtered)} unique</span>}
+          {!cardsLoading && !error && (cards.length === 0 ? <span role="status">No cards yet</span> : <span><strong className="kpiValue">{totalCards(filtered)}</strong> total · {uniqueCards(filtered)} unique</span>)}
         </div>
         {error ? <section className="panel" role="alert">{error} <button className="btn ghost" onClick={()=>setRefresh(n=>n+1)}>Retry loading cards</button></section> : null}
         <Welcome disabled={cardsLoading||!!error||cards.length>0||hasFilters||removed}>

@@ -1,0 +1,16 @@
+@font-face{font-family:VaultDisplay;src:url(/store/anton.woff2) format("woff2");font-display:swap}
+@font-face{font-family:VaultSans;src:url(/store/dm.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+.vaultAppShell:has(.collectionHeading){
+  --bg:#091c34;--panel:#0d2747;--panel2:#17385c;--input:#0b213b;
+  --line:#354f69;--text:#faf5e8;--muted:#c0cede;--accent:#ff834f;--accent-soft:#ff692c22;
+  background:var(--bg);font-family:VaultSans,sans-serif;
+}
+.vaultAppShell:has(.collectionHeading) .appMain{background:var(--bg)}
+.vaultAppShell .collectionHeading{padding:16px 0 23px;border-bottom:3px solid #ff692c}
+.vaultAppShell .collectionHeading .pageTitle{font:400 clamp(35px,4vw,66px)/1.1 VaultDisplay,Impact,sans-serif;letter-spacing:0;text-transform:uppercase;transform:skew(-6deg);padding-left:4px}
+.collectionHeading .pageTitle:before{content:"";display:block;width:32px;height:12px;background:repeating-linear-gradient(90deg,#ff692c 0 7px,transparent 7px 11px);transform:skew(-19deg);margin:0 0 14px 4px}
+.vaultAppShell:has(.collectionHeading) .vaultSportChip.active{background:#ff743a;color:#07172c;font-weight:800}
+.vaultAppShell:has(.collectionHeading) .vaultCardWell{background:linear-gradient(145deg,#163961,#0c2543);border-radius:10px;border:1px solid #34506c}
+.vaultAppShell:has(.collectionHeading) .vaultCollectionCard:hover .vaultCardWell{border-color:var(--accent)}
+.vaultAppShell:has(.collectionHeading) .vaultCardTitleRow h3{font-weight:800;overflow-wrap:anywhere}
+.vaultAppShell:has(.collectionHeading) .vaultCardPrice{color:var(--accent)}
