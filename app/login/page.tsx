@@ -21,11 +21,13 @@ export default function LoginPage() {
 
   return <PageShell>
     {reset ? <section className="vaultLoginCard" style={{margin:"32px auto",maxWidth:470}}><LoginPanel resetOnly/></section> : loading || user ? <section className="panel" role="status">Opening your vault…</section> :
-      <section className="vaultLoginCard" style={{ margin: "32px auto", maxWidth: 470 }}>
-        <div className="vaultEyebrow">ShadowFox Card Vault</div>
-        <h1 className="pageTitle">Your collection starts here.</h1>
-        <p className="vaultWelcomeCopy">Log in to your vault, or create an account to start tracking your cards.</p>
-        <LoginPanel />
+      <section className="vaultLanding loginLanding">
+        <div className="vaultLandingCopy">
+          <div className="vaultEyebrow">ShadowFox Card Vault</div>
+          <h1 className="vaultDisplayTitle">Your collection <span>starts here.</span></h1>
+          <p className="vaultWelcomeCopy">Log in to your vault, or create an account to start tracking your cards.</p>
+        </div>
+        <div className="vaultLoginCard"><LoginPanel /></div>
       </section>}
   </PageShell>;
 }

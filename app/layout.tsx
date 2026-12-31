@@ -1,10 +1,11 @@
 import AppInstall from "@/components/AppInstall";
 import ErrorMonitor from "@/components/ErrorMonitor";
 import "./globals.css";
+import "./vault-theme.css";
 import type { Metadata } from "next";
 import { AuthProvider } from "@/components/AuthProvider";
 
-export const viewport = { themeColor: "#141412" };
+export const viewport = { themeColor: "#091c34" };
 
 export const metadata: Metadata = {
   applicationName: "Card Vault",

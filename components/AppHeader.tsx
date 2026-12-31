@@ -87,7 +87,7 @@ export default function AppHeader() {
           <Link href="/vault" className="brandWordmark" aria-label="ShadowFox home">
             <img className="brandRealLogo" src="/icons/shadowfox-192.png" width={64} height={64} alt="" />
             <span>
-              <span className="brandTitle">ShadowFox<span className="brandDot">.</span></span>
+              <span className="brandTitle">Shadow<span>Fox</span></span>
               <span className="brandSubtitle">Sports Card Vault</span>
             </span>
           </Link>
@@ -115,8 +115,8 @@ export default function AppHeader() {
                 </div> : null}
               </div>
             </> : !loading ? <>
-              <Link href="/scan" className="navLink guestScanLink">Scan a card</Link>
-              <Link href="/login" className="btn primary">Sign in</Link>
+              <Link href="/shop" className="navLink guestScanLink">Shop cards</Link>
+              {pathname === "/login" ? <Link href="/help" className="btn secondary">Help Centre</Link> : <Link href={pathname === "/vault" || pathname === "/" ? "#sign-in" : "/login"} className="btn primary">Sign in</Link>}
             </> : <span className="headerAuthLoading" aria-label="Checking sign-in" />}
           </div>
         </div>

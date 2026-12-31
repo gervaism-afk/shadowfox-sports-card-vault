@@ -1,0 +1,125 @@
+/* Shared Vault identity */
+.compactHeader .brandTitle {
+  font: 400 25px/1.12 VaultDisplay, Impact, sans-serif;
+  transform: skew(-6deg);
+  text-transform: uppercase;
+  letter-spacing: .3px;
+}
+.compactHeader .brandSubtitle { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; }
+:is(.vaultAppShell,.vaultGuestShell) .btn.primary { background: var(--orange); border-color: var(--orange); font-weight: 800; }
+:is(.vaultAppShell,.vaultGuestShell) .btn.primary:hover { background: #ff925c; }
+.vaultAppShell .appMain { background: var(--bg); }
+.vaultAppShell .appSidebar { background: #08192f; }
+.vaultAppShell .sidebarNavLinkActive { color: var(--text); background: #193859; box-shadow: inset 3px 0 var(--orange); font-weight: 800; }
+.vaultAppShell .sidebarNavLinkActive svg, .vaultAppShell .mobileNavLinkActive { color: var(--accent); }
+:is(.vaultAppShell,.vaultGuestShell) .vaultContent h1:not(.vaultDisplayTitle),
+main.vaultContent h1.pageTitle, .sfPageTitle {
+  font: 400 clamp(35px,4vw,66px)/1.1 VaultDisplay,Impact,sans-serif;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  transform: skew(-6deg);
+  padding-left: 4px;
+  overflow-wrap: anywhere;
+}
+.vaultContent :is(h1.pageTitle,h1.workflowTitle,.addCardHeader h1)::before, .vaultLanding .vaultEyebrow::before {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 12px;
+  background: repeating-linear-gradient(90deg,var(--orange) 0 7px,transparent 7px 11px);
+  transform: skew(-19deg);
+  margin: 0 0 14px 4px;
+}
+.vaultOverviewHeading { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-bottom: 3px solid var(--orange); padding: 16px 0 23px; margin-bottom: 24px; }
+.vaultOverviewHeading .pageTitle { margin: 0; }
+.vaultAppShell .overviewNumbers, .vaultAppShell .vaultCardWell { background: linear-gradient(145deg,#163961,#0c2543); border-radius: 10px; border: 1px solid #34506c; }
+.vaultContent .panel + .vaultEmptyState { margin-top: 18px; }
+.vaultAppShell .overviewNumbers strong { font-weight: 800; }
+.vaultAppShell .vaultCollectionCard:hover .vaultCardWell { border-color: var(--accent); }
+.vaultAppShell .vaultCardTitleRow h3 { font-weight: 800; overflow-wrap: anywhere; }
+.vaultAppShell .vaultCardPrice { color: var(--accent); }
+.vaultAppShell :is(.vaultSectionHeading h2,.vaultEmptyState h2,#welcome-title) { font: 400 clamp(24px,2vw,34px)/1.2 VaultDisplay,sans-serif; text-transform: uppercase; letter-spacing: .2px; }
+
+/* Entrance and account access */
+.vaultGuestShell:has(.vaultLanding) {
+  background: radial-gradient(ellipse at 78% 38%,#204878,transparent 62%),var(--bg);
+  position: relative;
+  isolation: isolate;
+}
+.vaultGuestShell:has(.vaultLanding)::before,
+.vaultGuestShell:has(.vaultLanding)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.vaultGuestShell:has(.vaultLanding)::before {
+  background: radial-gradient(#fff3 1px, transparent 1.5px) 0 0/8px 8px;
+  mask-image: linear-gradient(105deg,transparent 44%,black);
+}
+.vaultGuestShell:has(.vaultLanding)::after {
+  mask-image: linear-gradient(black calc(100% - 230px), transparent calc(100% - 145px));
+  background: linear-gradient(115deg, transparent 67%,var(--orange) 67% 71%,transparent 71% 71.6%,var(--text) 71.6% 73%,transparent 73% 73.6%,var(--orange) 73.6% 74.3%,transparent 74.3%);
+}
+.vaultGuestShell .vaultLanding { max-width: 1210px; margin: auto; padding: 10px 0; }
+.vaultLanding .vaultEyebrow { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+.vaultLanding .vaultEyebrow::before { margin: 0 0 0 3px; flex-shrink: 0; }
+.vaultLanding .vaultDisplayTitle {
+  font: 400 clamp(54px,5.5vw,84px)/1.04 VaultDisplay,Impact,sans-serif;
+  color: var(--text);
+  text-transform: uppercase;
+  transform: skew(-6deg);
+  letter-spacing: 0;
+  padding-left: .14em;
+}
+.vaultDisplayTitle span { display: block; color: var(--orange); }
+.vaultLandingCopy .vaultWelcomeCopy { max-width: 480px; line-height: 1.55; }
+.vaultFeatureList strong { font-weight: 800; }
+.vaultFeatureList p { margin-top: 2px; line-height: 1.5; }
+.vaultLanding .vaultLoginCard {
+  --text: #091c34;
+  --panel: #faf5e8;
+  --panel2: #e3e7e9;
+  --input: white;
+  --line: #a0acb8;
+  --muted: #45566a;
+  --accent: #a5330a;
+  --danger: #a11b14;
+  --success: #13613f;
+  color-scheme: light;
+  background: var(--panel);
+  color: var(--text);
+  padding: clamp(20px,3vw,38px);
+  border-radius: 15px;
+  box-shadow: 0 22px 65px #0005;
+  scroll-margin-top: 105px;
+}
+.vaultLanding .vaultLoginCard h2 { font: 400 32px/1.15 VaultDisplay,sans-serif; letter-spacing: 0; text-transform: uppercase; }
+.vaultLanding .authCard { background: transparent; padding: 0; border: 0; box-shadow: none; max-width: none; }
+.vaultLoginCard h2 ~ .authCard .authLoginBadge { display: none; }
+.vaultLanding .authTab { font-weight: 750; padding-inline: 6px; }
+.vaultLanding .vaultTextLink:hover { color: var(--text); text-decoration: underline; }
+.vaultLanding .authTab:hover { background: var(--panel2); }
+.vaultLanding .authTab.active { color: white; background: var(--text); }
+.vaultLanding .input::placeholder { color: #58687b; }
+.vaultLanding .authForm .label { font-weight: 750; color: var(--text); }
+.vaultLanding .authForm .btn.primary { color: #07172c; min-height: 48px; }
+@media(max-width: 900px) {
+  .vaultGuestShell .vaultLanding { grid-template-columns: minmax(0,1fr); max-width: 540px; }
+  .vaultGuestShell:has(.vaultLanding)::after { mask-image: linear-gradient(transparent 35%,black 55%,black 72%,transparent 83%); }
+  .vaultLanding .vaultDisplayTitle { font-size: clamp(38px,12vw,65px); }
+  .vaultLanding .vaultLoginCard { max-width: none; }
+  .vaultLandingCopy { display: contents; }
+  .vaultLanding .vaultFeatureList { order: 2; margin: 0; background: var(--bg); padding: 18px; border-radius: 12px; }
+  .vaultLanding .vaultLandingCopy > * { margin-block: 0; }
+  .vaultGuestShell .vaultLanding { gap: 20px; }
+}
+@media(max-width: 540px) {
+  .compactHeader .brandTitle { font-size: 20px; }
+  .compactHeader .brandSubtitle { font-size: 8px; letter-spacing: .55px; }
+  .vaultLanding .authTab { font-size: 12px; padding-inline: 4px; }
+  .vaultLanding .vaultLoginCard h2 { font-size: 26px; }
+  .vaultLanding .buttonRow .btn { font-size: 13px; padding-inline: 10px; }
+  .vaultOverviewHeading .btn { display: none; }
+}

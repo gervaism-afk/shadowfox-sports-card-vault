@@ -62,7 +62,7 @@ export default function HomePage() {
         <section className="vaultLanding">
           <div className="vaultLandingCopy">
             <div className="vaultEyebrow">{content.heroEyebrow}</div>
-            <h1 className="vaultDisplayTitle">{content.heroTitle}</h1>
+            <h1 className="vaultDisplayTitle">{content.heroTitle === PAGE_CONTENT_DEFAULTS.homepage.heroTitle ? <>Track your <span>collection</span> like a pro</> : content.heroTitle}</h1>
             <p className="vaultWelcomeCopy">{content.heroSubtitle}</p>
             <div className="buttonRow"><Link href={content.primaryHref} className="btn primary"><VaultIcon name="scan" size={18} />{content.primaryLabel}</Link><Link href={content.secondaryHref} className="btn secondary">{content.secondaryLabel}</Link></div>
             <div className="vaultFeatureList">
@@ -71,7 +71,11 @@ export default function HomePage() {
               <div><VaultIcon name="binder" size={20} /><div><strong>{content.feature3Title}</strong><p>{content.feature3Text}</p></div></div>
             </div>
           </div>
-          <div className="vaultLoginCard" id="sign-in"><div className="vaultEyebrow">Your personal vault</div><h2>{content.loginHeading}</h2><p className="vaultWelcomeCopy">{content.loginText}</p><LoginPanel /></div>
+          <div className="vaultLoginCard" id="sign-in">
+            <h2>{content.loginHeading}</h2>
+            <p className="vaultWelcomeCopy">{content.loginText}</p>
+            <LoginPanel />
+          </div>
         </section>
       </PageShell>
     );
@@ -79,7 +83,10 @@ export default function HomePage() {
 
   return (
     <PageShell>
-      <h1 className="pageTitle">Overview</h1>
+      <div className="vaultOverviewHeading">
+        <h1 className="pageTitle">Overview</h1>
+        <Link className="btn secondary" aria-label="Scan from overview" href="/scan"><VaultIcon name="scan" size={18}/>Scan a card</Link>
+      </div>
       {error ? <section className="panel" role="alert">{error} <button className="btn ghost" onClick={()=>setRefresh(n=>n+1)}>Retry loading overview</button></section> : null}
       {!cardsLoading && !error && summary && <section className="overviewNumbers" aria-label="Vault totals">
         <div><span><VaultIcon name="stack" size={17} />Total cards</span><strong className="kpiValue">{summary.total}</strong></div>
