@@ -38,7 +38,7 @@ export default async function ShopLandingPage() {
   return <div className="sfShop">
     <a className="skipLink" href="#storefront">Skip to content</a>
     <header><div className="wrap">
-<a className="logo" href="/"><Image src="/icons/shadowfox-192.png" width={63} height={63} priority alt="" /><span>ShadowFox <b>Cards</b></span></a>
+<a className="logo" href="/" aria-label="ShadowFox Sports Cards home"><Image src="/icons/shadowfox-192.png" width={63} height={63} priority alt="" /><span>Shadow<b>Fox</b><small>Sports Cards</small></span></a>
 <nav className="links" id="links"><a className="active" href="/">Home</a><a href={vaultUrl}>Sports Card Vault</a><a href="/help">Help Centre</a><a href="/faq">FAQ</a></nav>
 <VaultAccountLink vaultUrl={vaultUrl}>
 <svg aria-hidden="true"
