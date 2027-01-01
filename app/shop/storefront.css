@@ -102,8 +102,9 @@
 .sfShop .skipLink{position:absolute;top:-100px;z-index:10;padding:12px;background:white;color:black}.sfShop .skipLink:focus{top:0}
 @media(max-width:820px){.sfShop .feature>img{width:34px;height:34px}.sfShop .menu{display:none}.sfShop .links{display:flex;position:static;padding:0;box-shadow:none;background:none;font-size:13px;gap:16px}.sfShop .links a:first-child{display:none}}
 @media(max-width:680px){
-  .sfShop header{--nav-height:44px;margin-bottom:var(--nav-height)}
-  .sfShop header .links{position:absolute;top:calc(100% + 1px);left:0;right:0;height:var(--nav-height);justify-content:space-between;padding:0 calc((100% - var(--sf-header-width))/2);background:#0d2747}
+  .sfShop .shopTop{padding-bottom:44px}
+  .sfShop header{position:static}
+  .sfShop header .links{position:absolute;top:auto;bottom:0;left:0;right:0;height:44px;justify-content:space-between;padding:0 calc((100% - var(--sf-header-width))/2);background:#0d2747}
   .sfShop header .links a{height:100%}
   .sfShop .links a:first-child{display:flex}.sfShop .links a.active:after{bottom:0}}
 .sfShop .feature h2{text-wrap:balance}
@@ -125,9 +126,10 @@
   .sfShop header:has(.shopAccount) .links{gap:6px;font-size:12px}
 }
 
-.sfShop .eyebrow.shopGreeting{max-width:100%;font-size:var(--collector-greeting-size);line-height:1.3;letter-spacing:0;text-transform:none;color:var(--paper);overflow-wrap:anywhere}
-.sfShop .shopGreeting::before{flex:none;order:1;margin-right:4px}
-.sfShop .shopGreeting bdi{color:var(--orange)}
+.sfShop .shopTop{position:relative;z-index:5;background:var(--bg);color:var(--paper)}
+.sfShop .shopTop:has(.shopGreeting) + main .guestEyebrow{display:none}
+.sfShop .shopTop:has(.shopGreeting) + main .hero .wrap{padding-top:24px}
+.sfShop .shopTop:has(.shopGreeting) + main h1{margin-top:0}
 @media(min-width:681px) and (max-width:740px){
   .sfShop header:has(.shopAccount) .links{gap:8px}
   .sfShop header .wrap:has(.shopAccount){gap:6px}

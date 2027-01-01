@@ -37,6 +37,7 @@ export default async function ShopLandingPage() {
   ].map(card=>({...card,url:"https://www.ebay.ca/itm/"+card.id}));
   return <div className="sfShop">
     <a className="skipLink" href="#storefront">Skip to content</a>
+    <div className="shopTop">
     <header><div className="wrap">
 <a className="logo" href="/" aria-label="ShadowFox Sports Cards home"><Image src="/icons/shadowfox-192.png" width={63} height={63} priority alt="" /><span>Shadow<b>Fox</b><small>Sports Cards</small></span></a>
 <nav className="links" id="links"><a className="active" href="/">Home</a><a href={vaultUrl}>Sports Card Vault</a><a href="/help">Help Centre</a><a href="/faq">FAQ</a></nav>
@@ -58,9 +59,11 @@ export default async function ShopLandingPage() {
 </svg>
 </VaultAccountLink>
 </div></header>
+<CollectorGreeting className="overviewGreeting shopGreeting" />
+</div>
 <main id="storefront">
 <section className="hero"><div className="stripe"></div><div className="wrap">
-<div className="copy"><CollectorGreeting className="eyebrow shopGreeting" guestText={content.heroEyebrow} />
+<div className="copy"><div className="eyebrow guestEyebrow">{content.heroEyebrow}</div>
 <h1>{content.heroTitle === PAGE_CONTENT_DEFAULTS.shop.heroTitle ? <>Find your next<span>favorite card.</span></> : content.heroTitle}</h1>
 <p>{content.heroSubtitle}</p>
 <div className="actions"><a className="btn primary" href={content.ebayUrl} target="_blank" rel="noopener">{content.shopLabel}

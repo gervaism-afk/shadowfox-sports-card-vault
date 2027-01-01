@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { supabase } from "@/lib/supabase";
 
-export default function CollectorGreeting({ className, guestText, savedName }: { className: string; guestText?: string; savedName?: string }) {
+export default function CollectorGreeting({ className, savedName }: { className: string; savedName?: string }) {
   const { user } = useAuth();
   const userId = user?.id;
   const [profile, setProfile] = useState<{ id: string; name: string } | null>(null);
@@ -21,7 +21,7 @@ export default function CollectorGreeting({ className, guestText, savedName }: {
     return () => controller.abort();
   }, [userId, savedName]);
 
-  if (!user) return guestText ? <div className="eyebrow">{guestText}</div> : null;
+  if (!user) return null;
 
   const displayName = (savedName ?? (profile?.id === user.id ? profile.name : "")).trim();
   const name = displayName.includes("@") ? "" : displayName.split(/\s+/, 1)[0];
