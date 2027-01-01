@@ -58,11 +58,10 @@ export default function ManualPage() {
     }
     finally { setBusy(false); }
   }
-  if(guide.result)return <AuthGate><PageShell><SavedCard {...guide.result}/></PageShell></AuthGate>;
-  if(guide.guided)return <AuthGate><PageShell><FirstCard card={card} change={next=>{setCard(next);setStatus("");setDuplicate(null);}} duplicate={duplicate} status={status} busy={busy} save={save} exit={guide.exit}/></PageShell></AuthGate>;
-  return <AuthGate><PageShell>
+  if(guide.result)return <AuthGate><SavedCard {...guide.result}/></AuthGate>;
+  if(guide.guided)return <AuthGate><FirstCard card={card} change={next=>{setCard(next);setStatus("");setDuplicate(null);}} duplicate={duplicate} status={status} busy={busy} save={save} exit={guide.exit}/></AuthGate>;
+  return <AuthGate><PageShell heading={<header className="addCardHeader"><div><h1>Add a card</h1></div><a className="addCardExit" href="/collection">Close <span aria-hidden="true">×</span></a></header>}>
     <div className="addCardExperience addCardManual">
-    <header className="addCardHeader"><div><h1>Add a card</h1></div><a className="addCardExit" href="/collection">Close <span aria-hidden="true">×</span></a></header>
     <nav className="addCardModes" aria-label="How to add a card"><a href="/scan">Scan a card</a><span aria-current="page">Enter manually</span></nav>
     <section className="addCardDetailsPanel">
       <div className="workflowPanelHeading"><h2>Card details</h2><span className="helperText">Enter what you know</span></div>

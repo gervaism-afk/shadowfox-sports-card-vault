@@ -9,7 +9,7 @@ import Tracker from "@/components/Tracker";
 export default function TimHortonsPage() {
   const { user } = useAuth();
   return (
-    <PageShell>
+    <PageShell heading={user ? <h1 id="tims-heading">Tim Horton Collections</h1> : null}>
       <AuthGate>
         {user && <Tracker key={user.id} account={user.id} />}
       </AuthGate>

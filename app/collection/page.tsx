@@ -87,12 +87,11 @@ function PersonalCollection() {
 
   return (
     <AuthGate>
-      <PageShell>
-        {removed&&<div className="workflowNotice" role="status">Card moved to Recently deleted. <Link className="vaultTextLink" href="/backup#history">Recover card</Link></div>}
-        <div className="collectionHeading">
+      <PageShell heading={<div className="collectionHeading">
           <h1 className="pageTitle">{content.title}</h1>
           {!cardsLoading && !error && (cards.length === 0 ? <span role="status">No cards yet</span> : <span><strong className="kpiValue">{totalCards(filtered)}</strong> total · {uniqueCards(filtered)} unique</span>)}
-        </div>
+        </div>}>
+        {removed&&<div className="workflowNotice" role="status">Card moved to Recently deleted. <Link className="vaultTextLink" href="/backup#history">Recover card</Link></div>}
         {error ? <section className="panel" role="alert">{error} <button className="btn ghost" onClick={()=>setRefresh(n=>n+1)}>Retry loading cards</button></section> : null}
         <Welcome disabled={cardsLoading||!!error||cards.length>0||hasFilters||removed}>
         <CollectionControls cards={cards} filters={filters} setFilters={setFilters} sortKey={sortKey} setSortKey={setSortKey} viewMode={viewMode} setViewMode={setViewMode}>

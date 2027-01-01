@@ -5,6 +5,7 @@ import Link from "next/link";
 import {useEffect,useRef,useState} from "react";
 import {dismissWelcome} from "./Welcome";
 import type {CardRecord} from "@/lib/types";
+import PageShell from "./PageShell";
 import styles from "./welcome.module.css";
 
 export function useGuide(owner?:string){
@@ -39,8 +40,8 @@ export function useGuide(owner?:string){
 }
 
 export function SavedCard({player,local,id}:{player:string;local:boolean;id:string}){
-  return <section className={styles.guide} role="status">
-    <h1>{local?"Saved on this device":"Your card is in the Vault"}</h1>
+  return <PageShell heading={<h1>{local?"Saved on this device":"Your card is in the Vault"}</h1>}>
+    <section className={styles.guide} role="status">
     <div className="vaultEyebrow">{local?"Offline entry":"Card Vault"}</div>
     <p>{local?<><strong>{player}</strong> is queued for upload. Reconnect with the Vault open and stay signed in until the upload finishes.</>:<><strong>{player}</strong> is saved to your account. Sign in with the same account on your other devices to see it there.</>}</p>
     <div className={styles.actions}>
@@ -49,7 +50,7 @@ export function SavedCard({player,local,id}:{player:string;local:boolean;id:stri
       <a className="btn ghost" href="/manual">Add another card</a>
     </div>
     <p className={styles.hint}><Link className="vaultTextLink" href="/backup">Check sync and backups</Link></p>
-  </section>;
+  </section></PageShell>;
 }
 
 type Props={card:CardRecord;change:(next:CardRecord)=>void;busy:boolean;status:string;duplicate:CardRecord|null;
@@ -75,8 +76,8 @@ export default function FirstCard({card,change,busy,status,duplicate,save,exit}:
     }else{void save(!!duplicate);return;}
     setStep(step+1);
   }
-  return <section className={styles.guide}>
-    <h1 ref={title} tabIndex={-1}>{["Who’s on your card?","Identify the card","Check your card"][step]}</h1>
+  return <PageShell heading={<h1 ref={title} tabIndex={-1}>{["Who’s on your card?","Identify the card","Check your card"][step]}</h1>}>
+    <section className={styles.guide}>
     <ol className={styles.steps} aria-label="Card entry progress">
       {["Player","Details","Review"].map((label,i)=><li key={label} data-reached={i<=step} aria-current={step===i?"step":undefined}>{i+1}. {label}</li>)}
     </ol>
@@ -112,5 +113,5 @@ export default function FirstCard({card,change,busy,status,duplicate,save,exit}:
         }}>Switch to full form</button>
       </fieldset>
     </form>
-  </section>;
+  </section></PageShell>;
 }

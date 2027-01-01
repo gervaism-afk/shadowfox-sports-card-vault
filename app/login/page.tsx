@@ -19,7 +19,7 @@ export default function LoginPage() {
     }
   }, [loading, user, router]);
 
-  return <PageShell>
+  return <PageShell title={reset ? "Forgot password" : undefined}>
     {reset ? <section className="vaultLoginCard" style={{margin:"32px auto",maxWidth:470}}><LoginPanel resetOnly/></section> : loading || user ? <section className="panel" role="status">Opening your vault…</section> :
       <section className="vaultLanding loginLanding">
         <div className="vaultLandingCopy">

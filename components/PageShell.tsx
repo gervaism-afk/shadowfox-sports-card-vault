@@ -25,7 +25,7 @@ const sidebarLinks = [
   { href: "/backup", label: "Sync & Backup Centre", icon: "shield" },
 ];
 
-export default function PageShell({ title, children, savedName }: { title?: string; savedName?: string; children: React.ReactNode }) {
+export default function PageShell({ title, heading, children, savedName }: { title?: string; heading?: React.ReactNode; savedName?: string; children: React.ReactNode }) {
   const { user } = useAuth();
   const pathname = usePathname();
   useBetaVisit(pathname.startsWith("/admin") ? undefined : user?.id);
@@ -35,7 +35,12 @@ export default function PageShell({ title, children, savedName }: { title?: stri
     <div className={user ? "vaultAppShell" : "vaultGuestShell"} data-card-size={size}>
       <AppHeader />
       {user && pathname !== "/login" && <CollectorGreeting className="overviewGreeting" savedName={savedName} />}
-      <div className="appLayout">
+      <main className="appLayout" id="main-content" tabIndex={-1}>
+        {(heading || title) && (
+          <div className="vaultTitleRow">
+            {heading ?? <h1 className="pageTitle">{title}</h1>}
+          </div>
+        )}
         {user ? <aside className="appSidebar" aria-label="Vault sidebar">
           <nav aria-label="Vault navigation">
             {sidebarLinks.map((item) => <div key={item.href}>
@@ -44,15 +49,14 @@ export default function PageShell({ title, children, savedName }: { title?: stri
             </div>)}
           </nav>
         </aside> : null}
-        <main className="appMain" id="main-content" tabIndex={-1}>
+        <div className="appMain">
           <div className="container vaultContent">
             {user && <OfflineCards key={user.id} owner={user.id}/>}
-            {title ? <h1 className="pageTitle">{title}</h1> : null}
             {children}
             <SupportLinks/>
           </div>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

@@ -129,7 +129,7 @@ export default function LoginPanel({resetOnly=false}:{resetOnly?:boolean}={}) {
   return (
     <section className="authCard premiumLogin">
       <div className="authLoginBadge">Your private vault</div>
-      {resetOnly?<h1>Forgot password</h1>:<div className="authTabs">
+      {resetOnly?null:<div className="authTabs">
         <button type="button" aria-pressed={mode === "login"} className={mode === "login" ? "authTab active" : "authTab"} onClick={() => setMode("login")}>Log In</button>
         <button type="button" aria-pressed={mode === "signup"} className={mode === "signup" ? "authTab active" : "authTab"} onClick={() => { setStatus(""); setMode("signup"); }}>Create Account</button>
         <button type="button" aria-pressed={mode === "forgot"} className={mode === "forgot" ? "authTab active" : "authTab"} onClick={() => {setStatus("");setEmail(identifier.trim());setPassword("");setMode("forgot");}}>Forgot Password</button>

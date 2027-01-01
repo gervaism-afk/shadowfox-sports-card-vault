@@ -91,9 +91,8 @@ export default function CardDetailPage() {
   if (!card) {
     return (
       <AuthGate>
-        <PageShell>
+        <PageShell heading={<section className="workflowPageHeader"><div><div className="vaultEyebrow">Your collection</div><h1 className="workflowTitle">Card detail</h1></div></section>}>
         {cropDialog}
-          <section className="workflowPageHeader"><div><div className="vaultEyebrow">Your collection</div><h1 className="workflowTitle">Card detail</h1></div></section>
           <section className="panel" role="status">{loading ? "Opening your card…" : status || "Card not found."}</section>
           <Link className="btn ghost" href="/collection">Back to Collection</Link>
         </PageShell>
@@ -112,12 +111,11 @@ export default function CardDetailPage() {
 
   return (
     <AuthGate>
-      <PageShell>
-        {cropDialog}
-        <section className="workflowPageHeader">
+      <PageShell heading={<section className="workflowPageHeader">
           <div><Link className="vaultEyebrow" href="/collection">← Your collection</Link><h1 className="workflowTitle">{card.player || "Untitled card"}</h1><p className="workflowIntro">{[card.year, card.brand, card.set].filter(Boolean).join(" · ") || "A card in your ShadowFox vault."}</p></div>
           {!editing ? <button className="btn primary" aria-expanded={false} aria-controls="card-edit-panel" onClick={() => { setEditing(true); setStatus(""); }}>Edit card</button> : <span className="helperText">Editing card details</span>}
-        </section>
+        </section>}>
+        {cropDialog}
 
         {!editing ? <div className="detailLayout">
           <section className="panel workflowPanel">

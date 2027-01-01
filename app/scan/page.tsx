@@ -173,11 +173,10 @@ export default function ScanPage() {
     finally { running.current = false; setBusy(false); }
   }
 
-  if(guide.result)return <AuthGate><PageShell><SavedCard {...guide.result}/></PageShell></AuthGate>;
-  return <AuthGate><PageShell>
+  if(guide.result)return <AuthGate><SavedCard {...guide.result}/></AuthGate>;
+  return <AuthGate><PageShell heading={<header className="addCardHeader"><div><h1>Add a card</h1></div><a className="addCardExit" href="/collection">Close <span aria-hidden="true">×</span></a></header>}>
     {cropDialog}
     <div className="addCardExperience">
-    <header className="addCardHeader"><div><h1>Add a card</h1></div><a className="addCardExit" href="/collection">Close <span aria-hidden="true">×</span></a></header>
     <nav className="addCardModes" aria-label="How to add a card"><span aria-current="page">Scan a card</span><a href={guide.guided?"/manual?guide=1":"/manual"}>Enter manually</a></nav>
     <ol className="addCardProgress" aria-label="Add a card steps"><li className={card.frontImage ? "done" : "active"}><a href="#card-photos"><span>1</span> Photos</a></li><li className={card.frontImage ? "active" : ""}><a href={card.frontImage ? "#card-details" : guide.guided?"/manual?guide=1":"/manual"}><span>2</span> Details</a></li><li><a href={card.frontImage ? "#card-save" : guide.guided?"/manual?guide=1":"/manual"}><span>3</span> Save</a></li></ol>
     <div className={`addCardLayout ${card.frontImage ? "hasDetails" : "photosOnly"}`}>

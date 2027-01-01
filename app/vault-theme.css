@@ -46,7 +46,25 @@
 .vaultAppShell .appSidebar { background: #08192f; }
 .vaultAppShell .sidebarNavLinkActive { color: var(--text); background: #193859; box-shadow: inset 3px 0 var(--orange); font-weight: 800; }
 .vaultAppShell .sidebarNavLinkActive svg, .vaultAppShell .mobileNavLinkActive { color: var(--accent); }
+/* Titles span the sidebar and content so they use the brand's left edge. */
+:is(.vaultAppShell, .vaultGuestShell) .appLayout {
+  width: var(--sf-header-width);
+  padding-inline: 0;
+  align-content: start;
+}
+.vaultGuestShell .container.vaultContent { padding-inline: 0; }
+.vaultTitleRow {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding-top: var(--title-inset);
+}
+.vaultTitleRow > h1 { margin: 0 0 20px; }
+.vaultTitleRow > #tims-heading { margin-bottom: 4px; }
+.vaultTitleRow > :is(.workflowPageHeader, .addCardHeader) > div { min-width: 0; }
+:is(.vaultAppShell, .vaultGuestShell) .appLayout:has(> .vaultTitleRow) .container.vaultContent { padding-top: 0; }
+.vaultAppShell .appLayout:has(> .vaultTitleRow) .appSidebar { padding-top: 0; }
 /* Shared page title treatment, including sign-in, account recovery and the store. */
+:is(.vaultAppShell, .vaultGuestShell) .appLayout .vaultTitleRow h1,
 :is(.vaultAppShell, .vaultGuestShell) .container.vaultContent h1,
 main.container.vaultContent h1.pageTitle,
 .sfShop .hero .copy h1,
@@ -56,7 +74,8 @@ body > .panel[role="status"] > h1 {
   letter-spacing: 0;
   text-transform: uppercase;
   transform: skew(-6deg);
-  padding-left: 4px;
+  transform-origin: left bottom;
+  padding-left: 0;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -90,7 +109,7 @@ body > .panel[role="status"] > h1 {
   --greeting-height: calc(1.3 * var(--collector-greeting-size) + 28px);
   min-height: calc(100dvh - var(--sf-header-height) - var(--greeting-height));
 }
-.overviewGreeting + .appLayout .container.vaultContent { padding-top: var(--title-inset); }
+
 .vaultAppShell :is(.addCardHeader, .addCardHeader h1) { margin-top: 0; }
 .vaultAppShell .workflowPageHeader > div:has(> .vaultEyebrow + h1) {
   display: flex;
@@ -132,7 +151,7 @@ body > .panel[role="status"] > h1 {
   mask-image: linear-gradient(black calc(100% - 230px), transparent calc(100% - 145px));
   background: linear-gradient(115deg, transparent 67%,var(--orange) 67% 71%,transparent 71% 71.6%,var(--text) 71.6% 73%,transparent 73% 73.6%,var(--orange) 73.6% 74.3%,transparent 74.3%);
 }
-.vaultGuestShell .vaultLanding { max-width: 1210px; margin: auto; padding: 10px 0; }
+.vaultGuestShell .vaultLanding { max-width: 1210px; margin: 0; padding: 10px 0; }
 .vaultLanding .vaultEyebrow { display: flex; align-items: center; gap: 12px; font-weight: 800; }
 .vaultLanding .vaultEyebrow::before { margin: 0 0 0 3px; flex-shrink: 0; }
 .vaultDisplayTitle span { display: block; color: inherit; }

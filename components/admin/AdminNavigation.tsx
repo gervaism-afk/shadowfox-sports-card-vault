@@ -1,4 +1,5 @@
 "use client";
+import PageShell from "../PageShell";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 const tools = [
@@ -10,12 +11,12 @@ const tools = [
   ["/admin/activity", "Activity history"],
 ];
 
-export default function AdminNavigation() {
+export default function AdminNavigation({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const active = tools.find(([href]) => href === path);
   return (
+    <PageShell title={active?.[2] ?? active?.[1]}>
     <section className="adminWorkspace">
-      {active && <h1 className="sfPageTitle">{active[2] ?? active[1]}</h1>}
       <nav className="adminToolNav" aria-label="Admin tools">
         {tools.map(([href, label]) => (
           <Link
@@ -31,5 +32,7 @@ export default function AdminNavigation() {
         Manage your site, collections and reference data.
       </p>
     </section>
+    {children}
+    </PageShell>
   );
 }

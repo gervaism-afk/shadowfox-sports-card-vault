@@ -3,9 +3,7 @@ import PageShell from "./PageShell";
 import css from "./guide.module.css";
 import type {ReactNode} from "react";
 export default function Guide({title,intro,children,effectiveDate}:{title:string;intro:string;children:ReactNode;effectiveDate?:string}){
- return <PageShell><article className={css.guide}>
-   <div className="vaultEyebrow">ShadowFox Card Vault</div>
-   <h1 className="pageTitle">{title}</h1>
+ return <PageShell title={title}><article className={css.guide}>
    {effectiveDate&&<small>Effective {effectiveDate}</small>}
    <p className={css.lead}>{intro}</p>
    {children}

@@ -83,11 +83,10 @@ export default function HomePage() {
   }
 
   return (
-    <PageShell>
-      <div className="vaultOverviewHeading">
+    <PageShell heading={<div className="vaultOverviewHeading">
         <h1 className="pageTitle">Overview</h1>
         <Link className="btn secondary" aria-label="Scan from overview" href="/scan"><VaultIcon name="scan" size={18}/>Scan a card</Link>
-      </div>
+      </div>}>
       <BetaChecklist key={user.id}/>
       {error ? <section className="panel" role="alert">{error} <button className="btn ghost" onClick={()=>setRefresh(n=>n+1)}>Retry loading overview</button></section> : null}
       {!cardsLoading && !error && summary && <section className="overviewNumbers" aria-label="Vault totals">

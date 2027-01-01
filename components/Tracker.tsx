@@ -79,10 +79,7 @@ export default function Tracker({ account, report }: { account: string; report?:
     };
   }, [account, attempt, report]);
 
-  return <section className={styles.section} aria-labelledby="tims-heading">
-    <div className={styles.heading}>
-      <h1 id="tims-heading">Tim Horton Collections</h1>
-    </div>
+  return <section className={styles.section} aria-labelledby={report ? undefined : "tims-heading"}>
     <details className={styles.help}>
       <summary>Automatic account sync</summary>
       <p>Open Tim Hortons under the same Vault account on each device. Card quantities and hidden collections and subsets sync here automatically. Photos, sales and custom lists stay in this browser. The separate tracker still uses its own private key.</p>
