@@ -6,7 +6,7 @@ import { readPageContent } from "@/lib/content/server";
 import { PAGE_CONTENT_DEFAULTS } from "@/lib/content/defaults";
 export const dynamic = "force-dynamic";
 
-const vaultUrl = "/collection";
+const vaultUrl = "/vault";
 
 export const metadata: Metadata = {
   title: "ShadowFox Cards | Hockey & Baseball Cards",
@@ -77,7 +77,7 @@ export default async function ShopLandingPage() {
   <path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
 </svg>
-</a><a className="btn line" href="/vault">
+</a><a className="btn line" href={vaultUrl}>
 <svg aria-hidden="true"
   className="lucide lucide-vault"
   xmlns="http://www.w3.org/2000/svg"
