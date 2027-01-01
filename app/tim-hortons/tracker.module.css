@@ -1,8 +1,8 @@
 .section { min-width: 0; }
 .help a { color:var(--accent); border:1px solid var(--line); border-radius:9px; padding:11px 12px; font-size:13px; }
 .help a:hover { background:var(--accent-soft); }
-.help { font-size:14px; color:var(--muted); line-height:1.55; margin:6px 0 14px; }
-.help summary { cursor:pointer; padding:5px 0; }
+.help { font-size:14px; color:var(--muted); line-height:1.55; margin:0 0 14px; }
+.help summary { cursor:pointer; padding:0 0 5px; }
 .help p { max-width:72ch; margin:4px 0 12px; color:var(--text); }
 .tracker { width:100%; height:calc(100dvh - var(--greeting-height, 0px) - 210px); min-height:560px; border:1px solid var(--line); border-radius:14px; background:#0b121c; }
 @media(max-width:600px) {

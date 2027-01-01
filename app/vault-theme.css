@@ -1,6 +1,7 @@
 /* Shared storefront and Vault header dimensions */
 :root {
   --sf-header-height: 85px;
+  --title-content-gap: 24px;
   --sf-header-width: min(88%, 1330px);
   --fox-size: 73px;
   --fox-gap: 11px;
@@ -56,10 +57,23 @@
 .vaultTitleRow {
   grid-column: 1 / -1;
   min-width: 0;
-  padding-top: var(--title-inset);
+  padding-block: var(--title-inset) var(--title-content-gap);
 }
-.vaultTitleRow > h1 { margin: 0 0 20px; }
-.vaultTitleRow > #tims-heading { margin-bottom: 4px; }
+/* One gap after each title row, regardless of the heading or action controls. */
+.appLayout .vaultTitleRow :is(h1, .vaultOverviewHeading, .collectionHeading, .workflowPageHeader, .addCardHeader) {
+  margin-block: 0;
+}
+.vaultTitleRow:has(> :is(.vaultOverviewHeading, .collectionHeading)) {
+  background: linear-gradient(var(--orange) 0 0) center calc(100% - 10px) / 100% 3px no-repeat;
+}
+.vaultTitleRow .addCardExit { padding-block: 0; min-height: 44px; }
+.vaultTitleRow .addCardExit span { line-height: 1; }
+.vaultTitleRow .addCardExit, .vaultTitleRow .vaultOverviewHeading > .btn { margin-block: -3px; }
+.vaultTitleRow :is(.vaultOverviewHeading, .collectionHeading, .workflowPageHeader, .addCardHeader) { row-gap: var(--title-content-gap); }
+.vaultTitleRow .workflowPageHeader .workflowIntro { margin-top: var(--title-content-gap); }
+.vaultTitleRow .workflowPageHeader .vaultEyebrow ~ .workflowIntro { margin-top: 6px; }
+.appLayout:has(> .vaultTitleRow) .vaultContent > :nth-child(1 of :not([hidden], script, style, dialog)) { margin-top: 0; }
+.vaultContent > .adminWorkspace > .adminToolNav { margin-top: 0; }
 .vaultTitleRow > :is(.workflowPageHeader, .addCardHeader) > div { min-width: 0; }
 :is(.vaultAppShell, .vaultGuestShell) .appLayout:has(> .vaultTitleRow) .container.vaultContent { padding-top: 0; }
 .vaultAppShell .appLayout:has(> .vaultTitleRow) .appSidebar { padding-top: 0; }
@@ -88,7 +102,7 @@ body > .panel[role="status"] > h1 {
   transform: skew(-19deg);
   margin: 0 0 14px 4px;
 }
-.vaultOverviewHeading { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-bottom: 3px solid var(--orange); padding-bottom: 23px; margin-bottom: 24px; }
+.vaultOverviewHeading { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .vaultOverviewHeading .pageTitle { margin: 0; }
 :root { --title-inset: 20px; --collector-greeting-size: clamp(20px, 1.8vw, 26px); }
 @media print { .overviewGreeting { display: none; } }
@@ -116,7 +130,7 @@ body > .panel[role="status"] > h1 {
   flex-direction: column;
   align-items: flex-start;
 }
-.vaultAppShell .workflowPageHeader .vaultEyebrow + h1 { order: -1; margin-bottom: 8px; }
+.vaultAppShell .workflowPageHeader .vaultEyebrow + h1 { order: -1; margin-bottom: var(--title-content-gap); }
 .vaultAppShell .workflowPageHeader .vaultEyebrow { margin-bottom: 0; }
 .vaultAppShell .vaultOverviewHeading h1 { align-self: flex-start; }
 .vaultAppShell .collectionHeading h1 { align-self: flex-start; }
@@ -155,7 +169,7 @@ body > .panel[role="status"] > h1 {
 .vaultLanding .vaultEyebrow { display: flex; align-items: center; gap: 12px; font-weight: 800; }
 .vaultLanding .vaultEyebrow::before { margin: 0 0 0 3px; flex-shrink: 0; }
 .vaultDisplayTitle span { display: block; color: inherit; }
-.vaultLandingCopy .vaultWelcomeCopy { max-width: 480px; line-height: 1.55; }
+.vaultLandingCopy .vaultWelcomeCopy { margin-top: var(--title-content-gap); max-width: 480px; line-height: 1.55; }
 .vaultFeatureList strong { font-weight: 800; }
 .vaultFeatureList p { margin-top: 2px; line-height: 1.5; }
 .vaultLanding .vaultLoginCard {
@@ -193,7 +207,7 @@ body > .panel[role="status"] > h1 {
   .vaultLandingCopy { display: contents; }
   .vaultLanding .vaultFeatureList { order: 2; margin: 0; background: var(--bg); padding: 18px; border-radius: 12px; }
   .vaultLanding .vaultLandingCopy > * { margin-block: 0; }
-  .vaultGuestShell .vaultLanding { gap: 20px; }
+  .vaultGuestShell .vaultLanding { gap: var(--title-content-gap); }
 }
 @media(max-width: 540px) {
   .vaultLanding .authTab { font-size: 12px; padding-inline: 4px; }

@@ -27,3 +27,6 @@
 @media print{.footer,.return{display:none}.guide,.guide *{color:black!important;background:white!important}}
 
 .guide { margin-top: 0; }
+
+.guide > .lead:first-child { margin-top: 0; }
+.guide > small:first-child { display: block; }
