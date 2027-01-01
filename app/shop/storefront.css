@@ -18,7 +18,7 @@
 .sfShop .logo{gap:11px;white-space:nowrap}
 .sfShop .logo img{width:73px;height:73px;object-fit:contain}
 .sfShop .logo span,.sfShop h1,.sfShop h2,.sfShop h3,.sfShop .display{font:400 1em/1.04 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em;margin:0}
-.sfShop .logo span{font-size:26px;transform:skew(-7deg)}
+.sfShop .logo span{font-size:30px;transform:skew(-7deg)}
 .sfShop .logo b{font-weight:400;color:var(--orange)}
 .sfShop .links{gap:clamp(20px,3.1vw,56px);font-size:15px;font-weight:700}
 .sfShop .links a{position:relative}
@@ -64,7 +64,7 @@
 .sfShop footer .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;padding:29px 0;color:#bdcada;font-size:13px}
 .sfShop footer nav{display:flex;gap:20px;flex-wrap:wrap}
 @media(max-width:1020px){
-.sfShop .wrap{width:92%}.sfShop .links{gap:19px}.sfShop .logo span{font-size:21px}.sfShop .logo img{width:60px;height:60px}
+.sfShop .wrap{width:92%}.sfShop .links{gap:19px}.sfShop .logo span{font-size:24px}.sfShop .logo img{width:60px;height:60px}
 .sfShop h1{font-size:6.9vw}.sfShop .hero .wrap{min-height:0}.sfShop .actions .btn{padding:13px 14px;font-size:14px}.sfShop .feature{gap:10px}.sfShop .feature>svg{width:34px;height:34px}.sfShop .feature p{font-size:14px}.sfShop .stage{transform:translateX(0)}
 }
 @media(max-width:820px){
@@ -74,7 +74,7 @@
 }
 @media(max-width:740px){
 .sfShop .wrap{width:89%}.sfShop .hero .wrap{grid-template-columns:1fr;padding:39px 0 26px}
-.sfShop .logo span{font-size:19px}.sfShop .logo img{width:52px;height:52px}.sfShop .logo{gap:6px}.sfShop header .btn{padding:8px 11px;font-size:13px}.sfShop header .btn svg{display:none}
+.sfShop .logo span{font-size:22px}.sfShop .logo img{width:52px;height:52px}.sfShop .logo{gap:6px}.sfShop header .btn{padding:8px 11px;font-size:13px}.sfShop header .btn svg{display:none}
 .sfShop h1{font-size:min(13.5vw,78px);margin:16px 0 18px}.sfShop .eyebrow{font-size:10px;gap:10px}.sfShop .copy>p{font-size:16px;width:100%}
 .sfShop .actions{margin:21px 0 12px;gap:10px}.sfShop .actions .btn{flex:1;padding:13px 8px;gap:6px;white-space:nowrap;font-size:clamp(12px,3.55vw,16px)}
 .sfShop .note{font-size:11px}.sfShop .stage{width:min(93%,420px);margin:20px auto 0}
@@ -84,7 +84,7 @@
 .sfShop .feature{display:grid;padding:24px 0;gap:20px}.sfShop .feature+.feature{border-left:none;border-top:1px solid #0b213b38}.sfShop .feature p{max-width:none;margin-top:6px}
 .sfShop footer nav{gap:12px 18px}
 }
-@media(max-width:370px){.sfShop .logo span{font-size:16px}.sfShop .menu{padding:3px}.sfShop .logo img{width:38px}.sfShop .actions svg{width:16px}}
+@media(max-width:370px){.sfShop .logo span{font-size:18px}.sfShop .menu{padding:3px}.sfShop .logo img{width:38px}.sfShop .actions svg{width:16px}}
 @media(prefers-reduced-motion:reduce){.sfShop *{transition:none!important}}
 
 .sfShop .photo img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -116,7 +116,7 @@
   .sfShop header:has(.shopAccount) .links{font-size:13px;gap:12px}
 }
 @media(max-width:740px){
-  .sfShop header:has(.shopAccount) .logo span{font-size:17px}
+  .sfShop header:has(.shopAccount) .logo span{font-size:20px}
 }
 @media(max-width:410px){
   .sfShop header:has(.shopAccount) .logo b{display:block}
@@ -127,3 +127,11 @@
 .sfShop .eyebrow.shopGreeting{max-width:100%;font-size:var(--collector-greeting-size);line-height:1.3;letter-spacing:0;text-transform:none;color:var(--paper);overflow-wrap:anywhere}
 .sfShop .shopGreeting::before{flex:none}
 .sfShop .shopGreeting bdi{color:var(--orange)}
+@media(min-width:681px) and (max-width:740px){
+  .sfShop header:has(.shopAccount) .links{gap:8px}
+  .sfShop header .wrap:has(.shopAccount){gap:6px}
+}
+@media(max-width:340px){
+  .sfShop header:has(.shopAccount) .logo span{font-size:18px}
+  .sfShop header .wrap:has(.shopAccount){column-gap:5px}
+}

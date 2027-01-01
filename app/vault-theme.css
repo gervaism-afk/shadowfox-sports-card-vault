@@ -1,6 +1,6 @@
 /* Shared Vault identity */
 .compactHeader .brandTitle {
-  font: 400 25px/1.12 VaultDisplay, Impact, sans-serif;
+  font: 400 29px/1.12 VaultDisplay, Impact, sans-serif;
   transform: skew(-6deg);
   text-transform: uppercase;
   letter-spacing: .3px;
@@ -130,10 +130,14 @@ main.vaultContent h1.pageTitle, .sfPageTitle {
   .vaultGuestShell .vaultLanding { gap: 20px; }
 }
 @media(max-width: 540px) {
-  .compactHeader .brandTitle { font-size: 20px; }
+  .compactHeader .brandTitle { font-size: 23px; }
   .compactHeader .brandSubtitle { font-size: 8px; letter-spacing: .55px; }
   .vaultLanding .authTab { font-size: 12px; padding-inline: 4px; }
   .vaultLanding .vaultLoginCard h2 { font-size: 26px; }
   .vaultLanding .buttonRow .btn { font-size: 13px; padding-inline: 10px; }
   .vaultOverviewHeading .btn { display: none; }
+}
+@media (min-width:361px) and (max-width:385px) {
+  .vaultAppShell .compactHeaderInner { padding-inline: 10px; gap: 6px; }
+  .vaultAppShell .headerAddButton { padding-inline: 6px; }
 }
