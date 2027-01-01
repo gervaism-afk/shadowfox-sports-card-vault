@@ -4,6 +4,8 @@
 :root {
   color-scheme: dark;
   --bg: #091c34;
+  --sf-header-bg: #07172c;
+  --sf-header-border: #ffffff26;
   --panel: #0d2747;
   --panel2: #17385c;
   --input: #0b213b;
@@ -83,8 +85,8 @@ summary::marker { color: var(--accent); }
 /* Navigation and page shell. */
 .pageShell, .vaultAppShell, .vaultGuestShell { min-height: 100dvh; background: var(--bg); }
 .compactHeader {
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
+  border-bottom: 1px solid var(--sf-header-border);
+  background: var(--sf-header-bg);
   position: relative;
   z-index: 30;
 }
@@ -930,7 +932,6 @@ summary::marker { color: var(--accent); }
 
 /* Shared vault workspace */
 .compactHeaderInner { min-height: 72px; }
-.vaultAppShell .compactHeader { background: var(--panel); }
 .vaultAppShell .appLayout { min-height: calc(100dvh - 72px); }
 .vaultAppShell :is(.workflowPageHeader h1,.pageTitle,.workflowTitle,.vaultTitle,.sfPageHeading,.addCardHeader h1) {
   line-height: 1.2;

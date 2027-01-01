@@ -11,8 +11,8 @@
 .sfShop svg{width:20px;height:20px;flex:none}
 .sfShop [hidden]{display:none!important}
 .sfShop .wrap{width:min(88%,1330px);margin:auto}
-.sfShop header,.sfShop footer{color:var(--paper);background:#07172c}
-.sfShop header{border-bottom:1px solid #ffffff26;position:relative;z-index:5}
+.sfShop footer{color:var(--paper);background:#07172c}
+.sfShop header{color:var(--paper);background:var(--sf-header-bg);border-bottom:1px solid var(--sf-header-border);position:relative;z-index:5}
 .sfShop header .wrap,.sfShop .row{display:flex;justify-content:space-between;gap:20px}
 .sfShop header .wrap{height:84px;align-items:center}
 .sfShop .logo{gap:var(--fox-gap);white-space:nowrap}
