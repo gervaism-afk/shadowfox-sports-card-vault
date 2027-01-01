@@ -128,7 +128,6 @@ export default function AdminContentPage() {
     <div className="sfAdminShell">
       <div className="sfAdminTop">
         <div>
-          <h1 className="sfPageTitle">Content Editor</h1>
           <p className="sfMuted">
             Edit your public storefront, vault homepage, scanner, card form,
             collection and analytics wording.

@@ -22,7 +22,6 @@ const state = (i:Invite) => i.redeemed ? "Used" : i.revoked ? "Revoked" : Date.p
 export default function Beta({admin=false}:{admin?:boolean}){
   const {user,loading}=useAuth();
   if(admin)return <article className={guide.guide}>
-    <h1 className="pageTitle">Beta Management Centre</h1>
     <p className={guide.lead}>Control new signups, manage invitations and review reports from collectors.</p>
     {user&&<Workspace key={user.id} admin/>}
   </article>;

@@ -40,8 +40,8 @@ export function useGuide(owner?:string){
 
 export function SavedCard({player,local,id}:{player:string;local:boolean;id:string}){
   return <section className={styles.guide} role="status">
-    <div className="vaultEyebrow">{local?"Offline entry":"Card Vault"}</div>
     <h1>{local?"Saved on this device":"Your card is in the Vault"}</h1>
+    <div className="vaultEyebrow">{local?"Offline entry":"Card Vault"}</div>
     <p>{local?<><strong>{player}</strong> is queued for upload. Reconnect with the Vault open and stay signed in until the upload finishes.</>:<><strong>{player}</strong> is saved to your account. Sign in with the same account on your other devices to see it there.</>}</p>
     <div className={styles.actions}>
       {!local&&<Link className="btn primary" href={"/card/"+id}>View saved card</Link>}
@@ -76,10 +76,10 @@ export default function FirstCard({card,change,busy,status,duplicate,save,exit}:
     setStep(step+1);
   }
   return <section className={styles.guide}>
+    <h1 ref={title} tabIndex={-1}>{["Who’s on your card?","Identify the card","Check your card"][step]}</h1>
     <ol className={styles.steps} aria-label="Card entry progress">
       {["Player","Details","Review"].map((label,i)=><li key={label} data-reached={i<=step} aria-current={step===i?"step":undefined}>{i+1}. {label}</li>)}
     </ol>
-    <h1 ref={title} tabIndex={-1}>{["Who’s on your card?","Identify the card","Check your card"][step]}</h1>
     <form onSubmit={e=>{e.preventDefault();next();}}>
       <fieldset disabled={busy} style={{border:0,margin:0,padding:0,minWidth:0}}>
         {step===0?<><p>Choose the sport and enter the name printed on the front. For a team card, use the team name.</p>

@@ -457,7 +457,6 @@ export default function AdminDashboard() {
     <div className="sfAdminShell">
       <div className="sfAdminTop">
         <div>
-          <h1 className="sfPageTitle">Admin Dashboard</h1>
           <p className="sfMuted">
             Manage users, cards, roles, and collection stats.
           </p>

@@ -34,7 +34,6 @@ export default function SystemStatus() {
     <div className="sfAdminShell">
       <div className="sfAdminTop">
         <div>
-          <h1 className="sfPageTitle">System status</h1>
           <p className="vaultWelcomeCopy">
             Check database access, photo storage and service configuration.
           </p>

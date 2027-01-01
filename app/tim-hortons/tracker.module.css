@@ -1,6 +1,6 @@
 .section { min-width: 0; }
 .heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-.heading h1 { font-size:clamp(24px,3vw,34px); margin:4px 0; letter-spacing:-.035em; }
+.heading h1 { font-size:clamp(24px,3vw,34px); margin:0 0 4px; letter-spacing:-.035em; }
 .help a { color:var(--accent); border:1px solid var(--line); border-radius:9px; padding:11px 12px; font-size:13px; }
 .help a:hover { background:var(--accent-soft); }
 .help { font-size:14px; color:var(--muted); line-height:1.55; margin:6px 0 14px; }

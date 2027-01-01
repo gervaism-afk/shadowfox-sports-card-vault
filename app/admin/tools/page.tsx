@@ -43,7 +43,6 @@ export default function CatalogueTools() {
   return (
     <div className="sfAdminShell">
       <div>
-        <h1 className="sfPageTitle">Catalogue tools</h1>
         <p className="vaultWelcomeCopy">
           Inspect NHL and MLB reference coverage and refresh the shared source
           cache.

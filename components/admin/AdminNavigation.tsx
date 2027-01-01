@@ -1,20 +1,23 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+const tools = [
+  ["/admin", "Users & collections", "Admin Dashboard"],
+  ["/admin/beta", "Beta Management Centre"],
+  ["/admin/content", "Site content", "Content Editor"],
+  ["/admin/tools", "Catalogue tools"],
+  ["/admin/system", "System status"],
+  ["/admin/activity", "Activity history"],
+];
+
 export default function AdminNavigation() {
   const path = usePathname();
+  const active = tools.find(([href]) => href === path);
   return (
     <section className="adminWorkspace">
-      <div className="vaultEyebrow">ShadowFox administration</div>
+      {active && <h1 className="sfPageTitle">{active[2] ?? active[1]}</h1>}
       <nav className="adminToolNav" aria-label="Admin tools">
-        {[
-          ["/admin", "Users & collections"],
-          ["/admin/beta", "Beta Management Centre"],
-          ["/admin/content", "Site content"],
-          ["/admin/tools", "Catalogue tools"],
-          ["/admin/system", "System status"],
-          ["/admin/activity", "Activity history"],
-        ].map(([href, label]) => (
+        {tools.map(([href, label]) => (
           <Link
             key={href}
             href={href}

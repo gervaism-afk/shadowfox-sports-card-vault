@@ -128,7 +128,16 @@
 
 .sfShop .shopTop{position:relative;z-index:5;background:var(--bg);color:var(--paper)}
 .sfShop .shopTop:has(.shopGreeting) + main .guestEyebrow{display:none}
-.sfShop .shopTop:has(.shopGreeting) + main .hero .wrap{padding-top:24px}
+.sfShop .shopTop:has(.shopGreeting) + main .hero .wrap{padding-top:var(--title-inset);min-height:0}
+.sfShop .shopTop:has(.shopGreeting) + main .copy{align-self:start}
+@media(max-width:680px){
+  .sfShop .shopTop:has(.shopGreeting){padding-bottom:0}
+  .sfShop .shopTop:has(.shopGreeting) .links{
+    position:fixed;height:calc(48px + env(safe-area-inset-bottom,0px));
+    padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid var(--sf-header-border)
+  }
+  .sfShop:has(.shopGreeting) footer{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+}
 .sfShop .shopTop:has(.shopGreeting) + main h1{margin-top:0}
 @media(min-width:681px) and (max-width:740px){
   .sfShop header:has(.shopAccount) .links{gap:8px}

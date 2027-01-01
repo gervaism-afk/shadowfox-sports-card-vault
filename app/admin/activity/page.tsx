@@ -52,7 +52,6 @@ export default function AdminActivityPage() {
     <div className="sfAdminShell">
       <div className="sfAdminTop">
         <div>
-          <h1 className="sfPageTitle">Activity history</h1>
           <p className="vaultWelcomeCopy">
             See who edited cards, changed user roles or saved site content.
           </p>

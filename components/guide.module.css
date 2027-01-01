@@ -25,3 +25,6 @@
 .footer a:hover,.footer a:focus-visible {text-decoration:underline;color:var(--accent)}
 @media(max-width:580px){.tiles{grid-template-columns:1fr}.tiles a{padding:15px}.footer{gap:0 14px}}
 @media print{.footer,.return{display:none}.guide,.guide *{color:black!important;background:white!important}}
+
+:global(.vaultAppShell) .guide, :global(.vaultAppShell) .guide h1 { margin-top: 0; }
+:global(.vaultAppShell) .guide > :global(.vaultEyebrow) { display: none; }
