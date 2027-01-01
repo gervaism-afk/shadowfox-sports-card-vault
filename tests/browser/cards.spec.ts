@@ -1410,3 +1410,63 @@ test("tester checklist saves progress and lets testers flag a blocker",async({pa
   await page.getByLabel('Scan a card status').selectOption('todo');
   await expect(page.getByText('1 of 6 done',{exact:true})).toBeVisible();
 });
+
+for(const persistent of [false,true]){
+  test("offline queue storage recovery "+(persistent?"persistent":"transient"),async({page})=>{
+    await fixture(page);
+    const events:string[]=[];
+    await page.route('**/api/incidents',r=>{
+      events.push(r.request().headers()['x-vault-event']);
+      return r.fulfill({status:204});
+    });
+    await page.addInitScript((persist)=>{
+      const open=IDBFactory.prototype.open;
+      let failed=false;
+      IDBFactory.prototype.open=function(name:string,version?:number){
+        if(name==="shadowfox-pending-cards" && (!failed||persist) && !sessionStorage.getItem("allow-storage")){
+          failed=true;
+          throw new DOMException("Storage unavailable","InvalidStateError");
+        }
+        if(name==="shadowfox-pending-cards")sessionStorage.setItem("queue-opened","1");
+        return open.call(this,name,version);
+      };
+    },persistent);
+    await page.goto("/manual");
+    await expect(page.getByLabel("Player",{exact:true})).toBeVisible();
+    if(persistent){
+      await expect(page.getByText("Offline storage unavailable")).toBeVisible();
+      await expect.poll(()=>events.includes("queue")).toBe(true);
+      await page.evaluate(()=>sessionStorage.setItem("allow-storage","1"));
+      await page.getByRole("button",{name:"Retry storage check"}).click();
+      await expect(page.getByText("Offline storage unavailable")).toHaveCount(0);
+    }
+    await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem("queue-opened"))).toBe("1");
+    expect(events).not.toContain("upload");
+    if(!persistent)expect(events).not.toContain("queue");
+  });
+}
+test("offline queue retains a refused card and retries without duplicates",async({page,context})=>{
+  const db=await fixture(page);
+  const events:string[]=[];
+  let refuse=true;
+  await page.route("**/api/incidents",r=>{
+    events.push(r.request().headers()['x-vault-event']);
+    return r.fulfill({status:204});
+  });
+  await page.route("**/rest/v1/cards?*",r=>refuse&&r.request().method()==="POST"
+    ?r.fulfill({status:403,json:{message:"Insert refused"},headers:{"access-control-allow-origin":"*"}}):r.fallback());
+  await page.goto('/manual');
+  await page.getByLabel('Player',{exact:true}).fill("Pending entry");
+  await context.setOffline(true);
+  await page.getByRole("button",{name:"Save Card",exact:true}).click();
+  await expect(page.getByText(/1 entry saved on this device/)).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByText(/Upload paused/)).toBeVisible();
+  await expect.poll(()=>events.includes("upload")).toBe(true);
+  expect(events).not.toContain("queue");
+  expect(db.rows).toHaveLength(0);
+  refuse=false;
+  await page.getByRole("button",{name:"Retry upload"}).click();
+  await expect(page.getByText("Offline cards synced.")).toBeVisible();
+  expect(db.rows).toHaveLength(1);
+});

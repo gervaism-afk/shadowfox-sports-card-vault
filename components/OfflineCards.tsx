@@ -2,7 +2,7 @@
 import {notifyFailure} from "@/lib/report-error";
 import {useEffect,useState,useCallback} from "react";
 import {usePathname} from "next/navigation";
-import {pendingKeys,queueEvent,savedEvent,flushCards,disconnected} from "@/lib/offline-cards";
+import {pendingKeys,queueEvent,savedEvent,flushCards,disconnected,QueueStorageError} from "@/lib/offline-cards";
 import Tracker from "./Tracker";
 
 export default function OfflineCards({owner}:{owner:string}){
@@ -10,6 +10,7 @@ export default function OfflineCards({owner}:{owner:string}){
   const [online,setOnline]=useState(true);
   const [count,setCount]=useState(0);
   const [notice,setNotice]=useState("");
+  const [storageIssue,setStorageIssue]=useState(false);
   const [busy,setBusy]=useState(false);
   const [tims,setTims]=useState(false);
   const [syncTracker,setSyncTracker]=useState(false);
@@ -28,14 +29,27 @@ export default function OfflineCards({owner}:{owner:string}){
       try{
         const keys=await pendingKeys(owner);
         if(disposed)return;
+        setStorageIssue(false);
         setCount(keys.length);
         if(!keys.length||!navigator.onLine)return;
-        setBusy(true);setNotice("");
+        clearTimeout(timeout);setBusy(true);setNotice("");
         await flushCards(owner);
-        if(!disposed)setCount((await pendingKeys(owner)).length);
+        const remaining=await pendingKeys(owner);
+        if(!disposed){
+          setCount(remaining.length);
+          if(remaining.length)setNotice("Some entries are still waiting. Check your connection and sign-in.");
+        }
       }catch(e){
-        if(!disposed&&!disconnected(e))void notifyFailure("upload");
-        if(!disposed&&!disconnected(e))setNotice("Upload paused. Check your sign-in or browser storage. Saved entries remain on this device.");
+        if(disposed)return;
+        clearTimeout(timeout);
+        if(e instanceof QueueStorageError){
+          setStorageIssue(true);
+          setNotice("");
+          if(!document.hidden)void notifyFailure("queue");
+        }else if(!disconnected(e)){
+          void notifyFailure("upload");
+          setNotice("Upload paused. Check your sign-in and retry. Keep this browser’s site data.");
+        }else setNotice("Connection interrupted. Upload will retry automatically.");
       }finally{
         running=false;
         if(!disposed){setBusy(false);if(rerun){rerun=false;void check();}}
@@ -80,6 +94,12 @@ export default function OfflineCards({owner}:{owner:string}){
     const timer=setTimeout(done,25000);
     return ()=>clearTimeout(timer);
   },[syncTracker,done]);
+  if(storageIssue)return <aside className="offlineCards" aria-live="polite">
+    <div><strong>Offline storage unavailable</strong>
+      <p>Card Vault couldn’t check saved entries on this device. Allow site storage and retry. Don’t clear site data or close unsaved forms.</p>
+    </div>
+    <button className="btn secondary" disabled={busy} onClick={()=>window.dispatchEvent(new Event(queueEvent))}>Retry storage check</button>
+  </aside>;
   if(online&&!count&&!notice&&!tims&&!syncTracker)return null;
   return <>
     <aside className="offlineCards" aria-live="polite">
