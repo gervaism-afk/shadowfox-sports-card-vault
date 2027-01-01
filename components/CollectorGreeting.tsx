@@ -16,8 +16,10 @@ export default function CollectorGreeting({ className, guestText }: { className:
       .abortSignal(controller.signal).maybeSingle()
       .then(({ data }) => {
         if (controller.signal.aborted) return;
-        const name = data?.username?.trim();
-        if (name && !name.includes("@")) setProfile({ id: userId, name });
+        const displayName = data?.username?.trim();
+        if (!displayName || displayName.includes("@")) return;
+        const [firstName] = displayName.split(/\s+/, 1);
+        setProfile({ id: userId, name: firstName });
       });
     return () => controller.abort();
   }, [userId]);

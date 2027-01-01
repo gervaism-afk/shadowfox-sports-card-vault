@@ -258,7 +258,7 @@ test('beta mobile feedback, triage and invitation controls',async({page})=>{
   await expect(page.getByText('Bug · Resolved')).toBeVisible();
 });
 
-test('storefront and Vault overview welcome signed-in collectors by display name and keeps email private', async ({ page }) => {
+test('storefront and Vault overview welcome signed-in collectors by first name and keep email private', async ({ page }) => {
   let name = 'Alex Chen';
   await page.route('http://127.0.0.1:54321/**', route => {
     const request = route.request();
@@ -276,12 +276,15 @@ test('storefront and Vault overview welcome signed-in collectors by display name
   await expect(page.locator('.shopGreeting')).toHaveCount(0);
   await page.evaluate(s => localStorage.setItem('sb-127-auth-token', JSON.stringify(s)), session);
   await page.reload();
-  await expect(page.locator('.shopGreeting')).toHaveText('Welcome back, Alex Chen!');
+  await expect(page.locator('.shopGreeting')).toHaveText('Welcome back, Alex!');
   await page.getByRole('link', { name: 'My Vault', exact: true }).click();
   await expect(page).toHaveURL(/\/vault$/);
   const greeting = page.locator('.overviewGreeting');
-  await expect(greeting).toHaveText('Welcome back, Alex Chen!');
+  await expect(greeting).toHaveText('Welcome back, Alex!');
   await page.setViewportSize({width:320,height:840});
+  name = '  Anne-Marie   Chen  ';
+  await page.reload();
+  await expect(greeting).toHaveText('Welcome back, Anne-Marie!');
   name = 'A'.repeat(80);
   await page.reload();
   await expect(greeting).toHaveText('Welcome back, ' + name + '!');
