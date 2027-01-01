@@ -17,7 +17,7 @@
 .sfShop header .wrap{width:var(--sf-header-width);min-height:calc(var(--sf-header-height) - 1px);align-items:center}
 .sfShop .logo{gap:var(--fox-gap);white-space:nowrap}
 .sfShop .logo img{width:var(--fox-size);height:var(--fox-size);object-fit:contain}
-.sfShop .logo span,.sfShop h1,.sfShop h2,.sfShop h3,.sfShop .display{font:400 1em/1.04 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em;margin:0}
+.sfShop .logo span,.sfShop h2,.sfShop h3,.sfShop .display{font:400 1em/1.04 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em;margin:0}
 .sfShop .logo span{font-size:var(--wordmark-size);line-height:1.1;letter-spacing:.02em;transform:skew(-6deg)}
 .sfShop .logo b{font-weight:400;color:#ff834f}
 /* Match the visible width of the Anton title at each logo size. */
@@ -44,8 +44,8 @@
 .sfShop .eyebrow,.sfShop .small{font-weight:850;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
 .sfShop .eyebrow{gap:14px;color:#ffc28c}
 .sfShop .eyebrow:before,.sfShop .mini:before{content:"";display:inline-block;background:repeating-linear-gradient(90deg,var(--orange) 0 7px,transparent 7px 11px);width:30px;height:15px;transform:skew(-24deg)}
-.sfShop h1{font-size:clamp(62px,6.65vw,102px);letter-spacing:-.012em;transform:skew(-6deg);margin:21px 0 23px;line-height:1.035}
-.sfShop h1 span{color:var(--orange);display:block}
+.sfShop h1{margin:21px 0 23px}
+.sfShop h1 span{color:inherit;display:block}
 .sfShop p{margin:0}.sfShop .copy>p{max-width:455px;width:92%;color:#d2dce8;font-size:clamp(16px,1.3vw,20px);line-height:1.55}
 .sfShop .actions{display:flex;gap:13px;flex-wrap:wrap;margin:30px 0 17px}
 .sfShop .note{color:#b8c6d8;font-size:13px;display:flex;align-items:center;gap:8px}
@@ -70,7 +70,7 @@
 .sfShop footer nav{display:flex;gap:20px;flex-wrap:wrap}
 @media(max-width:1020px){
 .sfShop .wrap{width:92%}.sfShop .links{gap:19px}
-.sfShop h1{font-size:6.9vw}.sfShop .hero .wrap{min-height:0}.sfShop .actions .btn{padding:13px 14px;font-size:14px}.sfShop .feature{gap:10px}.sfShop .feature>svg{width:34px;height:34px}.sfShop .feature p{font-size:14px}.sfShop .stage{transform:translateX(0)}
+.sfShop .hero .wrap{min-height:0}.sfShop .actions .btn{padding:13px 14px;font-size:14px}.sfShop .feature{gap:10px}.sfShop .feature>svg{width:34px;height:34px}.sfShop .feature p{font-size:14px}.sfShop .stage{transform:translateX(0)}
 }
 @media(max-width:820px){
 .sfShop .menu{display:flex;padding:7px}.sfShop .links{display:none;position:absolute;background:var(--ink);padding:25px;top:100%;left:0;right:0;box-shadow:0 10px 20px #0004;gap:26px}.sfShop .links.open{display:flex;flex-direction:column}
@@ -80,7 +80,7 @@
 @media(max-width:740px){
 .sfShop .wrap{width:89%}.sfShop .hero .wrap{grid-template-columns:1fr;padding:39px 0 26px}
 .sfShop header .btn svg{display:none}
-.sfShop h1{font-size:min(13.5vw,78px);margin:16px 0 18px}.sfShop .eyebrow{font-size:10px;gap:10px}.sfShop .copy>p{font-size:16px;width:100%}
+.sfShop h1{margin:16px 0 18px}.sfShop .eyebrow{font-size:10px;gap:10px}.sfShop .copy>p{font-size:16px;width:100%}
 .sfShop .actions{margin:21px 0 12px;gap:10px}.sfShop .actions .btn{flex:1;padding:13px 8px;gap:6px;white-space:nowrap;font-size:clamp(12px,3.55vw,16px)}
 .sfShop .note{font-size:11px}.sfShop .stage{width:min(93%,420px);margin:20px auto 0}
 .sfShop .stripe{top:auto;height:48%;bottom:-5%;right:33%;width:15%;mask-image:linear-gradient(transparent,#000 38%)}

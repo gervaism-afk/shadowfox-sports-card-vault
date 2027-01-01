@@ -46,14 +46,19 @@
 .vaultAppShell .appSidebar { background: #08192f; }
 .vaultAppShell .sidebarNavLinkActive { color: var(--text); background: #193859; box-shadow: inset 3px 0 var(--orange); font-weight: 800; }
 .vaultAppShell .sidebarNavLinkActive svg, .vaultAppShell .mobileNavLinkActive { color: var(--accent); }
-:is(.vaultAppShell,.vaultGuestShell) .vaultContent h1:not(.vaultDisplayTitle),
-main.vaultContent h1.pageTitle, .sfPageTitle {
-  font: 400 clamp(35px,4vw,66px)/1.1 VaultDisplay,Impact,sans-serif;
+/* Shared page title treatment, including sign-in, account recovery and the store. */
+:is(.vaultAppShell, .vaultGuestShell) .container.vaultContent h1,
+main.container.vaultContent h1.pageTitle,
+.sfShop .hero .copy h1,
+body > .panel[role="status"] > h1 {
+  font: 400 clamp(35px, 4vw, 66px)/1.1 VaultDisplay, Impact, sans-serif;
+  color: #faf5e8;
   letter-spacing: 0;
   text-transform: uppercase;
   transform: skew(-6deg);
   padding-left: 4px;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .vaultGuestShell .vaultContent :is(h1.pageTitle,h1.workflowTitle,.addCardHeader h1)::before, .overviewGreeting::before, .vaultLanding .vaultEyebrow::before {
   content: "";
@@ -130,15 +135,7 @@ main.vaultContent h1.pageTitle, .sfPageTitle {
 .vaultGuestShell .vaultLanding { max-width: 1210px; margin: auto; padding: 10px 0; }
 .vaultLanding .vaultEyebrow { display: flex; align-items: center; gap: 12px; font-weight: 800; }
 .vaultLanding .vaultEyebrow::before { margin: 0 0 0 3px; flex-shrink: 0; }
-.vaultLanding .vaultDisplayTitle {
-  font: 400 clamp(54px,5.5vw,84px)/1.04 VaultDisplay,Impact,sans-serif;
-  color: var(--text);
-  text-transform: uppercase;
-  transform: skew(-6deg);
-  letter-spacing: 0;
-  padding-left: .14em;
-}
-.vaultDisplayTitle span { display: block; color: var(--orange); }
+.vaultDisplayTitle span { display: block; color: inherit; }
 .vaultLandingCopy .vaultWelcomeCopy { max-width: 480px; line-height: 1.55; }
 .vaultFeatureList strong { font-weight: 800; }
 .vaultFeatureList p { margin-top: 2px; line-height: 1.5; }
@@ -173,7 +170,6 @@ main.vaultContent h1.pageTitle, .sfPageTitle {
 @media(max-width: 900px) {
   .vaultGuestShell .vaultLanding { grid-template-columns: minmax(0,1fr); max-width: 540px; }
   .vaultGuestShell:has(.vaultLanding)::after { mask-image: linear-gradient(transparent 35%,black 55%,black 72%,transparent 83%); }
-  .vaultLanding .vaultDisplayTitle { font-size: clamp(38px,12vw,65px); }
   .vaultLanding .vaultLoginCard { max-width: none; }
   .vaultLandingCopy { display: contents; }
   .vaultLanding .vaultFeatureList { order: 2; margin: 0; background: var(--bg); padding: 18px; border-radius: 12px; }
