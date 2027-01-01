@@ -41,13 +41,6 @@ export default function PageShell({ title, heading, children, savedName }: { tit
             {heading ?? <h1 className="pageTitle">{title}</h1>}
           </div>
         )}
-        <div className="appMain">
-          <div className="container vaultContent">
-            {user && <OfflineCards key={user.id} owner={user.id}/>}
-            {children}
-            <SupportLinks/>
-          </div>
-        </div>
         {user ? <aside className="appSidebar" aria-label="Vault sidebar">
           <nav aria-label="Vault navigation">
             {sidebarLinks.map((item) => <div key={item.href}>
@@ -56,6 +49,13 @@ export default function PageShell({ title, heading, children, savedName }: { tit
             </div>)}
           </nav>
         </aside> : null}
+        <div className="appMain">
+          <div className="container vaultContent">
+            {user && <OfflineCards key={user.id} owner={user.id}/>}
+            {children}
+            <SupportLinks/>
+          </div>
+        </div>
       </main>
     </div>
   );

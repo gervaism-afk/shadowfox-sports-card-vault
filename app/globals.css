@@ -124,7 +124,7 @@ summary::marker { color: var(--accent); }
 .accountDropdownIdentity { display: grid; gap: 8px; padding: 11px 10px 15px; margin-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 12px; overflow-wrap: anywhere; }
 .accountDropdownIdentity .eyebrow { font-size: 12px; }
 .appLayout { max-width: 1440px; margin: 0 auto; padding: 0 44px; display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100dvh - var(--sf-header-height)); }
-.appSidebar { border-inline-start: 1px solid var(--line); }
+.appSidebar { border-inline-end: 1px solid var(--line); }
 .sidebarEyebrow { margin: 0 0 15px 12px; color: var(--muted); font-size: 12px; letter-spacing: 1.8px; font-weight: 600; text-transform: uppercase; }
 .sidebarNavLink { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 47px; margin-bottom: 4px; color: var(--muted); border-radius: 8px; font-size: 14px; }
 .sidebarNavLink:hover { background: var(--panel); color: var(--text); }
@@ -983,8 +983,8 @@ summary::marker { color: var(--accent); }
 .collectionActions .bulkCollection:has(.bulkPanel) { flex-basis: 100%; min-width: 0; }
 .collectionActions .vaultExport > div { right: -90px; max-width: calc(100vw - 44px); }
 @media (min-width: 901px) {
-  .vaultAppShell .appLayout { grid-template-columns: minmax(0, 1fr) 244px; column-gap: clamp(24px, 2.65vw, 38px); }
-  .appSidebar { position: sticky; top: 0; align-self: start; max-height: 100dvh; overflow-y: auto; padding: 24px 0 36px 14px; }
+  .vaultAppShell .appLayout { grid-template-columns: 244px minmax(0, 1fr); column-gap: clamp(24px, 2.65vw, 38px); }
+  .appSidebar { position: sticky; top: 0; align-self: start; max-height: 100dvh; overflow-y: auto; padding: 24px 14px 36px 0; }
   .accountDropdown a.mobileTool { display: none; }
   .vaultAppShell .container.vaultContent { padding-top: 28px; }
 }
