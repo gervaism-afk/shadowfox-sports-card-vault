@@ -34,6 +34,7 @@ export default function PageShell({ title, children, savedName }: { title?: stri
   return (
     <div className={user ? "vaultAppShell" : "vaultGuestShell"} data-card-size={size}>
       <AppHeader />
+      {user && pathname !== "/login" && <CollectorGreeting className="overviewGreeting" savedName={savedName} />}
       <div className="appLayout">
         {user ? <aside className="appSidebar" aria-label="Vault sidebar">
           <nav aria-label="Vault navigation">
@@ -46,7 +47,6 @@ export default function PageShell({ title, children, savedName }: { title?: stri
         <main className="appMain" id="main-content" tabIndex={-1}>
           <div className="container vaultContent">
             {user && <OfflineCards key={user.id} owner={user.id}/>}
-            {user && pathname !== "/login" && <CollectorGreeting className="overviewGreeting" savedName={savedName} />}
             {title ? <h1 className="pageTitle">{title}</h1> : null}
             {children}
             <SupportLinks/>

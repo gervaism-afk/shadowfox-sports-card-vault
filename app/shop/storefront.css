@@ -126,7 +126,7 @@
 }
 
 .sfShop .eyebrow.shopGreeting{max-width:100%;font-size:var(--collector-greeting-size);line-height:1.3;letter-spacing:0;text-transform:none;color:var(--paper);overflow-wrap:anywhere}
-.sfShop .shopGreeting::before{flex:none}
+.sfShop .shopGreeting::before{flex:none;order:1;margin-right:4px}
 .sfShop .shopGreeting bdi{color:var(--orange)}
 @media(min-width:681px) and (max-width:740px){
   .sfShop header:has(.shopAccount) .links{gap:8px}
