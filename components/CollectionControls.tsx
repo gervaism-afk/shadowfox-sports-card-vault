@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import VaultIcon from "@/components/VaultIcon";
-import { defaultFilters } from "@/lib/defaults";
 import { normalizeOption, optionValues } from "@/lib/catalog/types";
 import { filterCards } from "@/lib/utils";
 import { CardRecord, Filters, SortKey, ViewMode } from "@/lib/types";
@@ -42,7 +41,6 @@ export default function CollectionControls({ children, cards, filters, setFilter
             <label>Grading<select aria-label="Grading" className="input" value={filters.graded} onChange={(e) => patch("graded", e.target.value)}><option value="">Any</option><option value="yes">Graded cards</option><option value="no">Ungraded cards</option></select></label>
           </div>
         </details>
-        {hasFilters ? <button className="vaultTextButton" type="button" onClick={() => setFilters({ ...defaultFilters })}>Clear filters</button> : null}
         {children}
         <div className="vaultViewSwitcher" role="group" aria-label="Collection view">
           <button className={viewMode === "grid" ? "active" : ""} type="button" aria-pressed={viewMode === "grid"} onClick={() => setViewMode("grid")}><VaultIcon name="grid" size={16} />Gallery</button>

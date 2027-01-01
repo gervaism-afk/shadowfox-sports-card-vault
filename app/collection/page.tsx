@@ -1,6 +1,7 @@
 "use client";
 
 import "./collection.css";
+import CollectorGreeting from "@/components/CollectorGreeting";
 import Welcome from "@/components/Welcome";
 import {notifyFailure} from "@/lib/report-error";
 import Link from "next/link";
@@ -79,6 +80,10 @@ function PersonalCollection() {
   const filtered = useMemo(() => sortCards(filterCards(cards, filters).filter(card => { const value=Number(card.estimatedValueCad)||0; return valueFilter==="all" || (valueFilter==="unpriced" && value<=0) || (valueFilter==="priced" && value>0) || (valueFilter==="premium" && value>=50) || (valueFilter==="duplicates" && card.quantity>1); }), sortKey), [cards, filters, sortKey, valueFilter]);
   const valuedEntries = filtered.filter((card) => Number(card.estimatedValueCad) > 0).length;
   const hasFilters = Object.values(filters).some(Boolean) || valueFilter !== "all";
+  function clearFilters() {
+    setFilters({ ...defaultFilters });
+    setValueFilter("all");
+  }
 
 
   return (
@@ -86,12 +91,14 @@ function PersonalCollection() {
       <PageShell>
         {removed&&<div className="workflowNotice" role="status">Card moved to Recently deleted. <Link className="vaultTextLink" href="/backup#history">Recover card</Link></div>}
         <div className="collectionHeading">
+          <CollectorGreeting className="overviewGreeting" />
           <h1 className="pageTitle">{content.title}</h1>
           {!cardsLoading && !error && (cards.length === 0 ? <span role="status">No cards yet</span> : <span><strong className="kpiValue">{totalCards(filtered)}</strong> total · {uniqueCards(filtered)} unique</span>)}
         </div>
         {error ? <section className="panel" role="alert">{error} <button className="btn ghost" onClick={()=>setRefresh(n=>n+1)}>Retry loading cards</button></section> : null}
         <Welcome disabled={cardsLoading||!!error||cards.length>0||hasFilters||removed}>
         <CollectionControls cards={cards} filters={filters} setFilters={setFilters} sortKey={sortKey} setSortKey={setSortKey} viewMode={viewMode} setViewMode={setViewMode}>
+          {hasFilters && filtered.length > 0 && <button className="vaultTextButton" type="button" onClick={clearFilters}>Clear filters</button>}
           <select id="value-filter" aria-label="Quick collection views" className="input" value={valueFilter} onChange={e=>setValueFilter(e.target.value)}><option value="all">All matching cards</option><option value="unpriced">Needs pricing</option><option value="priced">Priced cards</option><option value="premium">Premium cards — $50+ CAD each</option><option value="duplicates">Multiple copies</option></select>
         </CollectionControls>
         <div className="collectionActions">
@@ -99,7 +106,7 @@ function PersonalCollection() {
           <CollectionExport cards={cards} filtered={filtered} disabled={cardsLoading || !!error} description={filterDescription(filters)+(valueFilter==="all"?"":" · Quick view: "+valueFilter)}/>
           {!cardsLoading&&!error?<BulkCollectionActions cards={filtered} scopeKey={JSON.stringify([filters,valueFilter])} onSaved={async()=>setCards(await loadCards())}/>:null}
         </div>
-        {!error && (cardsLoading ? <section className="panel" role="status">Loading cards…</section> : !filtered.length ? <section className="vaultEmptyState"><VaultIcon name="binder" size={32} /><h2>{content.emptyTitle}</h2><p>{content.emptyText}</p>{hasFilters ? <button className="btn secondary" type="button" onClick={() => {setFilters({ ...defaultFilters });setValueFilter("all");}}>Clear filters</button> : <Link className="btn primary" href="/scan"><VaultIcon name="scan" size={18} />Scan your first card</Link>}</section> : <CollectionResults key={JSON.stringify([filters,sortKey,valueFilter])} cards={filtered} mode={viewMode}/>)}
+        {!error && (cardsLoading ? <section className="panel" role="status">Loading cards…</section> : !filtered.length ? <section className="vaultEmptyState"><VaultIcon name="binder" size={32} /><h2>{hasFilters ? "No matching cards" : content.emptyTitle}</h2><p>{hasFilters ? "Try a different search or clear your filters." : content.emptyText}</p>{hasFilters ? <button className="btn secondary" type="button" onClick={clearFilters}>Clear filters</button> : <Link className="btn primary" href="/scan"><VaultIcon name="scan" size={18} />Scan your first card</Link>}</section> : <CollectionResults key={JSON.stringify([filters,sortKey,valueFilter])} cards={filtered} mode={viewMode}/>)}
         </Welcome>
         {!cardsLoading && !error && filtered.length > 0 ? <footer className="vaultGalleryFooter"><span>{valuedEntries ? `Saved estimates: ${cad.format(totalValue(filtered))} CAD · ${valuedEntries} of ${filtered.length} entries valued` : "No estimates saved yet."}</span><Link href="/analytics">View insights <VaultIcon name="arrow" size={14} /></Link></footer> : null}
       </PageShell>

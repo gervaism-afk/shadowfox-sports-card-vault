@@ -1010,6 +1010,30 @@ test('AI service outages use both photos and distinguish read details from actua
  await expect(page.getByRole('region',{name:'Scan fields to review'})).toContainText('Card numberRead from the photo');
 });
 
+test('collection welcomes the collector and clears search and quick views together', async ({page}) => {
+  await fixture(page, [row({player:'Alex',quantity:2}), row({player:'Jules'})]);
+  await page.route('**/rest/v1/profiles?select=username**', route => route.fulfill({
+    headers: {'access-control-allow-origin':'*'}, json: [{username:'Anne-Marie Chen'}]
+  }));
+  await page.goto('/collection');
+  await expect(page.locator('.collectionHeading .overviewGreeting')).toHaveText('Welcome back, Anne-Marie!');
+  const view = page.getByLabel('Quick collection views');
+  const search = page.getByLabel('Search your collection');
+  const clear = page.getByRole('button',{name:'Clear filters',exact:true});
+  await view.selectOption('duplicates');
+  await expect(page.locator('.vaultCollectionCard')).toHaveCount(1);
+  await search.fill('Alex');
+  await clear.click();
+  await expect(view).toHaveValue('all');
+  await expect(search).toHaveValue('');
+  await expect(page.locator('.vaultCollectionCard')).toHaveCount(2);
+  await view.selectOption('duplicates');
+  await search.fill('Jules');
+  await expect(page.getByRole('heading',{name:'No matching cards'})).toBeVisible();
+  await clear.click();
+  await expect(page.locator('.vaultCollectionCard')).toHaveCount(2);
+});
+
 test('overview and collection fit phone and desktop widths',async({page})=>{
   await fixture(page,['Gretzky','Roy','Crosby','Price','McDavid','Suzuki'].map(player=>row({player,estimated_value_cad:55})));
   for(const url of ['collection','vault']){

@@ -1,2 +1,4 @@
 .vaultAppShell .collectionHeading{padding:16px 0 23px;border-bottom:3px solid #ff692c}
 .vaultAppShell:has(.collectionHeading) .vaultSportChip.active{background:#ff743a;color:#07172c;font-weight:800}
+.collectionHeading .overviewGreeting { flex-basis: 100%; min-width: 0; margin-bottom: 4px; color: var(--text); }
+.collectionHeading h1.pageTitle::before { display: none; }
