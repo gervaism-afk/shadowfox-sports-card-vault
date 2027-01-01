@@ -81,13 +81,13 @@ export default function AppHeader() {
       <a className="skipLink" href="#main-content">Skip to content</a>
       <header className="compactHeader">
         <div className="compactHeaderInner">
-          <Link href="/vault" className="brandWordmark" aria-label="ShadowFox home">
+          <a href="/" className="brandWordmark" aria-label="ShadowFox home">
             <img className="brandRealLogo" src="/icons/shadowfox-192.png" width={64} height={64} alt="" />
             <span>
               <span className="brandTitle">Shadow<span>Fox</span></span>
               <span className="brandSubtitle">Sports Card Vault</span>
             </span>
-          </Link>
+          </a>
           <div className="headerActions">
             {user ? <>
               <Link href="/manual" aria-label="Add a card" className="btn primary headerAddButton"><VaultIcon name="plus" size={16} /> <span>Add a card</span></Link>

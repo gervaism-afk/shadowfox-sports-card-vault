@@ -74,7 +74,7 @@ export default function AppInstall({ children }: { children: ReactNode }) {
 export function InstallAction() {
   const { installed, request, notice } = useContext(Install);
   return <div className={css.panel}>
-    <img src="/icons/shadowfox-192.png" width="80" height="80" alt="" />
+    <a href="/" aria-label="ShadowFox home"><img src="/icons/shadowfox-192.png" width="80" height="80" alt="" /></a>
     <div role="status">
       {installed ? <strong>Card Vault is installed on this device.</strong> :
         request ? <button className="btn primary" onClick={request}>Install Card Vault</button> :
