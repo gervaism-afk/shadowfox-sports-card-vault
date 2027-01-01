@@ -8,7 +8,7 @@ test('Tim Hortons sign-in returns to the tracker on the same domain', async ({pa
   await page.route('http://127.0.0.1:54321/**', route => {
     const path=new URL(route.request().url()).pathname;
     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
-    return route.fulfill({headers,json:route.request().method()==='OPTIONS'?{}:path==='/auth/v1/token'?session:path==='/auth/v1/user'?user:[]});
+    return route.fulfill({headers,json:route.request().method()==='OPTIONS'?{}:path==='/auth/v1/token'?session:path==='/auth/v1/user'?user:path==='/rest/v1/profiles'?[{username:'Alex Chen'}]:[]});
   });
   await page.route('https://shadowfox-tims-tracker.vercel.app/**', route => route.abort());
   await page.goto('/tim-hortons');
@@ -17,6 +17,7 @@ test('Tim Hortons sign-in returns to the tracker on the same domain', async ({pa
   await page.getByLabel('Password',{exact:true}).fill('fixture-password');
   await page.locator('form').getByRole('button',{name:'Log In',exact:true}).click();
   await expect(page).toHaveURL('http://127.0.0.1:3001/tim-hortons');
+  await expect(page.locator('.overviewGreeting')).toHaveText('Welcome back, Alex!');
 });
 
 test('password visibility and remember me choose tab storage or persistent storage', async ({ page, browser }) => {
