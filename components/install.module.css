@@ -2,7 +2,7 @@
   display:flex; align-items:center; gap:clamp(12px,3vw,24px); padding:clamp(12px,3vw,24px);
   background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
 }
-.panel img { border-radius:20%; width:clamp(56px,16vw,80px); height:auto }
+.panel img { border-radius:20%; width:clamp(64px,18vw,92px); height:auto }
 .panel button { white-space:normal; height:auto; min-height:44px }
 .splash { display:none }
 @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: window-controls-overlay) {

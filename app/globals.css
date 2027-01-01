@@ -642,7 +642,7 @@ summary::marker { color: var(--accent); }
 .brandRealLogo { object-fit: contain; flex-shrink: 0; border-radius: 8px; }
 .accountSettings { max-width: 620px; margin: 0 auto; display: grid; gap: 24px; }
 .accountSettings h2 { margin-top: 0; }
-@media (max-width: 420px) { .brandRealLogo { width: 48px; height: 48px; } }
+
 
 .pdfDialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--text); padding: 24px; }
 .pdfDialog::backdrop { background: rgba(0,0,0,.75); }
@@ -930,7 +930,7 @@ summary::marker { color: var(--accent); }
 
 /* Shared vault workspace */
 .compactHeaderInner { min-height: 72px; }
-.compactHeader .brandRealLogo { width: 48px; height: 48px; }
+.compactHeader .brandRealLogo { width: 56px; height: 56px; }
 .compactHeader .brandTitle { line-height: 1.15; }
 .vaultAppShell .compactHeader { background: var(--panel); }
 .vaultAppShell .appLayout { min-height: calc(100dvh - 72px); }

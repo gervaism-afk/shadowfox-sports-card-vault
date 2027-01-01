@@ -16,7 +16,7 @@
 .sfShop header .wrap,.sfShop .row{display:flex;justify-content:space-between;gap:20px}
 .sfShop header .wrap{height:84px;align-items:center}
 .sfShop .logo{gap:11px;white-space:nowrap}
-.sfShop .logo img{width:63px;height:63px;object-fit:contain}
+.sfShop .logo img{width:73px;height:73px;object-fit:contain}
 .sfShop .logo span,.sfShop h1,.sfShop h2,.sfShop h3,.sfShop .display{font:400 1em/1.04 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em;margin:0}
 .sfShop .logo span{font-size:26px;transform:skew(-7deg)}
 .sfShop .logo b{font-weight:400;color:var(--orange)}
@@ -64,7 +64,7 @@
 .sfShop footer .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;padding:29px 0;color:#bdcada;font-size:13px}
 .sfShop footer nav{display:flex;gap:20px;flex-wrap:wrap}
 @media(max-width:1020px){
-.sfShop .wrap{width:92%}.sfShop .links{gap:19px}.sfShop .logo span{font-size:21px}.sfShop .logo img{width:52px;height:52px}
+.sfShop .wrap{width:92%}.sfShop .links{gap:19px}.sfShop .logo span{font-size:21px}.sfShop .logo img{width:60px;height:60px}
 .sfShop h1{font-size:6.9vw}.sfShop .hero .wrap{min-height:0}.sfShop .actions .btn{padding:13px 14px;font-size:14px}.sfShop .feature{gap:10px}.sfShop .feature>svg{width:34px;height:34px}.sfShop .feature p{font-size:14px}.sfShop .stage{transform:translateX(0)}
 }
 @media(max-width:820px){
@@ -74,7 +74,7 @@
 }
 @media(max-width:740px){
 .sfShop .wrap{width:89%}.sfShop .hero .wrap{grid-template-columns:1fr;padding:39px 0 26px}
-.sfShop .logo span{font-size:19px}.sfShop .logo img{width:45px;height:45px}.sfShop .logo{gap:6px}.sfShop header .btn{padding:8px 11px;font-size:13px}.sfShop header .btn svg{display:none}
+.sfShop .logo span{font-size:19px}.sfShop .logo img{width:52px;height:52px}.sfShop .logo{gap:6px}.sfShop header .btn{padding:8px 11px;font-size:13px}.sfShop header .btn svg{display:none}
 .sfShop h1{font-size:min(13.5vw,78px);margin:16px 0 18px}.sfShop .eyebrow{font-size:10px;gap:10px}.sfShop .copy>p{font-size:16px;width:100%}
 .sfShop .actions{margin:21px 0 12px;gap:10px}.sfShop .actions .btn{flex:1;padding:13px 8px;gap:6px;white-space:nowrap;font-size:clamp(12px,3.55vw,16px)}
 .sfShop .note{font-size:11px}.sfShop .stage{width:min(93%,420px);margin:20px auto 0}

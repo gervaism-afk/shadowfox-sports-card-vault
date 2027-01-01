@@ -64,7 +64,7 @@ export default function AppInstall({ children }: { children: ReactNode }) {
 
   return <Install.Provider value={{ installed, request: prompt ? request : undefined, notice }}>
     {launch && <div className={css.splash} aria-hidden="true">
-      <img src="/icons/shadowfox-192.png" width="128" height="128" alt="" />
+      <img src="/icons/shadowfox-192.png" width="148" height="148" alt="" />
       <span>ShadowFox</span><strong>Card Vault</strong>
     </div>}
     {children}
