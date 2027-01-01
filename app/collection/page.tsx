@@ -1,7 +1,6 @@
 "use client";
 
 import "./collection.css";
-import CollectorGreeting from "@/components/CollectorGreeting";
 import Welcome from "@/components/Welcome";
 import {notifyFailure} from "@/lib/report-error";
 import Link from "next/link";
@@ -91,7 +90,6 @@ function PersonalCollection() {
       <PageShell>
         {removed&&<div className="workflowNotice" role="status">Card moved to Recently deleted. <Link className="vaultTextLink" href="/backup#history">Recover card</Link></div>}
         <div className="collectionHeading">
-          <CollectorGreeting className="overviewGreeting" />
           <h1 className="pageTitle">{content.title}</h1>
           {!cardsLoading && !error && (cards.length === 0 ? <span role="status">No cards yet</span> : <span><strong className="kpiValue">{totalCards(filtered)}</strong> total · {uniqueCards(filtered)} unique</span>)}
         </div>

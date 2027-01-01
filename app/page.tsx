@@ -1,6 +1,5 @@
 "use client";
 
-import CollectorGreeting from "@/components/CollectorGreeting";
 import BetaChecklist from "@/components/BetaChecklist";
 import Welcome from "@/components/Welcome";
 import {notifyFailure} from "@/lib/report-error";
@@ -86,10 +85,7 @@ export default function HomePage() {
   return (
     <PageShell>
       <div className="vaultOverviewHeading">
-        <div className="overviewTitle">
-          <CollectorGreeting className="overviewGreeting" />
-          <h1 className="pageTitle">Overview</h1>
-        </div>
+        <h1 className="pageTitle">Overview</h1>
         <Link className="btn secondary" aria-label="Scan from overview" href="/scan"><VaultIcon name="scan" size={18}/>Scan a card</Link>
       </div>
       <BetaChecklist key={user.id}/>

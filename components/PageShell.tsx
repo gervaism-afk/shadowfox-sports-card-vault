@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import AppHeader, { isVaultRouteActive } from "@/components/AppHeader";
 import { useAuth } from "@/components/AuthProvider";
 import { useCardSize } from "@/lib/preferences/card-size";
+import CollectorGreeting from "./CollectorGreeting";
 import OfflineCards from "./OfflineCards";
 import VaultIcon from "@/components/VaultIcon";
 
@@ -24,7 +25,7 @@ const sidebarLinks = [
   { href: "/backup", label: "Sync & Backup Centre", icon: "shield" },
 ];
 
-export default function PageShell({ title, children }: { title?: string; children: React.ReactNode }) {
+export default function PageShell({ title, children, savedName }: { title?: string; savedName?: string; children: React.ReactNode }) {
   const { user } = useAuth();
   const pathname = usePathname();
   useBetaVisit(pathname.startsWith("/admin") ? undefined : user?.id);
@@ -45,6 +46,7 @@ export default function PageShell({ title, children }: { title?: string; childre
         <main className="appMain" id="main-content" tabIndex={-1}>
           <div className="container vaultContent">
             {user && <OfflineCards key={user.id} owner={user.id}/>}
+            {user && pathname !== "/login" && <CollectorGreeting className="overviewGreeting" savedName={savedName} />}
             {title ? <h1 className="pageTitle">{title}</h1> : null}
             {children}
             <SupportLinks/>

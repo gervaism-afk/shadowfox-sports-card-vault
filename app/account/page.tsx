@@ -44,6 +44,7 @@ function DeviceSignIn() {
 export default function AccountPage() {
   const { user, signOut } = useAuth();
   const id = useId();
+  const [savedName, setSavedName] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -58,7 +59,7 @@ export default function AccountPage() {
     supabase.from("profiles").select("username").eq("id", user.id).single().then(({ data, error }) => {
       if (!active) return;
       if (error) setStatus("Could not load your profile. Refresh to try again.");
-      else setName(data.username || "");
+      else { setName(data.username || ""); setSavedName(data.username || ""); }
       setLoading(false);
     });
     return () => { active = false; };
@@ -72,7 +73,7 @@ export default function AccountPage() {
       if (!username || username.length > 80) throw new Error("Enter a name of 1–80 characters.");
       const { data, error } = await supabase.from("profiles").update({ username }).eq("id", user.id).select("username").single();
       if (error) throw error;
-      setName(data.username); setStatus("Name saved.");
+      setName(data.username); setSavedName(data.username); setStatus("Name saved.");
     } catch (e: any) { setStatus(e.message || "Could not save your name."); }
     finally { setBusy(false); }
   }
@@ -103,7 +104,7 @@ export default function AccountPage() {
       setBusy(false);
     }
   }
-  return <AuthGate><PageShell title="Account settings"><div className="accountSettings">
+  return <AuthGate><PageShell title="Account settings" savedName={savedName}><div className="accountSettings">
     <section className="panel"><h2>Getting started</h2><p className="helperText">Add a card step by step, or use photos to identify one.</p><div className="buttonRow"><Link className="btn secondary" href="/manual?guide=1">Guided card entry</Link><Link className="btn ghost" href="/scan?guide=1">Scan with tips</Link></div></section>
     <section className="panel"><h2>Sync &amp; Backup Centre</h2><p className="helperText">Check your devices, download a copy or recover missing cards.</p><Link className="btn secondary" href="/backup">Open Sync &amp; Backup Centre</Link></section>
     <DeviceSignIn/>

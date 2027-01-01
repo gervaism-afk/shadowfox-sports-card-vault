@@ -1016,7 +1016,7 @@ test('collection welcomes the collector and clears search and quick views togeth
     headers: {'access-control-allow-origin':'*'}, json: [{username:'Anne-Marie Chen'}]
   }));
   await page.goto('/collection');
-  await expect(page.locator('.collectionHeading .overviewGreeting')).toHaveText('Welcome back, Anne-Marie!');
+  await expect(page.locator('.overviewGreeting')).toHaveText('Welcome back, Anne-Marie!');
   const view = page.getByLabel('Quick collection views');
   const search = page.getByLabel('Search your collection');
   const clear = page.getByRole('button',{name:'Clear filters',exact:true});

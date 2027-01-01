@@ -21,7 +21,7 @@ main.vaultContent h1.pageTitle, .sfPageTitle {
   padding-left: 4px;
   overflow-wrap: anywhere;
 }
-.vaultContent :is(h1.pageTitle,h1.workflowTitle,.addCardHeader h1)::before, .overviewGreeting::before, .vaultLanding .vaultEyebrow::before {
+.vaultGuestShell .vaultContent :is(h1.pageTitle,h1.workflowTitle,.addCardHeader h1)::before, .overviewGreeting::before, .vaultLanding .vaultEyebrow::before {
   content: "";
   display: block;
   width: 32px;
@@ -30,10 +30,9 @@ main.vaultContent h1.pageTitle, .sfPageTitle {
   transform: skew(-19deg);
   margin: 0 0 14px 4px;
 }
-.vaultOverviewHeading { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-bottom: 3px solid var(--orange); padding: 16px 0 23px; margin-bottom: 24px; }
-.vaultOverviewHeading .overviewTitle { flex: 1; min-width: 0; }
+.vaultOverviewHeading { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-bottom: 3px solid var(--orange); padding-bottom: 23px; margin-bottom: 24px; }
 .vaultOverviewHeading .pageTitle { margin: 0; }
-.vaultOverviewHeading h1.pageTitle::before { display: none; }
+@media print { .vaultContent .overviewGreeting { display: none; } }
 .overviewGreeting {
   display: flex;
   align-items: center;

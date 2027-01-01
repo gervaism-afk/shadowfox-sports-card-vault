@@ -97,6 +97,7 @@ test('account settings persist only the name, verify current password, and expos
   await page.getByLabel('Display name').fill('My new name');
   await page.getByRole('button', { name: 'Save name' }).click();
   await expect(page.getByRole('status').filter({hasText:'Name saved.'})).toHaveText('Name saved.');
+  await expect(page.locator('.overviewGreeting')).toHaveText('Welcome back, My!');
   expect(writes[0]).toEqual({ username: 'My new name' });
   await page.reload();
   await expect(page.getByLabel('Display name')).toHaveValue('My new name');
@@ -259,7 +260,7 @@ test('beta mobile feedback, triage and invitation controls',async({page})=>{
   await expect(page.getByText('Bug · Resolved')).toBeVisible();
 });
 
-test('storefront and Vault overview welcome signed-in collectors by first name and keep email private', async ({ page }) => {
+test('storefront and Vault pages welcome signed-in collectors by first name and keep email private', async ({ page }) => {
   let name = 'Alex Chen';
   await page.route('http://127.0.0.1:54321/**', route => {
     const request = route.request();
@@ -268,7 +269,7 @@ test('storefront and Vault overview welcome signed-in collectors by first name a
     if (request.method() === 'OPTIONS') return route.fulfill({ headers, body: '' });
     if (url.pathname === '/rest/v1/profiles' && url.searchParams.get('select') === 'username') {
       expect(url.searchParams.get('id')).toBe('eq.' + user.id);
-      return route.fulfill({ headers, json: [{ username: name }] });
+      return route.fulfill({ headers, json: request.headers().accept?.includes('vnd.pgrst.object') ? { username: name } : [{ username: name }] });
     }
     return route.fulfill({ headers, json: url.pathname === '/auth/v1/user' ? user : [] });
   });
@@ -286,6 +287,12 @@ test('storefront and Vault overview welcome signed-in collectors by first name a
   name = '  Anne-Marie   Chen  ';
   await page.reload();
   await expect(greeting).toHaveText('Welcome back, Anne-Marie!');
+  for (const path of ['/scan', '/binders', '/analytics', '/account', '/help']) {
+    await page.goto(path);
+    await expect(greeting).toHaveText('Welcome back, Anne-Marie!');
+    await expect(greeting).toHaveCount(1);
+  }
+  await page.goto('/vault');
   name = 'A'.repeat(80);
   await page.reload();
   await expect(greeting).toHaveText('Welcome back, ' + name + '!');
