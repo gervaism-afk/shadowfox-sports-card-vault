@@ -77,7 +77,7 @@ export default async function ShopLandingPage() {
   <path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
 </svg>
-</a><a className="btn line" href={vaultUrl}>
+</a><a className="btn line" href="/vault">
 <svg aria-hidden="true"
   className="lucide lucide-vault"
   xmlns="http://www.w3.org/2000/svg"
