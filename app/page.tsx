@@ -1,5 +1,6 @@
 "use client";
 
+import CollectorGreeting from "@/components/CollectorGreeting";
 import Welcome from "@/components/Welcome";
 import {notifyFailure} from "@/lib/report-error";
 import Link from "next/link";
@@ -84,7 +85,10 @@ export default function HomePage() {
   return (
     <PageShell>
       <div className="vaultOverviewHeading">
-        <h1 className="pageTitle">Overview</h1>
+        <div className="overviewTitle">
+          <CollectorGreeting className="overviewGreeting" />
+          <h1 className="pageTitle">Overview</h1>
+        </div>
         <Link className="btn secondary" aria-label="Scan from overview" href="/scan"><VaultIcon name="scan" size={18}/>Scan a card</Link>
       </div>
       {error ? <section className="panel" role="alert">{error} <button className="btn ghost" onClick={()=>setRefresh(n=>n+1)}>Retry loading overview</button></section> : null}

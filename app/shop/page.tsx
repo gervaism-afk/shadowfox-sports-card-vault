@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
-import ShopGreeting from "./ShopGreeting";
+import CollectorGreeting from "@/components/CollectorGreeting";
 import VaultAccountLink from "./VaultAccountLink";
 import "./storefront.css";
 import { readPageContent } from "@/lib/content/server";
@@ -60,7 +60,7 @@ export default async function ShopLandingPage() {
 </div></header>
 <main id="storefront">
 <section className="hero"><div className="stripe"></div><div className="wrap">
-<div className="copy"><ShopGreeting guestText={content.heroEyebrow} />
+<div className="copy"><CollectorGreeting className="eyebrow shopGreeting" guestText={content.heroEyebrow} />
 <h1>{content.heroTitle === PAGE_CONTENT_DEFAULTS.shop.heroTitle ? <>Find your next<span>favorite card.</span></> : content.heroTitle}</h1>
 <p>{content.heroSubtitle}</p>
 <div className="actions"><a className="btn primary" href={content.ebayUrl} target="_blank" rel="noopener">{content.shopLabel}

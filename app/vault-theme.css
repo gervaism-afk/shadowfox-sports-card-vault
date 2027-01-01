@@ -21,7 +21,7 @@ main.vaultContent h1.pageTitle, .sfPageTitle {
   padding-left: 4px;
   overflow-wrap: anywhere;
 }
-.vaultContent :is(h1.pageTitle,h1.workflowTitle,.addCardHeader h1)::before, .vaultLanding .vaultEyebrow::before {
+.vaultContent :is(h1.pageTitle,h1.workflowTitle,.addCardHeader h1)::before, .overviewGreeting::before, .vaultLanding .vaultEyebrow::before {
   content: "";
   display: block;
   width: 32px;
@@ -31,7 +31,21 @@ main.vaultContent h1.pageTitle, .sfPageTitle {
   margin: 0 0 14px 4px;
 }
 .vaultOverviewHeading { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-bottom: 3px solid var(--orange); padding: 16px 0 23px; margin-bottom: 24px; }
+.vaultOverviewHeading .overviewTitle { flex: 1; min-width: 0; }
 .vaultOverviewHeading .pageTitle { margin: 0; }
+.vaultOverviewHeading h1.pageTitle::before { display: none; }
+.overviewGreeting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: clamp(17px, 1.5vw, 22px);
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.overviewGreeting::before { flex: none; margin: 0 0 0 4px; }
+.overviewGreeting bdi { color: var(--accent); }
 .vaultAppShell .overviewNumbers, .vaultAppShell .vaultCardWell { background: linear-gradient(145deg,#163961,#0c2543); border-radius: 10px; border: 1px solid #34506c; }
 .vaultContent .panel + .vaultEmptyState { margin-top: 18px; }
 .vaultAppShell .overviewNumbers strong { font-weight: 800; }
