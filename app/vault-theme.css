@@ -1,20 +1,45 @@
-/* Shared Vault identity */
+/* Shared storefront and Vault logo dimensions */
+:root {
+  --fox-size: 73px;
+  --fox-gap: 11px;
+  --wordmark-size: 28px;
+  --subtitle-size: 13px;
+  --subtitle-offset: 3px;
+  --vault-tracking: -.04px;
+  --shop-tracking: 3.1px;
+}
+@media (max-width: 1020px) { :root { --fox-size: 60px; } }
+@media (max-width: 740px) { :root { --fox-size: 52px; --fox-gap: 6px; } }
+@media (max-width: 600px) {
+  :root { --wordmark-size: 23px; --subtitle-size: 11px; --subtitle-offset: 2.5px; --vault-tracking: -.23px; --shop-tracking: 2.33px; }
+}
+@media (max-width: 370px) { :root { --fox-size: 38px; } }
+@media (max-width: 340px) {
+  :root { --wordmark-size: 20px; --subtitle-size: 10px; --subtitle-offset: 2px; --vault-tracking: -.48px; --shop-tracking: 1.73px; }
+}
+.compactHeader .brandWordmark { gap: var(--fox-gap); }
+.compactHeader .brandRealLogo { width: var(--fox-size); height: var(--fox-size); }
+.compactHeader .brandWordmark > span { transform: skew(-6deg); }
 .compactHeader .brandTitle {
-  font: 400 29px/1.12 VaultDisplay, Impact, sans-serif;
-  transform: skew(-6deg);
+  font: 400 var(--wordmark-size)/1.1 VaultDisplay, Impact, sans-serif;
   text-transform: uppercase;
-  letter-spacing: .3px;
+  letter-spacing: .02em;
 }
 .compactHeader .brandSubtitle {
   position: relative;
-  left: -1px;
+  left: var(--subtitle-offset);
+  margin-top: 4px;
   contain: inline-size;
   white-space: nowrap;
-  font-size: 12px;
+  font: 800 var(--subtitle-size)/1.3 VaultSans, sans-serif;
   text-transform: uppercase;
-  letter-spacing: .85px;
-  font-weight: 800;
+  letter-spacing: var(--vault-tracking);
   color: var(--text);
+}
+@media (min-width: 601px) { .compactHeader .brandSubtitle { left: 2px; } }
+@media (min-width: 1021px) {
+  .compactHeader .compactHeaderInner { min-height: 84px; }
+  .vaultAppShell .appLayout { min-height: calc(100dvh - 85px); }
 }
 :is(.vaultAppShell,.vaultGuestShell) .btn.primary { background: var(--orange); border-color: var(--orange); font-weight: 800; }
 :is(.vaultAppShell,.vaultGuestShell) .btn.primary:hover { background: #ff925c; }
@@ -140,8 +165,6 @@ main.vaultContent h1.pageTitle, .sfPageTitle {
   .vaultGuestShell .vaultLanding { gap: 20px; }
 }
 @media(max-width: 540px) {
-  .compactHeader .brandTitle { font-size: 23px; }
-  .compactHeader .brandSubtitle { font-size: 9.5px; letter-spacing: .675px; }
   .vaultLanding .authTab { font-size: 12px; padding-inline: 4px; }
   .vaultLanding .vaultLoginCard h2 { font-size: 26px; }
   .vaultLanding .buttonRow .btn { font-size: 13px; padding-inline: 10px; }

@@ -930,8 +930,6 @@ summary::marker { color: var(--accent); }
 
 /* Shared vault workspace */
 .compactHeaderInner { min-height: 72px; }
-.compactHeader .brandRealLogo { width: 56px; height: 56px; }
-.compactHeader .brandTitle { line-height: 1.15; }
 .vaultAppShell .compactHeader { background: var(--panel); }
 .vaultAppShell .appLayout { min-height: calc(100dvh - 72px); }
 .vaultAppShell :is(.workflowPageHeader h1,.pageTitle,.workflowTitle,.vaultTitle,.sfPageHeading,.addCardHeader h1) {
