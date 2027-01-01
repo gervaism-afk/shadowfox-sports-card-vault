@@ -123,8 +123,8 @@ summary::marker { color: var(--accent); }
 .accountDropdown p, .accountDropdown small { color: var(--muted); padding: 5px 10px; overflow-wrap: anywhere; font-size: 12px; }
 .accountDropdownIdentity { display: grid; gap: 8px; padding: 11px 10px 15px; margin-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 12px; overflow-wrap: anywhere; }
 .accountDropdownIdentity .eyebrow { font-size: 12px; }
-.appLayout { max-width: 1440px; margin: 0 auto; padding: 0 44px; display: grid; grid-template-columns: 210px minmax(0, 1fr); min-height: calc(100dvh - var(--sf-header-height)); }
-.appSidebar { border-right: 1px solid var(--line); padding: 34px 24px 40px 0; }
+.appLayout { max-width: 1440px; margin: 0 auto; padding: 0 44px; display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100dvh - var(--sf-header-height)); }
+.appSidebar { border-inline-start: 1px solid var(--line); }
 .sidebarEyebrow { margin: 0 0 15px 12px; color: var(--muted); font-size: 12px; letter-spacing: 1.8px; font-weight: 600; text-transform: uppercase; }
 .sidebarNavLink { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 47px; margin-bottom: 4px; color: var(--muted); border-radius: 8px; font-size: 14px; }
 .sidebarNavLink:hover { background: var(--panel); color: var(--text); }
@@ -135,7 +135,7 @@ summary::marker { color: var(--accent); }
 .sidebarNote strong { display: block; color: var(--text); margin-bottom: 6px; font-size: 13px; font-weight: 500; }
 .appMain { min-width: 0; }
 .container { max-width: 1280px; margin: 0 auto; padding: 30px; }
-.container.vaultContent { width: 100%; max-width: none; padding: 36px 0 52px 38px; }
+.container.vaultContent { width: 100%; max-width: none; padding: 36px 0 52px; }
 .vaultGuestShell .appLayout { display: block; }
 .vaultGuestShell .vaultContent { padding: 46px 0 60px; }
 .pageTitle { font-size: 30px; font-weight: 550; letter-spacing: -.8px; margin: 0 0 24px; }
@@ -428,6 +428,7 @@ summary::marker { color: var(--accent); }
 .vaultFeatureList strong { display: block; color: var(--text); font-size: 14px; font-weight: 500; }
 .authCard { width: 100%; max-width: 470px; padding: 28px; margin-left: auto; }
 .vaultLoginCard { min-width: 0; max-width: 470px; justify-self: end; width: 100%; }
+.vaultContent > .vaultLoginCard { justify-self: start; }
 .vaultLoginCard h2 { margin: 0; font-size: 27px; font-weight: 500; letter-spacing: -.5px; }
 .vaultLoginCard > .vaultWelcomeCopy { margin-top: 12px; margin-bottom: 23px; }
 .premiumLogin { width: 100%; }
@@ -487,9 +488,7 @@ summary::marker { color: var(--accent); }
 /* Responsive spacing, readable labels, and portrait galleries. */
 @media (max-width: 1200px) {
   .compactHeaderInner { padding: 0 32px; }
-  .appLayout { padding: 0 32px; grid-template-columns: 185px minmax(0, 1fr); }
-  .appSidebar { padding-right: 20px; }
-  .container.vaultContent { padding-left: 29px; }
+  .appLayout { padding: 0 32px; }
   .vaultWelcome { gap: 22px; }
   .vaultWelcomeStats { padding-left: 20px; gap: 18px; }
   .vaultStat strong { font-size: 25px; }
@@ -642,7 +641,7 @@ summary::marker { color: var(--accent); }
 .passwordControl .input { padding-right: 72px; }
 .passwordToggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); min-height: 40px; padding: 0 10px; background: transparent; border: 0; color: var(--accent); cursor: pointer; }
 .brandRealLogo { object-fit: contain; flex-shrink: 0; border-radius: 8px; }
-.accountSettings { max-width: 620px; margin: 0 auto; display: grid; gap: 24px; }
+.accountSettings { max-width: 620px; margin: 0; display: grid; gap: 24px; }
 .accountSettings h2 { margin-top: 0; }
 
 
@@ -790,7 +789,7 @@ summary::marker { color: var(--accent); }
 .checklistTools .buttonRow { margin-top: 12px; }
 
 /* Focused card capture and review workspace. */
-.addCardExperience { max-width: 1160px; margin: 0 auto; padding-bottom: 24px; }
+.addCardExperience { max-width: 1160px; margin: 0; padding-bottom: 24px; }
 .addCardHeader { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; margin: 12px 0 26px; }
 .addCardHeader h1 { font-size:clamp(32px,4vw,48px); letter-spacing:-.045em; line-height:1.1; margin:12px 0; }
 .addCardHeader p { color:var(--muted); margin:0; font-size:16px; }
@@ -857,7 +856,7 @@ summary::marker { color: var(--accent); }
  .addCardPhotoEmpty { padding:8px; font-size:11px; }
 }
 
-.addCardLayout.photosOnly { grid-template-columns:minmax(0,1fr); max-width:620px; margin:0 auto; }
+.addCardLayout.photosOnly { grid-template-columns:minmax(0,1fr); max-width:620px; margin:0; }
 .photosOnly .addCardPhotoPanel { position:static; }
 .photosOnly .addCardPhotoVisual { aspect-ratio:1.05; }
 
@@ -899,7 +898,7 @@ summary::marker { color: var(--accent); }
 .cardSizeIllustration > span { display:grid; place-items:center; border:2px solid var(--accent); border-radius:4px; color:var(--accent); background:var(--panel2); font-size:10px; }
 [data-card-size="small"] :is(.vaultCardGrid,.gridCards) { grid-template-columns:repeat(5,minmax(0,1fr)); gap:22px 14px; }
 [data-card-size="large"] :is(.vaultCardGrid,.gridCards) { grid-template-columns:repeat(2,minmax(0,1fr)); }
-[data-card-size="extra-large"] :is(.vaultCardGrid,.gridCards) { grid-template-columns:minmax(0,1fr); max-width:720px; margin-inline:auto; }
+[data-card-size="extra-large"] :is(.vaultCardGrid,.gridCards) { grid-template-columns:minmax(0,1fr); max-width:720px; margin-inline:0; }
 [data-card-size="small"] :is(.vaultCardWell,.gridCardImage) { padding:10px; }
 [data-card-size="small"] .vaultCardTitleRow h3 { font-size:14px; }
 [data-card-size="small"] .vaultCardMeta { flex-wrap:wrap; }
@@ -907,7 +906,7 @@ summary::marker { color: var(--accent); }
 @media(max-width:1100px) { [data-card-size="small"] :is(.vaultCardGrid,.gridCards) { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media(max-width:750px) {
  [data-card-size="small"] :is(.vaultCardGrid,.gridCards) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px 10px; }
- [data-card-size="large"] :is(.vaultCardGrid,.gridCards) { grid-template-columns:minmax(0,1fr); max-width:300px; margin-inline:auto; }
+ [data-card-size="large"] :is(.vaultCardGrid,.gridCards) { grid-template-columns:minmax(0,1fr); max-width:300px; margin-inline:0; }
  [data-card-size="extra-large"] :is(.vaultCardGrid,.gridCards) { max-width:none; }
  [data-card-size="small"] .vaultCardTitleRow h3 { font-size:12px; }
  [data-card-size="small"] .vaultCardPrice { font-size:12px; }
@@ -984,8 +983,8 @@ summary::marker { color: var(--accent); }
 .collectionActions .bulkCollection:has(.bulkPanel) { flex-basis: 100%; min-width: 0; }
 .collectionActions .vaultExport > div { right: -90px; max-width: calc(100vw - 44px); }
 @media (min-width: 901px) {
-  .vaultAppShell .appLayout { grid-template-columns: 244px minmax(0, 1fr); }
-  .appSidebar { position: sticky; top: 0; align-self: start; height: 100dvh; overflow-y: auto; padding: 24px 14px 36px 0; }
+  .vaultAppShell .appLayout { grid-template-columns: minmax(0, 1fr) 244px; column-gap: clamp(24px, 2.65vw, 38px); }
+  .appSidebar { position: sticky; top: 0; align-self: start; max-height: 100dvh; overflow-y: auto; padding: 24px 0 36px 14px; }
   .accountDropdown a.mobileTool { display: none; }
   .vaultAppShell .container.vaultContent { padding-top: 28px; }
 }
