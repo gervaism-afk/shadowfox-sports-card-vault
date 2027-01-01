@@ -2,7 +2,6 @@
 import { newPasswordProblem } from "@/lib/password-check";
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import AuthGate from "@/components/AuthGate";
 import PageShell from "@/components/PageShell";
@@ -43,8 +42,7 @@ function DeviceSignIn() {
 }
 
 export default function AccountPage() {
-  const { user } = useAuth();
-  const router = useRouter();
+  const { user, signOut } = useAuth();
   const id = useId();
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(true);
@@ -98,9 +96,12 @@ export default function AccountPage() {
   async function signOutEverywhere() {
     if (!supabase || busy) return;
     setBusy(true); setStatus("");
-    const { error } = await supabase.auth.signOut({ scope: "global" });
-    if (error) { setStatus(error.message); setBusy(false); }
-    else router.replace("/login");
+    try {
+      await signOut("global");
+    } catch {
+      setStatus("Could not sign out on all devices. Please try again.");
+      setBusy(false);
+    }
   }
   return <AuthGate><PageShell title="Account settings"><div className="accountSettings">
     <section className="panel"><h2>Getting started</h2><p className="helperText">Add a card step by step, or use photos to identify one.</p><div className="buttonRow"><Link className="btn secondary" href="/manual?guide=1">Guided card entry</Link><Link className="btn ghost" href="/scan?guide=1">Scan with tips</Link></div></section>

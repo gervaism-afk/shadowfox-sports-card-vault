@@ -10,7 +10,7 @@ type AuthContextType = {
   session: Session | null;
   user: User | null;
   loading: boolean;
-  signOut: () => Promise<void>;
+  signOut: (scope?: "local" | "global") => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType>({
@@ -46,7 +46,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     session,
     user: session?.user ?? null,
     loading,
-    signOut: async () => { if (supabase) await supabase.auth.signOut({ scope: "local" }); },
+    signOut: async (scope: "local" | "global" = "local") => {
+      if (!supabase) throw new Error("Sign-out unavailable.");
+      const { error } = await supabase.auth.signOut({ scope });
+      if (error) throw error;
+      // Load the public storefront afresh instead of reusing a cached Vault route.
+      window.location.replace("/");
+    },
   }), [session, loading]);
 
   return <AuthContext.Provider key={recovery ? "recovery" : session?.user.id ?? "guest"} value={value}>{children}{session && !recovery && path!=="/login" && <BetaWelcome key={session.user.id}/>}</AuthContext.Provider>;

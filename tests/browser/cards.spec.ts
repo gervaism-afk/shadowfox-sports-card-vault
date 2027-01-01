@@ -86,6 +86,10 @@ async function fixture(page: Page, initial: ReturnType<typeof row>[] = [], accou
   const calls: string[] = [];
   const token = [Buffer.from('{"alg":"HS256"}').toString('base64url'), Buffer.from(JSON.stringify({ sub: userId, exp: Math.floor(Date.now() / 1000) + 3600, role: 'authenticated' })).toString('base64url'), 'test-only-signature'].join('.');
   await page.addInitScript(({ token, user }) => {
+    // Seed once so a full navigation after logout cannot recreate the session.
+    const seeded = 'fixture-session-' + user.id;
+    if (sessionStorage.getItem(seeded)) return;
+    sessionStorage.setItem(seeded, '1');
     localStorage.setItem('sb-127-auth-token', JSON.stringify({ access_token: token, refresh_token: 'fixture-refresh-token', expires_at: Math.floor(Date.now() / 1000) + 3600, expires_in: 3600, token_type: 'bearer', user }));
   }, { token, user:account });
   await page.route('http://127.0.0.1:54321/**', async (route) => {
@@ -471,9 +475,17 @@ test('signed-out navigation and keyboard sign-in stay usable', async ({ page }) 
   await page.screenshot({ path: '/tmp/shadowfox-redesign-login-mobile.png', fullPage: true });
 });
 
+test('sign out on all devices returns to the homepage', async ({page}) => {
+  await fixture(page);
+  await page.goto('/account');
+  await page.getByRole('button', {name:'Sign out on all devices'}).click();
+  await expect(page).toHaveURL('http://127.0.0.1:3001/');
+  await expect(page.getByRole('link', {name:'Sign in',exact:true})).toBeVisible();
+});
+
 test('account navigation shows Admin only for the verified role and logs out', async ({ page }) => {
   await fixture(page);
-  await page.goto('/');
+  await page.goto('/collection');
   await page.getByRole('button', { name: 'Account menu' }).click();
   await expect(page.getByRole('link', { name: 'Admin', exact: true })).toHaveCount(0);
   await page.keyboard.press('Escape');
@@ -483,6 +495,7 @@ test('account navigation shows Admin only for the verified role and logs out', a
   await page.getByRole('button', { name: 'Account menu' }).click();
   await expect(page.getByRole('link', { name: 'Admin', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Log Out', exact: true }).click();
+  await expect(page).toHaveURL('http://127.0.0.1:3001/');
   await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Account menu' })).toHaveCount(0);
 });

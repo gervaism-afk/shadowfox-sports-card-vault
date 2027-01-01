@@ -2,7 +2,7 @@
 
 import Alerts from "@/components/admin/Alerts";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import VaultIcon from "@/components/VaultIcon";
@@ -23,12 +23,12 @@ export function isVaultRouteActive(pathname: string, href: string) {
 }
 
 export default function AppHeader() {
-  const router = useRouter();
   const pathname = usePathname();
   const { user, loading, signOut } = useAuth();
   const [adminUserId, setAdminUserId] = useState<string | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -66,16 +66,13 @@ export default function AppHeader() {
   }, [accountOpen]);
 
   async function handleLogout() {
+    setLogoutFailed(false);
     setSigningOut(true);
     try {
       await signOut();
-    } catch (error) {
-      console.error("Logout failed:", error);
-    } finally {
-      setAccountOpen(false);
+    } catch {
+      setLogoutFailed(true);
       setSigningOut(false);
-      router.push("/");
-      router.refresh();
     }
   }
 
@@ -111,6 +108,7 @@ export default function AppHeader() {
                   <Link href="/install" onClick={() => setAccountOpen(false)}><VaultIcon name="arrow" size={16} /> Install Card Vault</Link>
                   <Link href="/account" onClick={() => setAccountOpen(false)}><VaultIcon name="shield" size={16} /> Account settings</Link>
                   {adminUserId === user.id ? <Link href="/admin" onClick={() => setAccountOpen(false)}><VaultIcon name="shield" size={16} /> Admin</Link> : null}
+                  {logoutFailed && <p role="alert">Could not sign out. Please try again.</p>}
                   <button type="button" onClick={handleLogout} disabled={signingOut}><VaultIcon name="logout" size={16} /> {signingOut ? "Signing out…" : "Log Out"}</button>
                 </div> : null}
               </div>
