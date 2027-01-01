@@ -32,13 +32,14 @@ main.vaultContent h1.pageTitle, .sfPageTitle {
 }
 .vaultOverviewHeading { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-bottom: 3px solid var(--orange); padding-bottom: 23px; margin-bottom: 24px; }
 .vaultOverviewHeading .pageTitle { margin: 0; }
+:root { --collector-greeting-size: clamp(20px, 1.8vw, 26px); }
 @media print { .vaultContent .overviewGreeting { display: none; } }
 .overviewGreeting {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 12px;
-  font-size: clamp(17px, 1.5vw, 22px);
+  font-size: var(--collector-greeting-size);
   font-weight: 800;
   line-height: 1.3;
   overflow-wrap: anywhere;
