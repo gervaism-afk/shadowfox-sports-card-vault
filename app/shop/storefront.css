@@ -14,7 +14,7 @@
 .sfShop footer{color:var(--paper);background:#07172c}
 .sfShop header{color:var(--paper);background:var(--sf-header-bg);border-bottom:1px solid var(--sf-header-border);position:relative;z-index:5}
 .sfShop header .wrap,.sfShop .row{display:flex;justify-content:space-between;gap:20px}
-.sfShop header .wrap{min-height:calc(var(--sf-header-height) - 1px);align-items:center}
+.sfShop header .wrap{width:var(--sf-header-width);min-height:calc(var(--sf-header-height) - 1px);align-items:center}
 .sfShop .logo{gap:var(--fox-gap);white-space:nowrap}
 .sfShop .logo img{width:var(--fox-size);height:var(--fox-size);object-fit:contain}
 .sfShop .logo span,.sfShop h1,.sfShop h2,.sfShop h3,.sfShop .display{font:400 1em/1.04 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em;margin:0}
