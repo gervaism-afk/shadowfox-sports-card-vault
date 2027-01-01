@@ -257,3 +257,36 @@ test('beta mobile feedback, triage and invitation controls',async({page})=>{
   await page.getByLabel('Report status').selectOption('Resolved');
   await expect(page.getByText('Bug · Resolved')).toBeVisible();
 });
+
+test('storefront welcomes signed-in collectors by display name and keeps email private', async ({ page }) => {
+  let name = 'Alex Chen';
+  await page.route('http://127.0.0.1:54321/**', route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const headers = {'access-control-allow-origin':'*', 'access-control-allow-headers':'*, authorization'};
+    if (request.method() === 'OPTIONS') return route.fulfill({ headers, body: '' });
+    if (url.pathname === '/rest/v1/profiles' && url.searchParams.get('select') === 'username') {
+      expect(url.searchParams.get('id')).toBe('eq.' + user.id);
+      return route.fulfill({ headers, json: [{ username: name }] });
+    }
+    return route.fulfill({ headers, json: url.pathname === '/auth/v1/user' ? user : [] });
+  });
+  await page.goto('/shop');
+  await expect(page.getByRole('link', {name:'Sign In', exact:true})).toBeVisible();
+  await expect(page.locator('.shopGreeting')).toHaveCount(0);
+  await page.evaluate(s => localStorage.setItem('sb-127-auth-token', JSON.stringify(s)), session);
+  await page.reload();
+  const greeting = page.locator('.shopGreeting');
+  await expect(greeting).toHaveText('Welcome back, Alex Chen!');
+  await page.setViewportSize({width:320,height:840});
+  name = 'A'.repeat(80);
+  await page.reload();
+  await expect(greeting).toHaveText('Welcome back, ' + name + '!');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  for (name of ['', user.email]) {
+    const loaded = page.waitForResponse(r => r.url().includes('/rest/v1/profiles?select=username') && r.request().method() === 'GET');
+    await page.reload();
+    await loaded;
+    await expect(greeting).toHaveText('Welcome back!');
+  }
+});
