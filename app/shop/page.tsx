@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
+import VaultAccountLink from "./VaultAccountLink";
 import "./storefront.css";
 import { readPageContent } from "@/lib/content/server";
 import { PAGE_CONTENT_DEFAULTS } from "@/lib/content/defaults";
@@ -38,7 +39,7 @@ export default async function ShopLandingPage() {
     <header><div className="wrap">
 <a className="logo" href="/"><Image src="/icons/shadowfox-192.png" width={63} height={63} priority alt="" /><span>ShadowFox <b>Cards</b></span></a>
 <nav className="links" id="links"><a className="active" href="/">Home</a><a href={vaultUrl}>Sports Card Vault</a><a href="/help">Help Centre</a><a href="/faq">FAQ</a></nav>
-<a className="btn line" href="/login">Sign In
+<VaultAccountLink vaultUrl={vaultUrl}>
 <svg aria-hidden="true"
   className="lucide lucide-user-round"
   xmlns="http://www.w3.org/2000/svg"
@@ -54,7 +55,7 @@ export default async function ShopLandingPage() {
   <circle cx="12" cy="8" r="5" />
   <path d="M20 21a8 8 0 0 0-16 0" />
 </svg>
-</a>
+</VaultAccountLink>
 </div></header>
 <main id="storefront">
 <section className="hero"><div className="stripe"></div><div className="wrap">
