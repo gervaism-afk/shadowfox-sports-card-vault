@@ -71,7 +71,7 @@ export default function BetaWelcome(){
     onCancel={e=>{e.preventDefault();void finish()}}>
     <div className="vaultEyebrow">ShadowFox Card Vault</div>
     <h2 id="beta-title">Welcome to the private beta!</h2>
-    <p>You’re one of our first testers. Thanks for helping shape Card Vault. Keep using your collection as usual.</p>
+    <p>You’re one of our first testers. Thanks for helping shape Card Vault. Open your testing checklist on Overview to see what to try and mark your progress.</p>
     <p>Open the <strong>account menu</strong> and choose <strong>Feedback &amp; bugs</strong> anytime.</p>
     <p><strong>Have an idea?</strong> Choose “Feedback or suggestion” and tell us what would make collecting easier.</p>
     <p><strong>Found a bug?</strong> Choose “Bug report” and tell us what you did, what you expected and what happened.</p>

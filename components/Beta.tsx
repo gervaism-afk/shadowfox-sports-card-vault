@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect, useState} from "react";
+import BetaChecklist from "./BetaChecklist";
 import Link from "next/link";
 import {useAuth} from "./AuthProvider";
 import {supabase} from "@/lib/supabase";
@@ -28,7 +29,7 @@ export default function Beta({admin=false}:{admin?:boolean}){
   return <Guide title="Feedback & bugs" intro="Help improve Card Vault. Only you and Vault administrators can see your reports.">
     {loading ? <p role="status">Loading…</p> : !user ?
       <p><Link href="/login?next=beta">Log in</Link> to continue. For sign-in problems, <Link href="/help/contact">contact support</Link>.</p> :
-      <Workspace key={user.id} admin={admin}/>}
+      <><BetaChecklist key={user.id}/><Workspace key={user.id} admin={admin}/></>}
   </Guide>;
 }
 
@@ -36,6 +37,7 @@ function Workspace({admin}:{admin:boolean}){
   const [box,setBox]=useState<Mailbox>();
   const [data,setData]=useState<Data>();
   useEffect(()=>{
+    if(!admin&&data&&window.location.hash==="#send-report")document.getElementById("send-report")?.scrollIntoView();
     if(admin&&data&&window.location.hash==="#inbox")
       document.getElementById("inbox")?.scrollIntoView({block:"start"});
   },[admin,!!data]);
@@ -133,7 +135,7 @@ function Workspace({admin}:{admin:boolean}){
       </section>
     </>}
     {!admin&&<section className={css.panel}>
-      <h2>Send a report</h2>
+      <h2 id="send-report">Send a report</h2>
       <form onSubmit={async e=>{
         e.preventDefault();
         const form=e.currentTarget;

@@ -35,7 +35,7 @@ async function main(){
     await exec("alter table auth.users add column email_confirmed_at timestamptz; alter table storage.objects add column version text,add column metadata jsonb; grant select on storage.objects to authenticated;create schema cron;create function cron.schedule(text,text,text) returns int language sql as $$select 1$$;");
     for(const file of readdirSync("supabase/migrations").sort()){
       if(!file.endsWith(".sql")||file.startsWith("202603")||file.includes("improve_card_storage")||file.includes("io_timeline")||
-        (file>"20261229045000_expand_recovery.sql" && !["20261229090000_beta_command.sql","20261229185000_existing_beta_users.sql","20261229200000_beta_welcome.sql","20261229203000_beta_welcome_seen.sql","20261231201000_beta_readiness.sql"].includes(file)))continue;
+        (file>"20261229045000_expand_recovery.sql" && !["20261229090000_beta_command.sql","20261229185000_existing_beta_users.sql","20261229200000_beta_welcome.sql","20261229203000_beta_welcome_seen.sql","20261231201000_beta_readiness.sql","20270101012000_beta_checklist.sql"].includes(file)))continue;
       stage=file;
       await exec(read("supabase/migrations/"+file).replace("create extension if not exists pg_cron;",""));
     }

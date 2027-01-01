@@ -2,12 +2,13 @@
 
 import LaunchReadiness from "./LaunchReadiness";
 import type {Readiness} from "@/lib/beta-readiness";
+import {TesterChecklist,type Checklist} from "../BetaChecklist";
 import Link from "next/link";
 import {useEffect,useState} from "react";
 import {supabase} from "@/lib/supabase";
 import css from "./beta-command.module.css";
 
-type Tester={welcome_status?:"pending"|"seen"|"dismissed"|null; welcome_seen_at?:string|null; id:string;username:string; joined:string|null; seen:string|null; cards:number; saved:number; scans:number; feedback:number; bugs:number};
+type Tester={checklist?:Checklist;welcome_status?:"pending"|"seen"|"dismissed"|null; welcome_seen_at?:string|null; id:string;username:string; joined:string|null; seen:string|null; cards:number; saved:number; scans:number; feedback:number; bugs:number};
 type Snapshot={
   readiness?:Readiness;
   mode:"invite"|"open"|"closed"; checked:string; started:string|null;
@@ -169,11 +170,12 @@ export default function BetaCommand({refresh}:{refresh:number}) {
    </details>}
    <details id="tester-list" className={css.details}>
      <summary>Tester activity ({joined})</summary>
-     {joined>0?<><label>Show testers <select className="input" value={filter} onChange={e=>setFilter(e.target.value)}>{["All","Active","Inactive"].map(v=><option key={v}>{v}</option>)}</select></label>
-       {shown.map(r=><div key={r.username} className={css.tester}>
+     {joined>0?<><p>Testers mark their own results. Expand a checklist to see completed, blocked and remaining tasks.</p><label>Show testers <select className="input" value={filter} onChange={e=>setFilter(e.target.value)}>{["All","Active","Inactive"].map(v=><option key={v}>{v}</option>)}</select></label>
+       {shown.map(r=><div key={r.id??r.username} className={css.tester}>
          <strong>{r.username}</strong><span className={active(r)?css.ok:""}>{active(r)?"Active":"Inactive"}</span>
          <WelcomeStatus tester={r}/>
          <span>{count(r.cards,"card")} · {count(r.scans,"scan")}</span><span>{r.seen?"Last activity "+date(r.seen):"No recorded activity"}</span>
+         {r.checklist&&<TesterChecklist name={r.username} items={r.checklist}/>}
        </div>)}
        {!shown.length&&<p>No testers match this filter.</p>}</>:<p>Include an existing collector or send an invitation to add a tester.</p>}
      <p>Active means a sign-in, card edit, sync check-in, scan or report in the past seven days. Tester cards count retained Vault entries added after joining. Scans count reported AI and text results since tracking began on December 29, 2026.</p>

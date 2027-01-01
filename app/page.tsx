@@ -1,6 +1,7 @@
 "use client";
 
 import CollectorGreeting from "@/components/CollectorGreeting";
+import BetaChecklist from "@/components/BetaChecklist";
 import Welcome from "@/components/Welcome";
 import {notifyFailure} from "@/lib/report-error";
 import Link from "next/link";
@@ -91,6 +92,7 @@ export default function HomePage() {
         </div>
         <Link className="btn secondary" aria-label="Scan from overview" href="/scan"><VaultIcon name="scan" size={18}/>Scan a card</Link>
       </div>
+      <BetaChecklist key={user.id}/>
       {error ? <section className="panel" role="alert">{error} <button className="btn ghost" onClick={()=>setRefresh(n=>n+1)}>Retry loading overview</button></section> : null}
       {!cardsLoading && !error && summary && <section className="overviewNumbers" aria-label="Vault totals">
         <div><span><VaultIcon name="stack" size={17} />Total cards</span><strong className="kpiValue">{summary.total}</strong></div>

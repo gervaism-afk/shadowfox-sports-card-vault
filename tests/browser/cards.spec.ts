@@ -1382,3 +1382,31 @@ for(const action of ['Got it','Report a bug','Give feedback']){
     await expect(dialog).toBeHidden();
   });
 }
+
+test("tester checklist saves progress and lets testers flag a blocker",async({page})=>{
+  await fixture(page,[row({quantity:1})]);
+  await page.setViewportSize({width:320,height:760});
+  const saved:Record<string,string>={};
+  await page.route('**/rpc/beta_checklist',route=>{
+    if(route.request().method()==='OPTIONS')return route.fallback();
+    const {task,choice,previous}=route.request().postDataJSON();
+    if(task){
+      expect(saved[task]??"todo").toBe(previous);
+      saved[task]=choice;
+    }
+    return route.fulfill({json:saved,headers:{'access-control-allow-origin':'*'}});
+  });
+  await page.goto('/vault');
+  await page.getByText('Beta testing checklist').click();
+  await page.getByLabel('Add a card status').selectOption('done');
+  await expect(page.getByText('1 of 6 done',{exact:true})).toBeVisible();
+  await page.getByLabel('Scan a card status').selectOption('blocked');
+  await expect(page.getByText('1 of 6 done · 1 blocked')).toBeVisible();
+  await expect(page.getByRole('link',{name:'Report a bug'})).toHaveAttribute('href','/beta?type=bug#send-report');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.reload();
+  await page.getByText('Beta testing checklist').click();
+  await expect(page.getByLabel('Scan a card status')).toHaveValue("blocked");
+  await page.getByLabel('Scan a card status').selectOption('todo');
+  await expect(page.getByText('1 of 6 done',{exact:true})).toBeVisible();
+});

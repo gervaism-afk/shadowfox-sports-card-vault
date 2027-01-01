@@ -562,7 +562,7 @@ test("beta auto refresh preserves filters, pauses in background and catches up o
     if(r.request().method()==="OPTIONS")return r.fallback();
     reads++;
     const now=new Date().toISOString();
-    const tester={id:"1",username:"Tester",joined:now,seen:now,cards:0,scans:0,welcome_status:reads===1?"pending":"seen"};
+    const tester={id:"1",username:"Tester",joined:now,seen:now,cards:0,scans:0,checklist:reads===1?{}:{scan:"blocked",add:"done"},welcome_status:reads===1?"pending":"seen"};
     return r.fulfill({headers,json:{checked:now,mode:"invite",sent:0,accepted:0,started:now,pending:0,available:0,failed:0,bugs:0,feedback:0,dbBytes:1000,backup:now,people:[],roster:[tester]}});
   });
   await page.goto("/admin");
@@ -571,9 +571,12 @@ test("beta auto refresh preserves filters, pauses in background and catches up o
   await panel.getByText("Tester activity (1)").click();
   const filter=panel.getByLabel("Show testers");
   await filter.selectOption("Active");
+  await panel.getByText("Checklist · 0 of 6 done").click();
   const start=reads;
   await page.clock.fastForward(62000);
   await expect(panel).toContainText("Seen by 1 of 1");
+  await expect(panel.getByText("Checklist · 1 of 6 done · 1 blocked")).toBeVisible();
+  await expect(panel.getByText("Blocked",{exact:true})).toBeVisible();
   await expect(filter).toHaveValue("Active");
   await expect(filter).toBeVisible();
   expect(reads).toBe(start+1);
