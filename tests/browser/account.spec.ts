@@ -35,7 +35,7 @@ test('password visibility and remember me choose tab storage or persistent stora
   await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'password');
   await page.getByRole('checkbox', { name: 'Remember me on this device' }).uncheck();
   await page.locator('form').getByRole('button', { name: 'Log In', exact: true }).click();
-  await expect(page).toHaveURL(/\/collection$/);
+  await expect(page).toHaveURL(/\/vault$/);
   expect(await page.evaluate(() => localStorage.getItem('sb-127-auth-token'))).toBeNull();
   expect(await page.evaluate(() => sessionStorage.getItem('sb-127-auth-token'))).toBeTruthy();
   await page.reload();
@@ -58,7 +58,7 @@ test('password visibility and remember me choose tab storage or persistent stora
   await page.getByLabel('Password', { exact: true }).fill('fixture-password');
   await page.getByRole('checkbox', { name: 'Remember me on this device' }).check();
   await page.locator('form').getByRole('button', { name: 'Log In', exact: true }).click();
-  await expect(page).toHaveURL(/\/collection$/);
+  await expect(page).toHaveURL(/\/vault$/);
   expect(await page.evaluate(() => localStorage.getItem('sb-127-auth-token'))).toBeTruthy();
   expect(await page.evaluate(() => sessionStorage.getItem('sb-127-auth-token'))).toBeNull();
   const saved = await page.context().storageState();
@@ -66,7 +66,7 @@ test('password visibility and remember me choose tab storage or persistent stora
   const reopened = await context.newPage();
   await reopened.route('http://127.0.0.1:54321/**', route => route.fulfill({ json: [] }));
   await reopened.goto('http://127.0.0.1:3001/login');
-  await expect(reopened).toHaveURL(/\/collection$/);
+  await expect(reopened).toHaveURL(/\/vault$/);
   await context.close();
 });
 

@@ -15,7 +15,7 @@ export default function LoginPage() {
     if(new URLSearchParams(window.location.search).get("reset")==="1"){setReset(true);return;}
     if (!loading && user) {
       const next = new URLSearchParams(window.location.search).get("next");
-      router.replace(next === "tim-hortons" ? "/tim-hortons" : next === "beta" ? "/beta" : next === "beta-admin" ? "/admin/beta" : "/collection");
+      router.replace(next === "tim-hortons" ? "/tim-hortons" : next === "beta" ? "/beta" : next === "beta-admin" ? "/admin/beta" : "/vault");
     }
   }, [loading, user, router]);
 
