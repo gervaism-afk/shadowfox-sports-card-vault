@@ -3,18 +3,18 @@ export const PAGE_CONTENT_DEFAULTS = {
     heroEyebrow: "Hockey & baseball cards",
     heroTitle: "Find your next favorite card.",
     heroSubtitle:
-      "Welcome to ShadowFox Cards. Browse our available cards on eBay, or organize your own collection with the ShadowFox Card Vault.",
+      "Welcome to ShadowFox Cards. Browse our available cards on eBay, or organize your own collection with the ShadowFox Sports Card Vault.",
     shopLabel: "Shop on eBay",
     ebayUrl: "https://www.ebay.ca/usr/shadowfoxsportscards",
-    vaultLabel: "Open Card Vault",
+    vaultLabel: "Open Sports Card Vault",
     purchaseNote: "All purchases and checkout take place on eBay.",
     hockeyTitle: "Hockey cards",
     hockeyText: "Explore our hockey card listings on eBay.",
     baseballTitle: "Baseball cards",
     baseballText: "Browse our baseball card listings on eBay.",
-    vaultTitle: "Your personal vault",
+    vaultTitle: "ShadowFox Sports Card Vault",
     vaultText:
-      "Scan, organize and track your cards with the ShadowFox Card Vault.",
+      "Scan, organize and track your cards with the ShadowFox Sports Card Vault.",
     footerText: "Collect what you love.",
   },
   homepage: {

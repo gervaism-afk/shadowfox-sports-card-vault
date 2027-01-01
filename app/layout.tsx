@@ -8,10 +8,10 @@ import { AuthProvider } from "@/components/AuthProvider";
 export const viewport = { themeColor: "#091c34" };
 
 export const metadata: Metadata = {
-  applicationName: "Card Vault",
+  applicationName: "ShadowFox Sports Card Vault",
   appleWebApp: { capable: true, title: "Card Vault", statusBarStyle: "default" },
   icons: { apple: "/icons/shadowfox-maskable-512.png", icon: "/icons/shadowfox-192.png" },
-  title: "ShadowFox Sports Card Collection Vault",
+  title: "ShadowFox Sports Card Vault",
   description: "Secure Hockey & Baseball card management",
 };
 

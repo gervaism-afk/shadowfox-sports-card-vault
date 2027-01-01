@@ -11,12 +11,12 @@ const vaultUrl = "/collection";
 export const metadata: Metadata = {
   title: "ShadowFox Cards | Hockey & Baseball Cards",
   description:
-    "Find your next hockey or baseball card in the ShadowFox Cards eBay shop, or open the ShadowFox Card Vault to track your collection.",
+    "Find your next hockey or baseball card in the ShadowFox Cards eBay shop, or open the ShadowFox Sports Card Vault to track your collection.",
   alternates: { canonical: "https://www.shadowfoxcards.ca/" },
   openGraph: {
     title: "ShadowFox Cards",
     description:
-      "Shop our hockey and baseball cards on eBay, or open the ShadowFox Card Vault.",
+      "Shop our hockey and baseball cards on eBay, or open the ShadowFox Sports Card Vault.",
     url: "https://www.shadowfoxcards.ca/",
     siteName: "ShadowFox Cards",
     type: "website",
@@ -37,7 +37,7 @@ export default async function ShopLandingPage() {
     <a className="skipLink" href="#storefront">Skip to content</a>
     <header><div className="wrap">
 <a className="logo" href="/"><Image src="/icons/shadowfox-192.png" width={63} height={63} priority alt="" /><span>ShadowFox <b>Cards</b></span></a>
-<nav className="links" id="links"><a className="active" href="/">Home</a><a href={vaultUrl}>Card Vault</a><a href="/help">Help Centre</a><a href="/faq">FAQ</a></nav>
+<nav className="links" id="links"><a className="active" href="/">Home</a><a href={vaultUrl}>Sports Card Vault</a><a href="/help">Help Centre</a><a href="/faq">FAQ</a></nav>
 <a className="btn line" href="/login">Sign In
 <svg aria-hidden="true"
   className="lucide lucide-user-round"
@@ -224,6 +224,6 @@ export default async function ShopLandingPage() {
 </svg>
 </h2><p>{content.vaultText}</p></div></a>
 </div></section></main>
-<footer><div className="wrap"><span>© {new Date().getFullYear()} ShadowFox Cards · {content.footerText}</span><nav aria-label="Support and policies"><a href="/android">Android app</a><a href="/install">Install Card Vault</a><a href="/help/contact">Contact support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div></footer>
+<footer><div className="wrap"><span>© {new Date().getFullYear()} ShadowFox Cards · {content.footerText}</span><nav aria-label="Support and policies"><a href="/android">Android app</a><a href="/install">Install Sports Card Vault</a><a href="/help/contact">Contact support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div></footer>
   </div>
 }

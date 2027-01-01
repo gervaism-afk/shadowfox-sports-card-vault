@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/login",
-    name: "ShadowFox Card Vault",
+    name: "ShadowFox Sports Card Vault",
     short_name: "Card Vault",
     description: "Your hockey and baseball card collection, scans and checklists.",
     start_url: "/vault",

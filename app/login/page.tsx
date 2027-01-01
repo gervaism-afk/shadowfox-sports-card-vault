@@ -23,7 +23,7 @@ export default function LoginPage() {
     {reset ? <section className="vaultLoginCard" style={{margin:"32px auto",maxWidth:470}}><LoginPanel resetOnly/></section> : loading || user ? <section className="panel" role="status">Opening your vault…</section> :
       <section className="vaultLanding loginLanding">
         <div className="vaultLandingCopy">
-          <div className="vaultEyebrow">ShadowFox Card Vault</div>
+          <div className="vaultEyebrow">ShadowFox Sports Card Vault</div>
           <h1 className="vaultDisplayTitle">Your collection <span>starts here.</span></h1>
           <p className="vaultWelcomeCopy">Log in to your vault, or create an account to start tracking your cards.</p>
         </div>
