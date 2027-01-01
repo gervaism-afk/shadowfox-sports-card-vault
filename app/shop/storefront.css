@@ -99,3 +99,27 @@
 @media(max-width:680px){.sfShop header .wrap{flex-wrap:wrap;height:auto;padding:10px 0;gap:9px}.sfShop .links{order:3;width:100%;justify-content:space-between;padding:4px 0}.sfShop .links a:first-child{display:flex}.sfShop .links a.active:after{bottom:-5px}}
 .sfShop .feature h2{text-wrap:balance}
 @media(max-width:370px){.sfShop .links{font-size:12px;gap:7px}}
+
+.sfShop .shopAccount{display:flex;align-items:center;gap:8px;position:relative;white-space:nowrap}
+.sfShop .shopAccount .btn{min-height:42px;margin:0}
+.sfShop .shopAccount .signOut{padding-inline:10px;color:var(--paper)}
+.sfShop .shopAccount .signOut:hover{background:#ffffff12;color:#ff976d}
+.sfShop .shopAccount .signOut:disabled{cursor:wait;opacity:.75}
+.sfShop .shopAccount [role=alert]{position:absolute;top:100%;right:0;padding:10px 14px;border-radius:8px;background:var(--paper);color:var(--ink);box-shadow:0 4px 16px #0004;font-size:14px}
+@media(max-width:1100px){
+  .sfShop header .wrap:has(.shopAccount){gap:10px}
+  .sfShop header .shopAccount{gap:4px}
+  .sfShop header .shopAccount .btn{padding:8px;font-size:13px}
+  .sfShop .shopAccount svg{display:none}
+}
+@media(max-width:900px){
+  .sfShop header:has(.shopAccount) .links{font-size:13px;gap:12px}
+}
+@media(max-width:740px){
+  .sfShop header:has(.shopAccount) .logo span{font-size:17px}
+}
+@media(max-width:410px){
+  .sfShop header:has(.shopAccount) .logo b{display:block}
+  .sfShop header:has(.shopAccount) .links{gap:6px;font-size:12px}
+  .sfShop header .shopAccount .btn{padding-inline:6px}
+}
